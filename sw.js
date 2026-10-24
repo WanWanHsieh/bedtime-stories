@@ -1,6 +1,6 @@
 // Offline cache: always try the network first so a new version shows up on the next open,
 // and fall back to the cached copy when offline.
-const CACHE = 'bedtime-stories-v8';
+const CACHE = 'bedtime-stories-v9';
 const ASSETS = [
   './',
   'index.html',
@@ -20,7 +20,9 @@ const ASSETS = [
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  // 'reload' skips the browser's HTTP cache so a new install never stores stale files.
+  const fresh = ASSETS.map((u) => new Request(u, { cache: 'reload' }));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(fresh)).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
@@ -33,11 +35,13 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
+  // A page navigation request can't be re-issued with options, so fetch its URL instead.
+  const fresh = new Request(e.request.mode === 'navigate' ? e.request.url : e.request, { cache: 'no-cache' });
   e.respondWith(
     caches.open(CACHE).then((cache) =>
-      fetch(e.request, { cache: 'no-cache' })
+      fetch(fresh)
         .then((res) => { if (res.ok) cache.put(e.request, res.clone()); return res; })
-        .catch(async () => (await cache.match(e.request)) || Response.error())
+        .catch(async () => (await cache.match(e.request, { ignoreSearch: true })) || Response.error())
     )
   );
 });
