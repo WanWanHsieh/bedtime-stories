@@ -310,7 +310,8 @@ function showWord(span) {
   const [kk, zh] = DICT[word.toLowerCase()] || [];
   $('wc-word').textContent = word;
   $('wc-kk').textContent = kk ? `[${kk}]` : '';
-  $('wc-zh').textContent = zh || '';
+  $('wc-zh').innerHTML = zhHtml(zh || '');
+  $('wc-zh').classList.toggle('bpmf', $('bpmf').checked);
   $('word-card').hidden = false;
   $('hint').hidden = true;
   state.word = { word, span };

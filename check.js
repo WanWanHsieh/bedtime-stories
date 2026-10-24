@@ -29,5 +29,11 @@ for (const s of ctx.S) {
   });
   if (missing.size) { console.log(`${s.id}: missing in DICT: ${[...missing].join(', ')}`); problems++; }
 }
+for (const [w, [, zh]] of Object.entries(ctx.D)) {
+  const z = ctx.Z[zh];
+  if (/\p{Script=Han}/u.test(zh) && (!z || z.split(' ').length !== [...zh].length)) {
+    console.log(`word card "${w}": 注音 missing or out of date — run: npm run zhuyin`); problems++;
+  }
+}
 console.log(`${ctx.S.length} stories, ${Object.keys(ctx.D).length} words, ${problems} problem(s)`);
 process.exitCode = problems ? 1 : 0;

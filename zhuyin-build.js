@@ -21,6 +21,9 @@ const FIX = {
   // Taiwan textbooks read these with full tones where mainland pinyin uses the neutral tone.
   狐狸: 'hu2 li2', 哈欠: 'ha1 qian4', 呵欠: 'he1 qian4', 尾巴: 'wei3 ba1', 意思: 'yi4 si1',
   漂亮: 'piao4 liang4', 蘑菇: 'mo2 gu1', 各處: 'ge4 chu4', 傍晚: 'bang1 wan3',
+  // Word-card meanings (dict*.js).
+  步地: 'bu4 de0', 高高地: 'gao1 gao1 de0', 緊緊地: 'jin3 jin3 de0', 好好地: 'hao3 hao3 de0',
+  成長: 'cheng2 zhang3', 複數: 'fu4 shu4', 單數: 'dan1 shu4', 數數: 'shu3 shu4',
 };
 // Per-character defaults: Taiwan (教育部) readings that differ from mainland pinyin, and the usual
 // reading of polyphones in this kind of text. Applied before FIX, so FIX phrases still win.
@@ -89,14 +92,19 @@ const files = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map((m) =>
   .filter((f) => !['app.js', 'zhuyin.js'].includes(f));
 const ctx = {};
 vm.createContext(ctx);
-vm.runInContext(files.map((f) => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n') + '\n;this.S = STORIES;', ctx);
+vm.runInContext(files.map((f) => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n') + '\n;this.S = STORIES; this.D = DICT;', ctx);
 
 const texts = new Set();
 for (const s of ctx.S) { texts.add(s.zhTitle); s.pages.forEach((p) => texts.add(p.zh)); }
+// Word-card meanings (dict*.js) get 注音 too.
+const dictTexts = new Set();
+for (const [, zh] of Object.values(ctx.D)) if (/\p{Script=Han}/u.test(zh)) { texts.add(zh); dictTexts.add(zh); }
 
-if (process.argv.includes('--review')) {
+// --review lists polyphones in everything; --review-dict only in word-card meanings.
+const review = process.argv.includes('--review') ? texts : process.argv.includes('--review-dict') ? dictTexts : null;
+if (review) {
   const seen = new Map();
-  for (const t of texts) {
+  for (const t of review) {
     const z = annotate(t);
     [...t].forEach((ch, i) => {
       if (!z[i] || pinyin(ch, { multiple: true, type: 'array' }).length < 2) return;

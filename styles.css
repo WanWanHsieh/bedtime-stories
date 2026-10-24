@@ -85,7 +85,7 @@ button { font: inherit; cursor: pointer; }
 .zh .c { border-radius: 4px; transition: background .15s, color .15s; }
 .zh .c.on { background: var(--hl); color: var(--accent-ink); }
 .zh .c.read { color: var(--accent); }
-.zh .g { white-space: nowrap; }
+.g { white-space: nowrap; }
 .bpmf .g { display: inline-flex; align-items: center; }
 /* 注音 stacked top to bottom on the right of each character, tone mark beside the middle,
    light-tone dot on top — the way Taiwanese school books print it. */
@@ -112,6 +112,7 @@ button { font: inherit; cursor: pointer; }
 .wc-word { font-size: 26px; font-weight: 700; color: var(--accent); }
 .wc-kk { font-family: 'Charis SIL', 'Doulos SIL', 'Lucida Sans Unicode', 'Segoe UI', sans-serif; font-size: 18px; color: var(--text); }
 .wc-zh { grid-column: 1; font-family: 'Noto Sans TC', sans-serif; font-size: 17px; color: var(--muted); min-width: 0; }
+.wc-zh.bpmf { font-size: 22px; color: var(--text); line-height: 1.9; }
 .wc-actions { grid-column: 2; grid-row: 1 / span 2; display: flex; gap: 8px; }
 .wc-btn { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--bg); color: var(--text); font-size: 18px; }
 

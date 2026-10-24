@@ -10,9 +10,11 @@ const { execFileSync } = require('child_process');
 const load = (f) => fs.readFileSync(path.join(__dirname, f), 'utf8');
 const ctx = {};
 require('vm').createContext(ctx);
-require('vm').runInContext(load('zhuyin.js') + load('say.js') + ';this.Z = ZHUYIN; this.sayZh = sayZh;', ctx);
+const scripts = [...load('index.html').matchAll(/<script src="([^"]+)"><\/script>/g)].map((m) => m[1]).filter((f) => f !== 'app.js');
+require('vm').runInContext(scripts.map(load).join('\n') + ';this.Z = ZHUYIN; this.sayZh = sayZh; this.S = STORIES;', ctx);
 
-const texts = Object.keys(ctx.Z);
+// Only story text is read aloud in Chinese (word cards speak the English word).
+const texts = [...new Set(ctx.S.flatMap((s) => s.pages.map((p) => p.zh)))];
 const tmpIn = path.join(os.tmpdir(), 'voice-check-in.txt');
 const tmpOut = path.join(os.tmpdir(), 'voice-check-out.txt');
 fs.writeFileSync(tmpIn, texts.map((t) => ctx.sayZh(t, 0, t)).join('\n') + '\n');
