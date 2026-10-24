@@ -114,7 +114,12 @@ function highlight(charIndex) {
   const words = [...$('en').querySelectorAll('.w')];
   let target = words[0];
   for (const w of words) if (+w.dataset.s <= charIndex) target = w;
-  words.forEach((w) => w.classList.toggle('on', w === target));
+  const at = words.indexOf(target);
+  words.forEach((w, k) => {
+    w.classList.toggle('on', k === at);
+    // Words already read keep a soft color, like karaoke.
+    w.classList.toggle('read', k < at);
+  });
 }
 
 function highlightZh(start, len, readFrom = start) {
@@ -140,7 +145,7 @@ function stepZh(c, from, len, rate, token, timers) {
 }
 
 function clearHighlight() {
-  document.querySelectorAll('#en .w.on, #zh-text .c.on, #zh-text .c.read').forEach((w) => w.classList.remove('on', 'read'));
+  document.querySelectorAll('#en .w.on, #en .w.read, #zh-text .c.on, #zh-text .c.read').forEach((w) => w.classList.remove('on', 'read'));
 }
 
 function go(delta) {
@@ -268,6 +273,8 @@ function speakChunks(list, i, token) {
     // Without word reports, compare how long the sentence really took with the estimate and
     // adjust, so the estimated highlight keeps in step with this voice from now on.
     if (!reported && started && !failed) {
+      const long = zh ? [...c.text].length >= 6 : [...c.text.matchAll(/\S+/g)].length >= 3;
+      if (long) markEstimated($(zh ? 'zh-voice' : 'voice').value);
       const est = schedule(c, rate).total;
       if (est > 300) {
         pace[c.lang] = clamp(pace[c.lang] * ((performance.now() - started) / est), 0.4, 3);
@@ -404,26 +411,42 @@ function hideWord() {
   state.word = null;
 }
 
-// Voices that have reported word positions at least once get a ✓: with them the highlight
-// follows the voice exactly instead of being estimated.
-function preciseVoices() {
-  try { return new Set(JSON.parse(load('precise', '[]'))); } catch { return new Set(); }
+// Voices that have reported word positions get a ✓: with them the highlight follows the voice
+// exactly. Voices that read a whole sentence without reporting any (Chrome's Google voices)
+// are marked as estimated, and a tip suggests switching.
+function voiceSet(key) {
+  try { return new Set(JSON.parse(load(key, '[]'))); } catch { return new Set(); }
 }
 
-function markPrecise(name) {
-  const set = preciseVoices();
+function markVoice(key, name) {
+  const set = voiceSet(key);
   if (!name || set.has(name)) return;
   set.add(name);
-  save('precise', JSON.stringify([...set]));
+  save(key, JSON.stringify([...set]));
   fillVoices('voice', state.voices, 'voice');
   fillVoices('zh-voice', state.zhVoices, 'zhVoice');
 }
 
+const markPrecise = (name) => markVoice('precise', name);
+
+function markEstimated(name) {
+  if (voiceSet('precise').has(name)) return;
+  markVoice('estimated', name);
+  showSyncTip();
+}
+
+function showSyncTip() {
+  if (load('syncTipClosed', '') === '1') return;
+  $('sync-tip').hidden = false;
+}
+
 function fillVoices(select, voices, key) {
   const saved = $(select).value || load(key, '');
-  const precise = preciseVoices();
+  const precise = voiceSet('precise');
+  const estimated = voiceSet('estimated');
+  const label = (v) => precise.has(v.name) ? ' ✓' : estimated.has(v.name) ? '（跟讀較不準）' : '';
   $(select).innerHTML = voices
-    .map((v) => `<option value="${escapeHtml(v.name)}">${escapeHtml(v.name.replace(/^Microsoft /, ''))}${precise.has(v.name) ? ' ✓' : ''}</option>`)
+    .map((v) => `<option value="${escapeHtml(v.name)}">${escapeHtml(v.name.replace(/^Microsoft /, ''))}${label(v)}</option>`)
     .join('');
   if (voices.some((v) => v.name === saved)) $(select).value = saved;
 }
@@ -435,13 +458,19 @@ function loadVoices() {
   // iOS/macOS ship joke voices (Bubbles, Zarvox...) and old robotic ones; hide them.
   const novelty = /albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|junior|ralph|fred|kathy|grandma|grandpa|rocko|shelley|sandy|flo\b|eddy|reed/i;
   const natural = (v) => (/premium|enhanced|natural|neural|online/i.test(v.name + v.voiceURI) ? 6 : 0);
-  // Put the more natural-sounding voices first.
-  const score = (v) => natural(v) +
-    (/ava|zoe|samantha|aria|jenny|emma|google us/i.test(v.name) ? 3 : 0) +
+  // Prefer voices that report word positions (so the highlight is exact): ones already seen
+  // doing it, and local voices. Chrome's Google voices never report them, so they go last.
+  const precise = voiceSet('precise');
+  const estimated = voiceSet('estimated');
+  const sync = (v) => (precise.has(v.name) ? 10 : 0) + (estimated.has(v.name) ? -10 : 0) +
+    (v.localService ? 4 : 0) + (/^Google/i.test(v.name) ? -12 : 0);
+  // Then the more natural-sounding voices.
+  const score = (v) => sync(v) + natural(v) +
+    (/ava|zoe|samantha|aria|jenny|emma/i.test(v.name) ? 3 : 0) +
     (/en-US/i.test(lang(v)) ? 2 : 0);
   state.voices = all.filter((v) => lang(v).startsWith('en') && !novelty.test(v.name)).sort((a, b) => score(b) - score(a));
   // Taiwan Mandarin first; mainland voices only as a fallback.
-  const zhScore = (v) => natural(v) +
+  const zhScore = (v) => sync(v) + natural(v) +
     (/meijia|美佳|hsiaochen|曉臻|hsiaoyu|曉雨|yunjhe|雲哲|hanhan|yating/i.test(v.name) ? 3 : 0) +
     (/zh-TW|zh-Hant/i.test(lang(v)) ? 8 : 0);
   state.zhVoices = all.filter((v) => /^(zh|cmn)/i.test(lang(v)) && !/HK|yue/i.test(lang(v))).sort((a, b) => zhScore(b) - zhScore(a));
@@ -489,6 +518,17 @@ $('en').onclick = (e) => {
 };
 $('wc-say').onclick = () => state.word && sayWord(state.word.word, state.word.span);
 $('wc-close').onclick = hideWord;
+$('sync-change').onclick = () => {
+  stop();
+  $('sync-tip').hidden = true;
+  $('settings').hidden = false;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  $($('lang').value === 'zh' ? 'zh-voice' : 'voice').focus();
+};
+$('sync-close').onclick = () => {
+  $('sync-tip').hidden = true;
+  save('syncTipClosed', '1');
+};
 
 for (const id of ['rate', 'auto', 'lang', 'bpmf']) {
   const el = $(id);
