@@ -7,12 +7,13 @@ const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
 const files = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map((m) => m[1]).filter((f) => f !== 'app.js');
 const ctx = {};
 vm.createContext(ctx);
-vm.runInContext(files.map((f) => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n') + '\n;this.S = STORIES; this.D = DICT; this.Z = ZHUYIN;', ctx);
+vm.runInContext(files.map((f) => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n') + '\n;this.S = STORIES; this.D = DICT; this.Z = ZHUYIN; this.CATS = CATEGORIES;', ctx);
 
 let problems = 0;
 const ids = new Set();
 for (const s of ctx.S) {
   if (ids.has(s.id)) { console.log(`duplicate id: ${s.id}`); problems++; }
+  if (!ctx.CATS.some((c) => c.id === s.category)) { console.log(`${s.id}: no category (see categories.js)`); problems++; }
   ids.add(s.id);
   const missing = new Set();
   s.pages.forEach((p, i) => {

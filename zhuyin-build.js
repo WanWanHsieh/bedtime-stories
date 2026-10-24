@@ -24,6 +24,14 @@ const FIX = {
   // Word-card meanings (dict*.js).
   步地: 'bu4 de0', 高高地: 'gao1 gao1 de0', 緊緊地: 'jin3 jin3 de0', 好好地: 'hao3 hao3 de0',
   成長: 'cheng2 zhang3', 複數: 'fu4 shu4', 單數: 'dan1 shu4', 數數: 'shu3 shu4',
+  // Classic stories (stories-e~g.js).
+  路上: 'lu4 shang4', 力地: 'li4 de0', 靜地: 'jing4 de0', 衣服: 'yi1 fu2', 哈囉: 'ha1 lou1',
+  床囉: 'chuang2 luo0', 紡車: 'fang3 che1', 長成: 'zhang3 cheng2', 長出: 'zhang3 chu1',
+  為全: 'wei4 quan2', 待在: 'dai1 zai4', 王子: 'wang2 zi3', 仙子: 'xian1 zi3', 耳朵: 'er3 duo3',
+  斗篷: 'dou3 peng2', 高興: 'gao1 xing4', 樂隊: 'yue4 dui4', 午覺: 'wu3 jiao4', 會兒: 'hui3 er2',
+  呼地: 'hu1 de0', 全地: 'quan2 de0',
+  // Longer phrases last, so they win over the shorter ones above (心地 = 開心地 vs 心地很好).
+  心地很好: 'xin1 di4 hen3 hao3',
 };
 // Per-character defaults: Taiwan (教育部) readings that differ from mainland pinyin, and the usual
 // reading of polyphones in this kind of text. Applied before FIX, so FIX phrases still win.
@@ -32,7 +40,7 @@ const TW = {
   乾: 'gan1', 只: 'zhi3', 嗎: 'ma0', 於: 'yu2', 麗: 'li4', 麼: 'me0', 划: 'hua2', 數: 'shu3',
   著: 'zhe0', 得: 'de0', 還: 'hai2', 和: 'he2',
   // Noun suffix 子 (兔子, 襪子...) is neutral. Add a FIX for words where 子 is not a suffix (王子 → zi3).
-  子: 'zi0', 熟: 'shou2', 間: 'jian1',
+  子: 'zi0', 熟: 'shou2', 間: 'jian1', 幾: 'ji3', 喔: 'o1', 髮: 'fa3',
 };
 
 const INITIALS = { b: 'ㄅ', p: 'ㄆ', m: 'ㄇ', f: 'ㄈ', d: 'ㄉ', t: 'ㄊ', n: 'ㄋ', l: 'ㄌ', g: 'ㄍ', k: 'ㄎ', h: 'ㄏ', j: 'ㄐ', q: 'ㄑ', x: 'ㄒ', zh: 'ㄓ', ch: 'ㄔ', sh: 'ㄕ', r: 'ㄖ', z: 'ㄗ', c: 'ㄘ', s: 'ㄙ' };

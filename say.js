@@ -11,10 +11,26 @@ const SAY_ZH = {
   '划ㄏㄨㄚˊ': '華',
   '種ㄓㄨㄥˋ': '眾',
   '著˙ㄓㄜ': '着',
+  '待ㄉㄞ': '呆',
+  '了ㄌㄧㄠˇ': '蓼',
+  '倒ㄉㄠˇ': '島',
+};
+
+// Words the voices misread only in a particular phrase (好 is fine elsewhere), swapped as a
+// whole phrase of the same length.
+const SAY_ZH_WORDS = {
+  好吃: '郝吃',
+  還給: '孩給',
 };
 
 // text: a piece of `page` (the full Chinese text of the page) starting at `start`.
 function sayZh(page, start, text) {
   const zy = (ZHUYIN[page] || '').split(' ');
-  return [...text].map((ch, k) => SAY_ZH[ch + zy[start + k]] || ch).join('');
+  const out = [...text].map((ch, k) => SAY_ZH[ch + zy[start + k]] || ch);
+  for (const [from, to] of Object.entries(SAY_ZH_WORDS)) {
+    for (let i = text.indexOf(from); i !== -1; i = text.indexOf(from, i + 1)) {
+      [...to].forEach((ch, k) => (out[i + k] = ch));
+    }
+  }
+  return out.join('');
 }

@@ -11,8 +11,8 @@ function save(key, value) {
 }
 
 // ---------- Shelf ----------
-function renderShelf() {
-  $('books').innerHTML = STORIES.map((s) => `
+function bookHtml(s) {
+  return `
     <button class="book" data-id="${s.id}">
       ${s.cover}
       <div class="book-info">
@@ -20,12 +20,38 @@ function renderShelf() {
         <div class="book-meta">${s.zhTitle}</div>
         <div class="book-meta">${s.pages.length} 頁 · 約 ${s.minutes} 分鐘</div>
       </div>
-    </button>`).join('');
-  $('books').onclick = (e) => {
-    const b = e.target.closest('.book');
-    if (b) location.hash = `#${b.dataset.id}`;
-  };
+    </button>`;
 }
+
+// The shelf is grouped by category, with chips on top to show one category or all.
+function renderShelf() {
+  const groups = CATEGORIES
+    .map((c) => ({ ...c, stories: STORIES.filter((s) => s.category === c.id) }))
+    .filter((g) => g.stories.length);
+  let cat = load('cat', 'all');
+  if (!groups.some((g) => g.id === cat)) cat = 'all';
+  const chip = (id, name, n) =>
+    `<button class="chip${id === cat ? ' on' : ''}" data-cat="${id}" aria-pressed="${id === cat}">${name}<span>${n}</span></button>`;
+  $('cats').innerHTML = chip('all', '全部', STORIES.length) + groups.map((g) => chip(g.id, g.name, g.stories.length)).join('');
+  $('books').innerHTML = groups
+    .filter((g) => cat === 'all' || g.id === cat)
+    .map((g) => `
+      <section class="cat-section">
+        <h2 class="cat-title">${g.name}<span>${g.en}</span></h2>
+        <div class="books">${g.stories.map(bookHtml).join('')}</div>
+      </section>`).join('');
+}
+
+$('cats').onclick = (e) => {
+  const c = e.target.closest('.chip');
+  if (!c) return;
+  save('cat', c.dataset.cat);
+  renderShelf();
+};
+$('books').onclick = (e) => {
+  const b = e.target.closest('.book');
+  if (b) location.hash = `#${b.dataset.id}`;
+};
 
 function route() {
   stop();

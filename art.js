@@ -49,7 +49,7 @@ function ground(y = 240, color = C.grass) {
 }
 
 // Fox origin is at its feet. flip=true faces left.
-function fox(x, y, s = 1, { flip = false, pose = 'stand', eyes = 'open' } = {}) {
+function fox(x, y, s = 1, { flip = false, pose = 'stand', eyes = 'open', body = C.fox, dark = C.foxDark, light = C.cream } = {}) {
   const sx = flip ? -s : s;
   const eye = eyes === 'closed'
     ? `<path d="M15,-50 q3,3 6,0" stroke="${C.ink}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`
@@ -58,21 +58,21 @@ function fox(x, y, s = 1, { flip = false, pose = 'stand', eyes = 'open' } = {}) 
     ? 'rotate(-18 10 -36)'
     : pose === 'sleep' ? 'rotate(14 10 -36)' : '';
   const arms = pose === 'lift'
-    ? `<path d="M20,-28 Q46,-48 36,-80" stroke="${C.foxDark}" stroke-width="6" stroke-linecap="round" fill="none"/>`
+    ? `<path d="M20,-28 Q46,-48 36,-80" stroke="${dark}" stroke-width="6" stroke-linecap="round" fill="none"/>`
     : '';
   return `<g transform="translate(${x} ${y}) scale(${sx} ${s})">
-    <path d="M-16,-18 Q-54,-8 -48,-48 Q-32,-30 -14,-30 Z" fill="${C.fox}"/>
-    <circle cx="-47" cy="-45" r="6" fill="${C.cream}"/>
-    <rect x="-12" y="-12" width="7" height="12" rx="3" fill="${C.foxDark}"/>
-    <rect x="6" y="-12" width="7" height="12" rx="3" fill="${C.foxDark}"/>
-    <ellipse cx="0" cy="-22" rx="22" ry="17" fill="${C.fox}"/>
-    <ellipse cx="5" cy="-18" rx="11" ry="10" fill="${C.cream}"/>
+    <path d="M-16,-18 Q-54,-8 -48,-48 Q-32,-30 -14,-30 Z" fill="${body}"/>
+    <circle cx="-47" cy="-45" r="6" fill="${light}"/>
+    <rect x="-12" y="-12" width="7" height="12" rx="3" fill="${dark}"/>
+    <rect x="6" y="-12" width="7" height="12" rx="3" fill="${dark}"/>
+    <ellipse cx="0" cy="-22" rx="22" ry="17" fill="${body}"/>
+    <ellipse cx="5" cy="-18" rx="11" ry="10" fill="${light}"/>
     <g transform="${head}">
-      <polygon points="2,-56 6,-76 14,-60" fill="${C.fox}"/>
+      <polygon points="2,-56 6,-76 14,-60" fill="${body}"/>
       <polygon points="5,-60 6.5,-70 11,-61" fill="${C.ink}" opacity=".35"/>
-      <polygon points="16,-60 25,-76 27,-56" fill="${C.fox}"/>
-      <circle cx="14" cy="-46" r="16" fill="${C.fox}"/>
-      <path d="M14,-42 Q26,-48 36,-43 Q28,-32 14,-34 Z" fill="${C.cream}"/>
+      <polygon points="16,-60 25,-76 27,-56" fill="${body}"/>
+      <circle cx="14" cy="-46" r="16" fill="${body}"/>
+      <path d="M14,-42 Q26,-48 36,-43 Q28,-32 14,-34 Z" fill="${light}"/>
       <circle cx="35" cy="-43" r="2.8" fill="${C.ink}"/>
       ${eye}
       <circle cx="12" cy="-40" r="3" fill="#ff8f8f" opacity=".5"/>
@@ -182,17 +182,17 @@ function bear(x, y, s = 1, { flip = false, eyes = 'open' } = {}) {
     ${eye(14, -71, shut)}${cheek(9, -60)}`);
 }
 
-function bunny(x, y, s = 1, { flip = false, eyes = 'open' } = {}) {
+function bunny(x, y, s = 1, { flip = false, eyes = 'open', fur = C.bunny } = {}) {
   const shut = eyes === 'closed';
   return wrap(x, y, s, flip, `
     <circle cx="-17" cy="-18" r="6" fill="#fff"/>
-    <ellipse cx="0" cy="-19" rx="18" ry="17" fill="${C.bunny}"/>
-    <ellipse cx="10" cy="-3" rx="8" ry="4" fill="${C.bunny}"/>
-    <ellipse cx="2" cy="-74" rx="5" ry="17" fill="${C.bunny}" transform="rotate(-12 2 -60)"/>
+    <ellipse cx="0" cy="-19" rx="18" ry="17" fill="${fur}"/>
+    <ellipse cx="10" cy="-3" rx="8" ry="4" fill="${fur}"/>
+    <ellipse cx="2" cy="-74" rx="5" ry="17" fill="${fur}" transform="rotate(-12 2 -60)"/>
     <ellipse cx="2" cy="-74" rx="2.4" ry="12" fill="${C.pink}" transform="rotate(-12 2 -60)"/>
-    <ellipse cx="13" cy="-74" rx="5" ry="17" fill="${C.bunny}" transform="rotate(10 13 -60)"/>
+    <ellipse cx="13" cy="-74" rx="5" ry="17" fill="${fur}" transform="rotate(10 13 -60)"/>
     <ellipse cx="13" cy="-74" rx="2.4" ry="12" fill="${C.pink}" transform="rotate(10 13 -60)"/>
-    <circle cx="9" cy="-45" r="14" fill="${C.bunny}"/>
+    <circle cx="9" cy="-45" r="14" fill="${fur}"/>
     <ellipse cx="21" cy="-43" rx="2.5" ry="2" fill="${C.pink}"/>
     ${eye(14, -48, shut, 2.2)}${cheek(10, -40)}`);
 }
@@ -234,13 +234,13 @@ function turtle(x, y, s = 1, { flip = false, eyes = 'open' } = {}) {
     ${eye(33, -16, shut, 1.9)}${cheek(30, -10)}`);
 }
 
-function duck(x, y, s = 1, { flip = false, eyes = 'open' } = {}) {
+function duck(x, y, s = 1, { flip = false, eyes = 'open', feather = C.duck } = {}) {
   const shut = eyes === 'closed';
   return wrap(x, y, s, flip, `
     <path d="M-6,0 v-4 M4,0 v-4" stroke="${C.beak}" stroke-width="3" stroke-linecap="round"/>
-    <path d="M-20,-18 Q-26,-30 -14,-28 Q0,-34 14,-24 Q18,-6 0,-4 Q-18,-4 -20,-18 Z" fill="${C.duck}"/>
+    <path d="M-20,-18 Q-26,-30 -14,-28 Q0,-34 14,-24 Q18,-6 0,-4 Q-18,-4 -20,-18 Z" fill="${feather}"/>
     <path d="M-8,-20 Q2,-26 8,-16" stroke="#e8b52c" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-    <circle cx="12" cy="-36" r="10" fill="${C.duck}"/>
+    <circle cx="12" cy="-36" r="10" fill="${feather}"/>
     <path d="M20,-37 Q30,-36 28,-31 Q22,-30 19,-32 Z" fill="${C.beak}"/>
     ${eye(14, -39, shut, 1.9)}${cheek(12, -32)}`);
 }

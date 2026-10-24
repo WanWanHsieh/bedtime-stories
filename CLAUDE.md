@@ -13,13 +13,15 @@
 - `index.html` 頁面骨架
 - `styles.css` 樣式（夜晚暖色調）
 - `art.js` SVG 插畫元件（fox、owl、star、scene…）
-- `stories.js` 故事資料：每頁 `en`、`zh`、`art`；`stories-a~d.js` 其他故事（`STORIES.push(...)`）
+- `art-people.js` 人物（person：小紅帽、公主、美人魚…可用參數組合）、經典故事的動物與場景（wolf、pig、lion、castle、candyHouse、cottage…）
+- `stories.js` 故事資料：每頁 `en`、`zh`、`art`；`stories-a~d.js` 原創故事、`stories-e~g.js` 經典故事（`STORIES.push(...)`）
+- `categories.js` 書架分類（使用者要求所有故事都要分類）：原創故事在這裡依 id 指定；新故事在資料裡寫 `category`。`check.js` 會檢查每本都有分類
 - `dict.js` 單字卡詞典：`小寫原形字: [KK音標, 中文意思]`（音標用台灣學校的 KK）；`dict-a~d.js` 各批故事補的字（`Object.assign(DICT, ...)`）
 - `zhuyin.js`（產生檔，勿手改）：故事中文和單字卡中文意思的注音。改了任何中文（zh / zhTitle / dict 的意思）就要 `npm run zhuyin` 重產；只檢查單字卡破音字用 `node zhuyin-build.js --review-dict`
   - `zhuyin-build.js` 用 pinyin-pro（devDependency，只在本機用）轉注音；破音字錯了改檔內 `TW`（單字預設讀音）或 `FIX`（詞語）
   - 新增故事後先 `node zhuyin-build.js --review` 列出所有破音字逐一檢查；注音採教育部標準、不做一/不變調
   - 顯示方式：注音直排在字右邊、聲調在旁邊中間、輕聲點在上（使用者指定的課本格式，不要改成橫排或放在字上方）
-- `say.js`：中文語音會唸錯的破音字（露→ㄌㄡˋ 等），朗讀前依注音換成同音字（只影響聲音，畫面不變）
+- `say.js`：中文語音會唸錯的破音字（露→ㄌㄡˋ 等），朗讀前依注音換成同音字（`SAY_ZH`，逐字）；只在某個詞會唸錯的用 `SAY_ZH_WORDS`（整詞，例如 好吃）。只影響聲音，畫面不變
   - `node voice-check.js`（Windows）：讓 Windows 台灣中文語音 Hanhan 回報它打算怎麼唸，跟 zhuyin.js 比對，列出唸錯的字；把錯的加進 `SAY_ZH`
   - 改了中文或注音後都要跑一次；剩下的關係/什麼/熄/滴答 是可接受的口語差異
 - `check.js`：`node check.js` 檢查故事 id 不重複、每個字都在詞典、沒有彎引號

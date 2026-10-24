@@ -1,15 +1,18 @@
 // Offline cache: always try the network first so a new version shows up on the next open,
 // and fall back to the cached copy when offline.
-const CACHE = 'bedtime-stories-v14';
+const CACHE = 'bedtime-stories-v15';
 const ASSETS = [
   './',
   'index.html',
   'styles.css',
-  'art.js',
+  'art.js', 'art-people.js',
   'stories.js',
   'dict.js',
   'stories-a.js', 'stories-b.js', 'stories-c.js', 'stories-d.js',
+  'stories-e.js', 'stories-f.js', 'stories-g.js',
   'dict-a.js', 'dict-b.js', 'dict-c.js', 'dict-d.js',
+  'dict-e.js', 'dict-f.js', 'dict-g.js',
+  'categories.js',
   'zhuyin.js', 'say.js',
   'app.js',
   'manifest.webmanifest',
