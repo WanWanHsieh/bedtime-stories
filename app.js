@@ -182,6 +182,15 @@ function play() {
   speakChunks(list, 0, token);
 }
 
+// Words the Chinese voices read with the wrong polyphone, swapped for a same-length homophone
+// only in what is spoken (the page still shows the original). 露娜 was read as ㄌㄡˋ娜.
+const SAY_ZH = { 露娜: '路娜' };
+
+function sayText(c) {
+  if (c.lang !== 'zh') return c.text;
+  return Object.entries(SAY_ZH).reduce((t, [from, to]) => t.replaceAll(from, to), c.text);
+}
+
 function speakChunks(list, i, token) {
   if (token !== state.token) return;
   if (i >= list.length) return pageDone(token);
@@ -190,7 +199,7 @@ function speakChunks(list, i, token) {
   // Chinese voices sound sleepy at the English rate, so nudge them up a little.
   const rate = +$('rate').value * (zh ? 1.15 : 1);
   // Characters speak a little higher and livelier than the calm narrator.
-  const u = c.quoted ? makeUtterance(c.text, rate * 1.05, 1.2, c.lang) : makeUtterance(c.text, rate, 0.95, c.lang);
+  const u = c.quoted ? makeUtterance(sayText(c), rate * 1.05, 1.2, c.lang) : makeUtterance(sayText(c), rate, 0.95, c.lang);
   clearHighlight();
   // Many voices (Edge online voices, Google voices) never report word boundaries, so the
   // highlight moves on an estimated schedule until the voice reports real positions.
