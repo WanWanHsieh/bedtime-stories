@@ -96,14 +96,30 @@ function go(delta) {
 }
 
 // ---------- Speech ----------
-function makeUtterance(text, rate) {
+function makeUtterance(text, rate, pitch = 1) {
   const u = new SpeechSynthesisUtterance(text);
   u.lang = 'en-US';
   u.rate = rate;
-  u.pitch = 1.05;
+  u.pitch = pitch;
   const v = state.voices.find((x) => x.name === $('voice').value);
   if (v) u.voice = v;
   return u;
+}
+
+// Split a page into narration sentences and quoted dialogue, each with its offset in the page text,
+// so they can be read with different tones and natural pauses in between.
+function chunks(text) {
+  const out = [];
+  for (const seg of text.matchAll(/"[^"]*"[,.!?]?|[^"]+/g)) {
+    const quoted = seg[0].startsWith('"');
+    const parts = quoted ? [seg] : [...seg[0].matchAll(/[^.!?]+[.!?]*/g)].map((m) => ({ 0: m[0], index: seg.index + m.index }));
+    for (const p of parts) {
+      const lead = p[0].length - p[0].trimStart().length;
+      const t = p[0].trim();
+      if (t) out.push({ text: t, start: p.index + lead, quoted });
+    }
+  }
+  return out;
 }
 
 function play() {
@@ -112,31 +128,46 @@ function play() {
   const token = ++state.token;
   state.playing = true;
   setPlayIcon();
+  speakChunks(chunks(state.story.pages[state.page].en), 0, token);
+}
 
-  const u = makeUtterance(state.story.pages[state.page].en, +$('rate').value);
-  u.onboundary = (e) => { if (token === state.token && e.name !== 'sentence') highlight(e.charIndex); };
+function speakChunks(list, i, token) {
+  if (token !== state.token) return;
+  if (i >= list.length) return pageDone(token);
+  const c = list[i];
+  const rate = +$('rate').value;
+  // Characters speak a little higher and livelier than the calm narrator.
+  const u = c.quoted ? makeUtterance(c.text, rate * 1.05, 1.2) : makeUtterance(c.text, rate, 0.95);
+  highlight(c.start);
+  u.onboundary = (e) => { if (token === state.token && e.name !== 'sentence') highlight(c.start + e.charIndex); };
   u.onend = () => {
     if (token !== state.token) return;
-    clearHighlight();
-    const last = state.page === state.story.pages.length - 1;
-    if (last) {
-      state.playing = false;
-      setPlayIcon();
-      setTimeout(() => { if (token === state.token) $('the-end').hidden = false; }, 800);
-    } else if ($('auto').checked) {
-      // A short pause between pages feels calmer at bedtime.
-      setTimeout(() => {
-        if (token !== state.token) return;
-        state.page++;
-        renderPage();
-        play();
-      }, 1500);
-    } else {
-      state.playing = false;
-      setPlayIcon();
-    }
+    // Breathe after a narrated sentence; flow quickly from a quote into "said Owl."
+    const pause = !c.quoted && /[.!?]$/.test(c.text) ? 450 : 180;
+    setTimeout(() => speakChunks(list, i + 1, token), pause);
   };
   synth.speak(u);
+}
+
+function pageDone(token) {
+  clearHighlight();
+  const last = state.page === state.story.pages.length - 1;
+  if (last) {
+    state.playing = false;
+    setPlayIcon();
+    setTimeout(() => { if (token === state.token) $('the-end').hidden = false; }, 800);
+  } else if ($('auto').checked) {
+    // A short pause between pages feels calmer at bedtime.
+    setTimeout(() => {
+      if (token !== state.token) return;
+      state.page++;
+      renderPage();
+      play();
+    }, 1500);
+  } else {
+    state.playing = false;
+    setPlayIcon();
+  }
 }
 
 function stop() {
@@ -185,11 +216,15 @@ function loadVoices() {
   if (!synth) return;
   const all = synth.getVoices().filter((v) => v.lang.replace('_', '-').startsWith('en'));
   // Put the more natural-sounding voices first.
+  // iOS/macOS ship joke voices (Bubbles, Zarvox...) and old robotic ones; hide them.
+  const novelty = /albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|junior|ralph|fred|kathy|grandma|grandpa|rocko|shelley|sandy|flo\b|eddy|reed/i;
+  const voices = all.filter((v) => !novelty.test(v.name));
+  // Put the more natural-sounding voices first.
   const score = (v) =>
-    (/natural|neural|online/i.test(v.name) ? 4 : 0) +
-    (/samantha|aria|jenny|ava|google us/i.test(v.name) ? 3 : 0) +
+    (/premium|enhanced|natural|neural|online/i.test(v.name + v.voiceURI) ? 6 : 0) +
+    (/ava|zoe|samantha|aria|jenny|emma|google us/i.test(v.name) ? 3 : 0) +
     (/en-US/i.test(v.lang.replace('_', '-')) ? 2 : 0);
-  state.voices = all.sort((a, b) => score(b) - score(a));
+  state.voices = voices.sort((a, b) => score(b) - score(a));
   const saved = load('voice', '');
   $('voice').innerHTML = state.voices
     .map((v) => `<option value="${escapeHtml(v.name)}">${escapeHtml(v.name.replace(/^Microsoft /, ''))}</option>`)
