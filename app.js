@@ -53,9 +53,12 @@ $('books').onclick = (e) => {
   if (b) location.hash = `#${b.dataset.id}`;
 };
 // The chips get their backdrop only when pinned (the spot above them has scrolled away).
-window.addEventListener('scroll', () => {
+function updateStuck() {
   $('cats-bar').classList.toggle('stuck', $('cats-sentinel').getBoundingClientRect().top < 0);
-}, { passive: true });
+}
+window.addEventListener('scroll', updateStuck, { passive: true });
+// A reload or returning from a story can restore the scroll position without a scroll event.
+window.addEventListener('pageshow', updateStuck);
 
 function route() {
   stop();
@@ -75,6 +78,7 @@ function route() {
     $('shelf').hidden = false;
   }
   window.scrollTo(0, 0);
+  updateStuck();
 }
 
 // ---------- Reader ----------
