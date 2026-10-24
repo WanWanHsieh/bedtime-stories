@@ -108,10 +108,13 @@ function zhHtml(text) {
   return groups.map((g) => `<span class="g">${g}</span>`).join('');
 }
 
+// Highlights the word at charIndex. Some voices report positions on a space or punctuation
+// between words; then the word just before it stays lit instead of the highlight vanishing.
 function highlight(charIndex) {
-  for (const w of $('en').querySelectorAll('.w')) {
-    w.classList.toggle('on', charIndex >= +w.dataset.s && charIndex < +w.dataset.e);
-  }
+  const words = [...$('en').querySelectorAll('.w')];
+  let target = words[0];
+  for (const w of words) if (+w.dataset.s <= charIndex) target = w;
+  words.forEach((w) => w.classList.toggle('on', w === target));
 }
 
 function highlightZh(start, len, readFrom = start) {
@@ -254,14 +257,17 @@ function speakChunks(list, i, token) {
       stepZh(c, e.charIndex, e.charLength || 1, rate, token, steps);
     } else highlight(c.start + e.charIndex);
   };
-  u.onend = () => {
+  let finished = false;
+  const finish = (failed) => {
+    if (finished) return;
+    finished = true;
     clearTimeout(noStartEvent);
     timers.forEach(clearTimeout);
     steps.forEach(clearTimeout);
     if (token !== state.token) return;
     // Without word reports, compare how long the sentence really took with the estimate and
     // adjust, so the estimated highlight keeps in step with this voice from now on.
-    if (!reported && started) {
+    if (!reported && started && !failed) {
       const est = schedule(c, rate).total;
       if (est > 300) {
         pace[c.lang] = clamp(pace[c.lang] * ((performance.now() - started) / est), 0.4, 3);
@@ -274,6 +280,12 @@ function speakChunks(list, i, token) {
     const pause = next && next.lang !== c.lang ? 800 : !c.quoted && SPLIT[c.lang].end.test(c.text) ? 450 : 180;
     setTimeout(() => speakChunks(list, i + 1, token), pause);
   };
+  u.onend = () => finish(false);
+  // Online voices sometimes fail mid-story (network); carry on with the next sentence.
+  u.onerror = () => finish(true);
+  // Chrome can garbage-collect an utterance that nothing refers to while it is speaking, and
+  // then its events (word positions, end) never arrive.
+  state.utterance = u;
   synth.speak(u);
 }
 
