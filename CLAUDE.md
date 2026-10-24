@@ -23,8 +23,8 @@
 故事裡出現的新單字都要補進 `dict.js`（含過去式、複數等變化形）。
 
 ## 發布
-- 線上版：https://claude.ai/artifact/AEGNnaJBFqCngwtMBD82Gj
-- 改完先 `node build.js`，再發布 `bedtime-stories.html` 到同一網址。
+- 正式網址：https://bedtime-stories-6qhd.onrender.com （Render Static Site，Blueprint `render.yaml`；push 到 GitHub `WanWanHsieh/bedtime-stories` main 就自動部署，push 前先問使用者）
+- 舊的 claude.ai 預覽版：https://claude.ai/artifact/AEGNnaJBFqCngwtMBD82Gj（上方有 claude.ai 工具列拿不掉，使用者不想要；要更新它才需 `node build.js` 再發布 `bedtime-stories.html`）
 - 網址錨點只能用簡單字（`#luna-lost-star`），不能用 `#story/...`。
 
 ## 怎樣算完成
