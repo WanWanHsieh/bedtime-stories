@@ -52,6 +52,11 @@ $('books').onclick = (e) => {
   const b = e.target.closest('.book');
   if (b) location.hash = `#${b.dataset.id}`;
 };
+// The chips get their backdrop only when pinned (the spot above them has scrolled away).
+if ('IntersectionObserver' in window) {
+  new IntersectionObserver(([e]) => $('cats-bar').classList.toggle('stuck', !e.isIntersecting))
+    .observe($('cats-sentinel'));
+}
 
 function route() {
   stop();

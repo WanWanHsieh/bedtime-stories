@@ -37,12 +37,28 @@ button { font: inherit; cursor: pointer; }
 .sub { color: var(--muted); margin: 6px 0 0; }
 .books { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; padding: 12px 0 8px; }
 
+/* Category chips stay on screen while scrolling. No box behind them: the page shows through and
+   fades out under the chips. Phones scroll the row sideways (faded right edge hints at more);
+   wider screens wrap so every category is visible. */
 .cats {
   position: sticky; top: env(safe-area-inset-top, 0px); z-index: 2;
-  display: flex; gap: 8px; overflow-x: auto; padding: 12px 0; margin: 0 -4px;
-  background: var(--bg); scrollbar-width: none;
+  display: flex; gap: 8px; overflow-x: auto; padding: 12px 0 18px;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
 }
 .cats::-webkit-scrollbar { display: none; }
+@media (min-width: 600px) {
+  .cats { flex-wrap: wrap; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+}
+/* Only once the row is pinned to the top does it get a backdrop, spanning the whole window so
+   there are no box edges, and fading out underneath. */
+.cats-bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 2; }
+.cats-bar .cats { position: static; }
+.cats-bar.stuck::before {
+  content: ''; position: absolute; top: 0; bottom: 0; left: -100vw; right: -100vw; z-index: -1;
+  background: linear-gradient(to bottom, var(--bg) 70%, transparent);
+}
 .chip {
   flex: none; display: inline-flex; align-items: center; gap: 6px; border: 0; border-radius: 999px;
   padding: 8px 14px; background: var(--panel); color: var(--text);
