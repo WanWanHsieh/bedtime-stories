@@ -14,6 +14,7 @@ const SAY_ZH = {
   '待ㄉㄞ': '呆',
   '了ㄌㄧㄠˇ': '蓼',
   '倒ㄉㄠˇ': '島',
+  '和˙ㄏㄨㄛ': '活',
 };
 
 // Words the voices misread only in a particular phrase (好 is fine elsewhere), swapped as a

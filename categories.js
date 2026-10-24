@@ -6,6 +6,7 @@ const CATEGORIES = [
   { id: 'sleepy', name: '晚安好夢', en: 'Sleepy Time' },
   { id: 'grimm', name: '格林童話', en: 'Grimm' },
   { id: 'andersen', name: '安徒生童話', en: 'Andersen' },
+  { id: 'perrault', name: '佩羅童話', en: 'Perrault' },
   { id: 'aesop', name: '伊索寓言', en: 'Aesop' },
   { id: 'folk', name: '民間故事', en: 'Folk Tales' },
 ];

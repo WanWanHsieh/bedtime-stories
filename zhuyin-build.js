@@ -33,6 +33,11 @@ const FIX = {
   // Daily stories (stories-h~i.js).
   呱地: 'gua1 de0', 切地: 'qie4 de0', 做為: 'zuo4 wei2', 改為: 'gai3 wei2', 以為: 'yi3 wei2',
   休息: 'xiu1 xi2', 聲地: 'sheng1 de0',
+  // Daily stories (stories-j~k.js).
+  大城: 'da4 cheng2', 家地: 'jia1 de0', 次地: 'ci4 de0', 過地: 'guo4 de0', 胸地: 'xiong1 de0',
+  沉地: 'chen2 de0', 答應: 'da1 ying4', 答答: 'da1 da1', 頭禪: 'tou2 chan2', 幾乎: 'ji1 hu1',
+  認為: 'ren4 wei2', 暖暖和和: 'nuan3 nuan3 huo0 huo0', 停地: 'ting2 de0', 嗒地: 'da1 de0',
+  忙地: 'mang2 de0', 長進: 'zhang3 jin4', 深處: 'shen1 chu4',
   // Longer phrases last, so they win over the shorter ones above (心地 = 開心地 vs 心地很好).
   心地很好: 'xin1 di4 hen3 hao3',
 };
@@ -43,7 +48,7 @@ const TW = {
   乾: 'gan1', 只: 'zhi3', 嗎: 'ma0', 於: 'yu2', 麗: 'li4', 麼: 'me0', 划: 'hua2', 數: 'shu3',
   著: 'zhe0', 得: 'de0', 還: 'hai2', 和: 'he2',
   // Noun suffix 子 (兔子, 襪子...) is neutral. Add a FIX for words where 子 is not a suffix (王子 → zi3).
-  子: 'zi0', 熟: 'shou2', 間: 'jian1', 幾: 'ji3', 喔: 'o1', 髮: 'fa3', 嚇: 'xia4', 為: 'wei4', 莖: 'jing1', 誼: 'yi2',
+  子: 'zi0', 熟: 'shou2', 間: 'jian1', 幾: 'ji3', 喔: 'o1', 髮: 'fa3', 嚇: 'xia4', 為: 'wei4', 莖: 'jing1', 誼: 'yi2', 車: 'che1', 嘎: 'ga1', 姊: 'jie3', 蘋: 'ping2',
 };
 
 const INITIALS = { b: 'ㄅ', p: 'ㄆ', m: 'ㄇ', f: 'ㄈ', d: 'ㄉ', t: 'ㄊ', n: 'ㄋ', l: 'ㄌ', g: 'ㄍ', k: 'ㄎ', h: 'ㄏ', j: 'ㄐ', q: 'ㄑ', x: 'ㄒ', zh: 'ㄓ', ch: 'ㄔ', sh: 'ㄕ', r: 'ㄖ', z: 'ㄗ', c: 'ㄘ', s: 'ㄙ' };

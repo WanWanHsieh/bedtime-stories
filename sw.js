@@ -1,6 +1,6 @@
 // Offline cache: always try the network first so a new version shows up on the next open,
 // and fall back to the cached copy when offline.
-const CACHE = 'bedtime-stories-v20';
+const CACHE = 'bedtime-stories-v21';
 const ASSETS = [
   './',
   'index.html',
@@ -9,9 +9,9 @@ const ASSETS = [
   'stories.js',
   'dict.js',
   'stories-a.js', 'stories-b.js', 'stories-c.js', 'stories-d.js',
-  'stories-e.js', 'stories-f.js', 'stories-g.js', 'stories-h.js', 'stories-i.js',
+  'stories-e.js', 'stories-f.js', 'stories-g.js', 'stories-h.js', 'stories-i.js', 'stories-j.js', 'stories-k.js',
   'dict-a.js', 'dict-b.js', 'dict-c.js', 'dict-d.js',
-  'dict-e.js', 'dict-f.js', 'dict-g.js', 'dict-h.js', 'dict-i.js',
+  'dict-e.js', 'dict-f.js', 'dict-g.js', 'dict-h.js', 'dict-i.js', 'dict-j.js', 'dict-k.js',
   'categories.js',
   'zhuyin.js', 'say.js',
   'app.js',
