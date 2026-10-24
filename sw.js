@@ -10,7 +10,7 @@ const ASSETS = [
   'dict.js',
   'stories-a.js', 'stories-b.js', 'stories-c.js', 'stories-d.js',
   'dict-a.js', 'dict-b.js', 'dict-c.js', 'dict-d.js',
-  'zhuyin.js',
+  'zhuyin.js', 'say.js',
   'app.js',
   'manifest.webmanifest',
   'icons/icon.svg',

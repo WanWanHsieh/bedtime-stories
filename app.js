@@ -162,7 +162,7 @@ function chunks(text, lang = 'en') {
     for (const p of parts) {
       const lead = p[0].length - p[0].trimStart().length;
       const t = p[0].trim();
-      if (t) out.push({ text: t, start: p.index + lead, quoted, lang });
+      if (t) out.push({ text: t, start: p.index + lead, quoted, lang, src: text });
     }
   }
   return out;
@@ -182,13 +182,9 @@ function play() {
   speakChunks(list, 0, token);
 }
 
-// Words the Chinese voices read with the wrong polyphone, swapped for a same-length homophone
-// only in what is spoken (the page still shows the original). 露娜 was read as ㄌㄡˋ娜.
-const SAY_ZH = { 露娜: '路娜' };
-
+// Chinese is spoken with polyphone fixes (say.js); English as written.
 function sayText(c) {
-  if (c.lang !== 'zh') return c.text;
-  return Object.entries(SAY_ZH).reduce((t, [from, to]) => t.replaceAll(from, to), c.text);
+  return c.lang === 'zh' ? sayZh(c.src, c.start, c.text) : c.text;
 }
 
 function speakChunks(list, i, token) {

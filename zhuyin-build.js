@@ -20,7 +20,7 @@ const FIX = {
   滴答: 'di1 da1', 嗚地: 'wu1 de0',
   // Taiwan textbooks read these with full tones where mainland pinyin uses the neutral tone.
   狐狸: 'hu2 li2', 哈欠: 'ha1 qian4', 呵欠: 'he1 qian4', 尾巴: 'wei3 ba1', 意思: 'yi4 si1',
-  漂亮: 'piao4 liang4', 蘑菇: 'mo2 gu1',
+  漂亮: 'piao4 liang4', 蘑菇: 'mo2 gu1', 各處: 'ge4 chu4', 傍晚: 'bang1 wan3',
 };
 // Per-character defaults: Taiwan (教育部) readings that differ from mainland pinyin, and the usual
 // reading of polyphones in this kind of text. Applied before FIX, so FIX phrases still win.
@@ -29,7 +29,7 @@ const TW = {
   乾: 'gan1', 只: 'zhi3', 嗎: 'ma0', 於: 'yu2', 麗: 'li4', 麼: 'me0', 划: 'hua2', 數: 'shu3',
   著: 'zhe0', 得: 'de0', 還: 'hai2', 和: 'he2',
   // Noun suffix 子 (兔子, 襪子...) is neutral. Add a FIX for words where 子 is not a suffix (王子 → zi3).
-  子: 'zi0', 熟: 'shou2',
+  子: 'zi0', 熟: 'shou2', 間: 'jian1',
 };
 
 const INITIALS = { b: 'ㄅ', p: 'ㄆ', m: 'ㄇ', f: 'ㄈ', d: 'ㄉ', t: 'ㄊ', n: 'ㄋ', l: 'ㄌ', g: 'ㄍ', k: 'ㄎ', h: 'ㄏ', j: 'ㄐ', q: 'ㄑ', x: 'ㄒ', zh: 'ㄓ', ch: 'ㄔ', sh: 'ㄕ', r: 'ㄖ', z: 'ㄗ', c: 'ㄘ', s: 'ㄙ' };
