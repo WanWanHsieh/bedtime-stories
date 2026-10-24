@@ -1,0 +1,32 @@
+# Bedtime Stories 睡前英文童書
+
+## 用途與對象
+- 給 6 歲以上兒童的睡前英文繪本朗讀網頁，家長陪讀或孩子自己聽。
+- 每頁一張插畫 + 1~3 句簡單英文，可切換中文翻譯。
+
+## 技術決定
+- 純靜態網頁，不用任何套件或建置工具，直接用瀏覽器開 `index.html`。
+- 插畫：手寫 SVG（`art.js` 的角色/場景函式組合），不用 AI 生圖，不花錢。
+- 朗讀：瀏覽器內建 `speechSynthesis`，逐字高亮靠 `onboundary`（部分線上語音不觸發，屬正常）。
+
+## 檔案
+- `index.html` 頁面骨架
+- `styles.css` 樣式（夜晚暖色調）
+- `art.js` SVG 插畫元件（fox、owl、star、scene…）
+- `stories.js` 故事資料：每頁 `en`、`zh`、`art`
+- `dict.js` 單字卡詞典：`小寫原形字: [KK音標, 中文意思]`（音標用台灣學校的 KK）
+- `app.js` 書架、翻頁、朗讀、逐字高亮、點字發音＋單字卡
+- `build.js` 打包成單一檔 `bedtime-stories.html`（發布用）：`node build.js`
+
+## 新增故事
+在 `stories.js` 的 `STORIES` 陣列加一筆；插畫優先重用 `art.js` 元件。
+故事裡出現的新單字都要補進 `dict.js`（含過去式、複數等變化形）。
+
+## 發布
+- 線上版：https://claude.ai/artifact/AEGNnaJBFqCngwtMBD82Gj
+- 改完先 `node build.js`，再發布 `bedtime-stories.html` 到同一網址。
+- 網址錨點只能用簡單字（`#luna-lost-star`），不能用 `#story/...`。
+
+## 怎樣算完成
+- 書架可選書；翻頁、朗讀、暫停、語速、自動翻頁、點單字發音、中文切換都正常。
+- 手機直式與桌機都好讀，無水平捲動。

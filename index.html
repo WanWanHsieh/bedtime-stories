@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bedtime Stories</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Noto+Sans+TC:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main id="shelf" class="view">
+    <header class="shelf-head">
+      <h1>Bedtime Stories</h1>
+      <p class="sub">睡前英文故事 · 點一本書開始</p>
+    </header>
+    <div id="books" class="books"></div>
+  </main>
+
+  <main id="reader" class="view" hidden>
+    <div class="topbar">
+      <button id="home" class="icon-btn" aria-label="回書架">←</button>
+      <div class="title-wrap">
+        <div id="r-title" class="r-title"></div>
+        <div id="r-progress" class="r-progress"></div>
+      </div>
+      <button id="all-btn" class="icon-btn zh-btn" aria-label="全文翻譯">譯</button>
+      <button id="settings-btn" class="icon-btn" aria-label="設定">⚙</button>
+    </div>
+
+    <div id="settings" class="settings" hidden>
+      <label>語速
+        <select id="rate">
+          <option value="0.5">很慢</option>
+          <option value="0.65" selected>慢</option>
+          <option value="0.8">適中</option>
+          <option value="1">正常</option>
+        </select>
+      </label>
+      <label>聲音 <select id="voice"></select></label>
+      <label class="chk"><input type="checkbox" id="auto" checked> 自動翻頁</label>
+      <label class="chk"><input type="checkbox" id="zh"> 顯示中文</label>
+    </div>
+
+    <figure id="art" class="art"></figure>
+
+    <section class="page-text">
+      <p id="en" class="en"></p>
+      <p id="zh-text" class="zh" hidden></p>
+      <p id="hint" class="hint">點任何單字可以聽發音、看意思</p>
+      <div id="word-card" class="word-card" hidden>
+        <div class="wc-main">
+          <span id="wc-word" class="wc-word"></span>
+          <span id="wc-kk" class="wc-kk"></span>
+        </div>
+        <div id="wc-zh" class="wc-zh"></div>
+        <div class="wc-actions">
+          <button id="wc-say" class="wc-btn" aria-label="再聽一次">🔊</button>
+          <button id="wc-close" class="wc-btn" aria-label="關閉">✕</button>
+        </div>
+      </div>
+    </section>
+
+    <nav class="controls">
+      <button id="prev" class="ctrl" aria-label="上一頁">◀</button>
+      <button id="play" class="ctrl play" aria-label="朗讀">▶</button>
+      <button id="next" class="ctrl" aria-label="下一頁">▶▶</button>
+    </nav>
+
+    <div id="all" class="sheet-wrap" hidden>
+      <div class="sheet" role="dialog" aria-labelledby="all-title">
+        <div class="sheet-head">
+          <h2 id="all-title">全文翻譯</h2>
+          <button id="all-close" class="icon-btn" aria-label="關閉">✕</button>
+        </div>
+        <p class="sheet-tip">點任一段可以跳到那一頁</p>
+        <ol id="all-list" class="all-list"></ol>
+      </div>
+    </div>
+
+    <div id="the-end" class="the-end" hidden>
+      <div class="end-card">
+        <div class="end-moon">🌙</div>
+        <h2>The End</h2>
+        <p>晚安，做個好夢</p>
+        <div class="end-actions">
+          <button id="again" class="pill">再聽一次</button>
+          <button id="back-shelf" class="pill ghost">回書架</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="art.js"></script>
+  <script src="stories.js"></script>
+  <script src="dict.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
