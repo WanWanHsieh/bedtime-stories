@@ -114,14 +114,30 @@ function highlight(charIndex) {
   }
 }
 
-function highlightZh(start, len) {
+function highlightZh(start, len, readFrom = start) {
   for (const c of $('zh-text').querySelectorAll('.c')) {
-    c.classList.toggle('on', +c.dataset.i >= start && +c.dataset.i < start + len);
+    const i = +c.dataset.i;
+    c.classList.toggle('on', i >= start && i < start + len);
+    // Characters already read in this sentence keep a soft color, like karaoke.
+    c.classList.toggle('read', i >= readFrom && i < start);
+  }
+}
+
+// Chinese voices report whole words (每天, 晚上...), so step through the word one character
+// at a time instead of jumping the highlight in blocks.
+function stepZh(c, from, len, rate, token, timers) {
+  timers.forEach(clearTimeout);
+  timers.length = 0;
+  const perChar = 185 / rate;
+  for (let j = 0; j < len; j++) {
+    timers.push(setTimeout(() => {
+      if (token === state.token) highlightZh(c.start + from + j, 1, 0);
+    }, j * perChar));
   }
 }
 
 function clearHighlight() {
-  document.querySelectorAll('#en .w.on, #zh-text .c.on').forEach((w) => w.classList.remove('on'));
+  document.querySelectorAll('#en .w.on, #zh-text .c.on, #zh-text .c.read').forEach((w) => w.classList.remove('on', 'read'));
 }
 
 function go(delta) {
@@ -200,15 +216,17 @@ function speakChunks(list, i, token) {
   // Many voices (Edge online voices, Google voices) never report word boundaries, so the
   // highlight moves on an estimated schedule until the voice reports real positions.
   const timers = estimateHighlight(c, rate, token);
+  const steps = [];
   let reported = false;
   u.onboundary = (e) => {
     if (token !== state.token || e.name === 'sentence') return;
     if (!reported) { reported = true; timers.forEach(clearTimeout); }
-    if (zh) highlightZh(c.start + e.charIndex, e.charLength || 1);
+    if (zh) stepZh(c, e.charIndex, e.charLength || 1, rate, token, steps);
     else highlight(c.start + e.charIndex);
   };
   u.onend = () => {
     timers.forEach(clearTimeout);
+    steps.forEach(clearTimeout);
     if (token !== state.token) return;
     const next = list[i + 1];
     // Breathe after a narrated sentence; flow quickly from a quote into "said Owl."
@@ -237,7 +255,7 @@ function estimateHighlight(c, rate, token) {
   }
   return steps.map(([at, i]) => setTimeout(() => {
     if (token !== state.token) return;
-    if (c.lang === 'zh') highlightZh(c.start + i, 1);
+    if (c.lang === 'zh') highlightZh(c.start + i, 1, 0);
     else highlight(c.start + i);
   }, at));
 }

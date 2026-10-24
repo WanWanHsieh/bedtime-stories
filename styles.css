@@ -84,6 +84,7 @@ button { font: inherit; cursor: pointer; }
 .zh { font-family: 'Noto Sans TC', sans-serif; color: var(--muted); font-size: 17px; line-height: 1.7; margin: 12px 0 0; }
 .zh .c { border-radius: 4px; transition: background .15s, color .15s; }
 .zh .c.on { background: var(--hl); color: var(--accent-ink); }
+.zh .c.read { color: var(--accent); }
 .zh .g { white-space: nowrap; }
 .bpmf .g { display: inline-flex; align-items: center; }
 /* 注音 stacked top to bottom on the right of each character, tone mark beside the middle,
