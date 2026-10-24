@@ -272,6 +272,9 @@ if (synth) {
   loadVoices();
   synth.onvoiceschanged = loadVoices;
 }
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
 window.addEventListener('hashchange', route);
 renderShelf();
 route();
