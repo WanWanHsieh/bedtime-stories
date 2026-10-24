@@ -1,5 +1,5 @@
 // Offline cache: serve from cache, refresh it in the background.
-const CACHE = 'bedtime-stories-v4';
+const CACHE = 'bedtime-stories-v5';
 const ASSETS = [
   './',
   'index.html',

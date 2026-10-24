@@ -65,8 +65,12 @@ function renderPage() {
   $('en').innerHTML = html;
   $('zh-text').innerHTML = zhHtml(p.zh || '');
   $('zh-text').classList.toggle('bpmf', $('bpmf').checked);
-  $('zh-text').hidden = !($('zh').checked || $('lang').value !== 'en');
-  $('reader').classList.toggle('zh-first', $('lang').value === 'zh');
+  // The mode decides both what is shown and what is read aloud.
+  const mode = $('lang').value;
+  $('en').hidden = mode === 'zh';
+  $('hint').hidden = mode === 'zh';
+  $('zh-text').hidden = mode === 'en';
+  $('reader').classList.toggle('zh-first', mode === 'zh');
   hideWord();
 
   $('prev').disabled = page === 0;
@@ -188,14 +192,18 @@ function speakChunks(list, i, token) {
   // Characters speak a little higher and livelier than the calm narrator.
   const u = c.quoted ? makeUtterance(c.text, rate * 1.05, 1.2, c.lang) : makeUtterance(c.text, rate, 0.95, c.lang);
   clearHighlight();
-  if (zh) highlightZh(c.start, [...c.text].length);
-  else highlight(c.start);
+  // Many voices (Edge online voices, Google voices) never report word boundaries, so the
+  // highlight moves on an estimated schedule until the voice reports real positions.
+  const timers = estimateHighlight(c, rate, token);
+  let reported = false;
   u.onboundary = (e) => {
     if (token !== state.token || e.name === 'sentence') return;
+    if (!reported) { reported = true; timers.forEach(clearTimeout); }
     if (zh) highlightZh(c.start + e.charIndex, e.charLength || 1);
     else highlight(c.start + e.charIndex);
   };
   u.onend = () => {
+    timers.forEach(clearTimeout);
     if (token !== state.token) return;
     const next = list[i + 1];
     // Breathe after a narrated sentence; flow quickly from a quote into "said Owl."
@@ -204,6 +212,29 @@ function speakChunks(list, i, token) {
     setTimeout(() => speakChunks(list, i + 1, token), pause);
   };
   synth.speak(u);
+}
+
+// Rough speaking time per word (English) or per character (Chinese) at rate 1, in ms.
+function estimateHighlight(c, rate, token) {
+  const steps = [];
+  let t = 0;
+  if (c.lang === 'zh') {
+    [...c.text].forEach((ch, i) => {
+      if (/\p{Script=Han}/u.test(ch)) { steps.push([t, i]); t += 240 / rate; }
+      else if (/[，、；：]/.test(ch)) t += 220 / rate;
+    });
+  } else {
+    for (const m of c.text.matchAll(/\S+/g)) {
+      steps.push([t, m.index]);
+      t += (90 + 62 * m[0].replace(/[^A-Za-z]/g, '').length) / rate;
+      if (/[,;:]["]?$/.test(m[0])) t += 220 / rate;
+    }
+  }
+  return steps.map(([at, i]) => setTimeout(() => {
+    if (token !== state.token) return;
+    if (c.lang === 'zh') highlightZh(c.start + i, 1);
+    else highlight(c.start + i);
+  }, at));
 }
 
 function pageDone(token) {
@@ -338,7 +369,7 @@ $('en').onclick = (e) => {
 $('wc-say').onclick = () => state.word && sayWord(state.word.word, state.word.span);
 $('wc-close').onclick = hideWord;
 
-for (const id of ['rate', 'auto', 'zh', 'lang', 'bpmf']) {
+for (const id of ['rate', 'auto', 'lang', 'bpmf']) {
   const el = $(id);
   const saved = load(id, null);
   if (el.type === 'checkbox') {
@@ -349,7 +380,7 @@ for (const id of ['rate', 'auto', 'zh', 'lang', 'bpmf']) {
   }
   el.onchange = () => {
     save(id, el.type === 'checkbox' ? (el.checked ? '1' : '0') : el.value);
-    if (['zh', 'lang', 'bpmf'].includes(id) && state.story) {
+    if (['lang', 'bpmf'].includes(id) && state.story) {
       stop();
       renderPage();
     }
