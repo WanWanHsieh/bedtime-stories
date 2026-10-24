@@ -128,7 +128,7 @@ function highlightZh(start, len, readFrom = start) {
 function stepZh(c, from, len, rate, token, timers) {
   timers.forEach(clearTimeout);
   timers.length = 0;
-  const perChar = 185 / rate;
+  const perChar = pace.zhChar / rate;
   for (let j = 0; j < len; j++) {
     timers.push(setTimeout(() => {
       if (token === state.token) highlightZh(c.start + from + j, 1, 0);
@@ -213,21 +213,61 @@ function speakChunks(list, i, token) {
   // Characters speak a little higher and livelier than the calm narrator.
   const u = c.quoted ? makeUtterance(sayText(c), rate * 1.05, 1.2, c.lang) : makeUtterance(sayText(c), rate, 0.95, c.lang);
   clearHighlight();
+  if (zh) highlightZh(c.start, 1, 0);
+  else highlight(c.start);
   // Many voices (Edge online voices, Google voices) never report word boundaries, so the
   // highlight moves on an estimated schedule until the voice reports real positions.
-  const timers = estimateHighlight(c, rate, token);
+  // The schedule starts when the voice actually starts talking, not when it is asked to.
+  let timers = [];
   const steps = [];
   let reported = false;
+  let started = 0;
+  let lastWord = null;
+  const startEstimate = () => {
+    if (started || token !== state.token) return;
+    started = performance.now();
+    if (!reported) timers = estimateHighlight(c, rate, token);
+  };
+  u.onstart = startEstimate;
+  const noStartEvent = setTimeout(startEstimate, 600);
   u.onboundary = (e) => {
     if (token !== state.token || e.name === 'sentence') return;
-    if (!reported) { reported = true; timers.forEach(clearTimeout); }
-    if (zh) stepZh(c, e.charIndex, e.charLength || 1, rate, token, steps);
-    else highlight(c.start + e.charIndex);
+    const now = performance.now();
+    if (!started) started = now;
+    if (!reported) {
+      reported = true;
+      timers.forEach(clearTimeout);
+      markPrecise($(zh ? 'zh-voice' : 'voice').value);
+    }
+    if (zh) {
+      // Learn this voice's speed from the gap since the previous word (gaps with punctuation
+      // include a pause, so they are skipped).
+      if (lastWord) {
+        const between = c.text.slice(lastWord.i, e.charIndex);
+        const n = [...between].length;
+        if (n > 0 && !/[，。！？、；：「」]/.test(between)) {
+          pace.zhChar = clamp(0.5 * pace.zhChar + 0.5 * ((now - lastWord.t) / n) * rate, 90, 420);
+          savePace();
+        }
+      }
+      lastWord = { t: now, i: e.charIndex };
+      stepZh(c, e.charIndex, e.charLength || 1, rate, token, steps);
+    } else highlight(c.start + e.charIndex);
   };
   u.onend = () => {
+    clearTimeout(noStartEvent);
     timers.forEach(clearTimeout);
     steps.forEach(clearTimeout);
     if (token !== state.token) return;
+    // Without word reports, compare how long the sentence really took with the estimate and
+    // adjust, so the estimated highlight keeps in step with this voice from now on.
+    if (!reported && started) {
+      const est = schedule(c, rate).total;
+      if (est > 300) {
+        pace[c.lang] = clamp(pace[c.lang] * ((performance.now() - started) / est), 0.4, 3);
+        savePace();
+      }
+    }
     const next = list[i + 1];
     // Breathe after a narrated sentence; flow quickly from a quote into "said Owl."
     // A longer pause before switching from English to Chinese.
@@ -237,23 +277,51 @@ function speakChunks(list, i, token) {
   synth.speak(u);
 }
 
-// Rough speaking time per word (English) or per character (Chinese) at rate 1, in ms.
-function estimateHighlight(c, rate, token) {
+// Reading speed learned while playing: pace.en / pace.zh scale the estimated schedule for voices
+// that don't report positions (>1 means the voice is slower than estimated); pace.zhChar is the
+// time per Chinese character at rate 1, learned from voices that report whole words.
+const pace = { en: 1, zh: 1, zhChar: 185 };
+
+function clamp(x, lo, hi) {
+  return Math.min(hi, Math.max(lo, x));
+}
+
+// The learned speed is remembered per pair of voices, so the next story starts in step.
+function paceKey() {
+  return `pace:${$('voice').value}|${$('zh-voice').value}`;
+}
+
+function savePace() {
+  save(paceKey(), JSON.stringify(pace));
+}
+
+function loadPace() {
+  Object.assign(pace, { en: 1, zh: 1, zhChar: 185 });
+  try { Object.assign(pace, JSON.parse(load(paceKey(), '{}'))); } catch {}
+}
+
+// Estimated start time of each word (English) or character (Chinese) in a sentence, in ms.
+function schedule(c, rate) {
+  const k = pace[c.lang] / rate;
   const steps = [];
   let t = 0;
   if (c.lang === 'zh') {
     [...c.text].forEach((ch, i) => {
-      if (/\p{Script=Han}/u.test(ch)) { steps.push([t, i]); t += 240 / rate; }
-      else if (/[，、；：]/.test(ch)) t += 220 / rate;
+      if (/\p{Script=Han}/u.test(ch)) { steps.push([t, i]); t += 240 * k; }
+      else if (/[，、；：]/.test(ch)) t += 220 * k;
     });
   } else {
     for (const m of c.text.matchAll(/\S+/g)) {
       steps.push([t, m.index]);
-      t += (90 + 62 * m[0].replace(/[^A-Za-z]/g, '').length) / rate;
-      if (/[,;:]["]?$/.test(m[0])) t += 220 / rate;
+      t += (90 + 62 * m[0].replace(/[^A-Za-z]/g, '').length) * k;
+      if (/[,;:]["]?$/.test(m[0])) t += 220 * k;
     }
   }
-  return steps.map(([at, i]) => setTimeout(() => {
+  return { steps, total: t };
+}
+
+function estimateHighlight(c, rate, token) {
+  return schedule(c, rate).steps.map(([at, i]) => setTimeout(() => {
     if (token !== state.token) return;
     if (c.lang === 'zh') highlightZh(c.start + i, 1, 0);
     else highlight(c.start + i);
@@ -324,10 +392,26 @@ function hideWord() {
   state.word = null;
 }
 
+// Voices that have reported word positions at least once get a ✓: with them the highlight
+// follows the voice exactly instead of being estimated.
+function preciseVoices() {
+  try { return new Set(JSON.parse(load('precise', '[]'))); } catch { return new Set(); }
+}
+
+function markPrecise(name) {
+  const set = preciseVoices();
+  if (!name || set.has(name)) return;
+  set.add(name);
+  save('precise', JSON.stringify([...set]));
+  fillVoices('voice', state.voices, 'voice');
+  fillVoices('zh-voice', state.zhVoices, 'zhVoice');
+}
+
 function fillVoices(select, voices, key) {
-  const saved = load(key, '');
+  const saved = $(select).value || load(key, '');
+  const precise = preciseVoices();
   $(select).innerHTML = voices
-    .map((v) => `<option value="${escapeHtml(v.name)}">${escapeHtml(v.name.replace(/^Microsoft /, ''))}</option>`)
+    .map((v) => `<option value="${escapeHtml(v.name)}">${escapeHtml(v.name.replace(/^Microsoft /, ''))}${precise.has(v.name) ? ' ✓' : ''}</option>`)
     .join('');
   if (voices.some((v) => v.name === saved)) $(select).value = saved;
 }
@@ -351,6 +435,7 @@ function loadVoices() {
   state.zhVoices = all.filter((v) => /^(zh|cmn)/i.test(lang(v)) && !/HK|yue/i.test(lang(v))).sort((a, b) => zhScore(b) - zhScore(a));
   fillVoices('voice', state.voices, 'voice');
   fillVoices('zh-voice', state.zhVoices, 'zhVoice');
+  loadPace();
 }
 
 // ---------- Wiring ----------
@@ -410,8 +495,8 @@ for (const id of ['rate', 'auto', 'lang', 'bpmf']) {
     }
   };
 }
-$('voice').onchange = () => save('voice', $('voice').value);
-$('zh-voice').onchange = () => save('zhVoice', $('zh-voice').value);
+$('voice').onchange = () => { save('voice', $('voice').value); loadPace(); };
+$('zh-voice').onchange = () => { save('zhVoice', $('zh-voice').value); loadPace(); };
 
 document.addEventListener('keydown', (e) => {
   if ($('reader').hidden || e.target.tagName === 'SELECT') return;
