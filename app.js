@@ -230,7 +230,7 @@ function makeUtterance(text, rate, pitch = 1, lang = 'en') {
   u.rate = rate;
   u.pitch = pitch;
   const [list, select] = lang === 'zh' ? [state.zhVoices, 'zh-voice'] : [state.voices, 'voice'];
-  const v = list.find((x) => x.name === $(select).value);
+  const v = list.find((x) => voiceId(x) === $(select).value);
   if (v) u.voice = v;
   return u;
 }
@@ -442,7 +442,7 @@ function stop() {
 }
 
 function setPlayIcon() {
-  $('play').textContent = state.playing ? '❚❚' : '▶';
+  $('play').classList.toggle('playing', state.playing);
   $('play').setAttribute('aria-label', state.playing ? '暫停' : '朗讀');
 }
 
@@ -472,7 +472,8 @@ function showWord(span) {
 
 function hideWord() {
   $('word-card').hidden = true;
-  $('hint').hidden = false;
+  // There are no English words to tap in Chinese-only mode.
+  $('hint').hidden = $('lang').value === 'zh';
   state.word = null;
 }
 
@@ -505,15 +506,34 @@ function showSyncTip() {
   $('sync-tip').hidden = false;
 }
 
+// Voices are told apart by voiceURI: on iPad the same voice can be installed twice (standard
+// and enhanced) under the same name.
+const voiceId = (v) => v.voiceURI || v.name;
+
+function inSet(set, v) {
+  return set.has(voiceId(v)) || set.has(v.name);
+}
+
+function voiceLabel(v) {
+  const quality = /premium/i.test(v.voiceURI) ? '（高品質）' : /enhanced/i.test(v.voiceURI) ? '（加強版）'
+    : /compact/i.test(v.voiceURI) ? '（標準）' : '';
+  return v.name.replace(/^Microsoft /, '') + quality;
+}
+
 function fillVoices(select, voices, key) {
   const saved = $(select).value || load(key, '');
   const precise = voiceSet('precise');
   const estimated = voiceSet('estimated');
-  const label = (v) => precise.has(v.name) ? ' ✓' : estimated.has(v.name) ? '（跟讀較不準）' : '';
+  const mark = (v) => inSet(precise, v) ? ' ✓' : inSet(estimated, v) ? '（跟讀較不準）' : '';
+  // If two voices would still read the same, add their language to tell them apart.
+  const count = {};
+  voices.forEach((v) => (count[voiceLabel(v)] = (count[voiceLabel(v)] || 0) + 1));
   $(select).innerHTML = voices
-    .map((v) => `<option value="${escapeHtml(v.name)}">${escapeHtml(v.name.replace(/^Microsoft /, ''))}${label(v)}</option>`)
+    .map((v) => `<option value="${escapeHtml(voiceId(v))}">${escapeHtml(voiceLabel(v))}${count[voiceLabel(v)] > 1 ? ` · ${escapeHtml(v.lang)}` : ''}${mark(v)}</option>`)
     .join('');
-  if (voices.some((v) => v.name === saved)) $(select).value = saved;
+  // Older versions saved the voice name; match either.
+  const match = voices.find((v) => voiceId(v) === saved) || voices.find((v) => v.name === saved);
+  if (match) $(select).value = voiceId(match);
 }
 
 function loadVoices() {
@@ -527,18 +547,19 @@ function loadVoices() {
   // doing it, and local voices. Chrome's Google voices never report them, so they go last.
   const precise = voiceSet('precise');
   const estimated = voiceSet('estimated');
-  const sync = (v) => (precise.has(v.name) ? 10 : 0) + (estimated.has(v.name) ? -10 : 0) +
+  const sync = (v) => (inSet(precise, v) ? 10 : 0) + (inSet(estimated, v) ? -10 : 0) +
     (v.localService ? 4 : 0) + (/^Google/i.test(v.name) ? -12 : 0);
   // Then the more natural-sounding voices.
   const score = (v) => sync(v) + natural(v) +
     (/ava|zoe|samantha|aria|jenny|emma/i.test(v.name) ? 3 : 0) +
     (/en-US/i.test(lang(v)) ? 2 : 0);
-  state.voices = all.filter((v) => lang(v).startsWith('en') && !novelty.test(v.name)).sort((a, b) => score(b) - score(a));
+  const unique = (list) => list.filter((v, i) => list.findIndex((x) => voiceId(x) === voiceId(v)) === i);
+  state.voices = unique(all.filter((v) => lang(v).startsWith('en') && !novelty.test(v.name))).sort((a, b) => score(b) - score(a));
   // Taiwan Mandarin first; mainland voices only as a fallback.
   const zhScore = (v) => sync(v) + natural(v) +
     (/meijia|美佳|hsiaochen|曉臻|hsiaoyu|曉雨|yunjhe|雲哲|hanhan|yating/i.test(v.name) ? 3 : 0) +
     (/zh-TW|zh-Hant/i.test(lang(v)) ? 8 : 0);
-  state.zhVoices = all.filter((v) => /^(zh|cmn)/i.test(lang(v)) && !/HK|yue/i.test(lang(v))).sort((a, b) => zhScore(b) - zhScore(a));
+  state.zhVoices = unique(all.filter((v) => /^(zh|cmn)/i.test(lang(v)) && !/HK|yue/i.test(lang(v)))).sort((a, b) => zhScore(b) - zhScore(a));
   fillVoices('voice', state.voices, 'voice');
   fillVoices('zh-voice', state.zhVoices, 'zhVoice');
   loadPace();

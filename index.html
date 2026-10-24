@@ -32,13 +32,13 @@
 
   <main id="reader" class="view" hidden>
     <div class="topbar">
-      <button id="home" class="icon-btn" aria-label="回書架">←</button>
+      <button id="home" class="icon-btn" aria-label="回書架"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12 H6 M11 6 L5 12 L11 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <div class="title-wrap">
         <div id="r-title" class="r-title"></div>
         <div id="r-progress" class="r-progress"></div>
       </div>
       <button id="all-btn" class="icon-btn zh-btn" aria-label="全文翻譯">譯</button>
-      <button id="settings-btn" class="icon-btn" aria-label="設定">⚙</button>
+      <button id="settings-btn" class="icon-btn" aria-label="設定"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="12" r="6.6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
     </div>
 
     <div id="settings" class="settings" hidden>
@@ -67,7 +67,7 @@
         <p>電腦用 Edge 瀏覽器開，選名稱有「Natural」的聲音最自然。</p>
         <p>聲音名稱後面有 ✓ 的，會告訴網頁唸到哪個字，跟讀最準（用過一次後才會標上）。標「跟讀較不準」的聲音（例如 Chrome 的 Google 聲音）不會回報位置，跟讀只能估算。</p>
       </details>
-      <div class="version">版本 2.9（2026-10-24）</div>
+      <div class="version">版本 3.0（2026-10-24）</div>
     </div>
 
     <figure id="art" class="art"></figure>
@@ -91,22 +91,29 @@
         <div id="wc-zh" class="wc-zh"></div>
         <div class="wc-actions">
           <button id="wc-say" class="wc-btn" aria-label="再聽一次">🔊</button>
-          <button id="wc-close" class="wc-btn" aria-label="關閉">✕</button>
+          <button id="wc-close" class="wc-btn" aria-label="關閉"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 L18 18 M18 6 L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
         </div>
       </div>
     </section>
 
     <nav class="controls">
-      <button id="prev" class="ctrl" aria-label="上一頁">◀</button>
-      <button id="play" class="ctrl play" aria-label="朗讀">▶</button>
-      <button id="next" class="ctrl" aria-label="下一頁">▶▶</button>
+      <button id="prev" class="ctrl" aria-label="上一頁">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 L8 12 L15 19" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button id="play" class="ctrl play" aria-label="朗讀">
+        <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5 L19 12 L8 18.5 Z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5.5" width="4" height="13" rx="1.2" fill="currentColor"/><rect x="13.5" y="5.5" width="4" height="13" rx="1.2" fill="currentColor"/></svg>
+      </button>
+      <button id="next" class="ctrl" aria-label="下一頁">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 L16 12 L9 19" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
     </nav>
 
     <div id="all" class="sheet-wrap" hidden>
       <div class="sheet" role="dialog" aria-labelledby="all-title">
         <div class="sheet-head">
           <h2 id="all-title">全文翻譯</h2>
-          <button id="all-close" class="icon-btn" aria-label="關閉">✕</button>
+          <button id="all-close" class="icon-btn" aria-label="關閉"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 L18 18 M18 6 L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
         </div>
         <p class="sheet-tip">點任一段可以跳到那一頁</p>
         <ol id="all-list" class="all-list"></ol>

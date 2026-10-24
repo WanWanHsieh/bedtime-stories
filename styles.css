@@ -167,12 +167,23 @@ button { font: inherit; cursor: pointer; }
 .wc-btn { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--bg); color: var(--text); font-size: 18px; }
 
 .controls { display: flex; justify-content: center; align-items: center; gap: 22px; padding: 12px 0 28px; }
+/* Icons are inline SVG (not ▶ characters, which iPad Safari turns into emoji), centred with
+   grid and no default button padding so they sit in the middle on every browser. */
 .ctrl {
-  width: 56px; height: 56px; border-radius: 50%; border: 0;
-  background: var(--panel); color: var(--text); font-size: 18px;
+  -webkit-appearance: none; appearance: none; display: grid; place-items: center; padding: 0;
+  flex: none; width: 56px; height: 56px; border-radius: 50%; border: 0;
+  background: var(--panel); color: var(--text);
 }
+.ctrl svg { width: 24px; height: 24px; display: block; }
+.icon-btn, .wc-btn { -webkit-appearance: none; appearance: none; display: grid; place-items: center; padding: 0; flex: none; }
+.icon-btn svg { width: 22px; height: 22px; display: block; }
+.wc-btn svg { width: 18px; height: 18px; display: block; }
 .ctrl:disabled { opacity: .3; cursor: default; }
-.ctrl.play { width: 76px; height: 76px; font-size: 28px; background: var(--accent); color: var(--accent-ink); box-shadow: 0 0 0 8px rgba(255,217,90,.15); }
+.ctrl.play { width: 76px; height: 76px; background: var(--accent); color: var(--accent-ink); box-shadow: 0 0 0 8px rgba(255,217,90,.15); }
+.ctrl.play svg { width: 32px; height: 32px; }
+.ctrl.play .i-play { margin-left: 3px; }
+.ctrl.play .i-pause, .ctrl.play.playing .i-play { display: none; }
+.ctrl.play.playing .i-pause { display: block; }
 
 .zh-btn { font-family: 'Noto Sans TC', sans-serif; font-size: 17px; }
 
