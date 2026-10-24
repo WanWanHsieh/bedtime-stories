@@ -1,5 +1,6 @@
-// Offline cache: serve from cache, refresh it in the background.
-const CACHE = 'bedtime-stories-v5';
+// Offline cache: always try the network first so a new version shows up on the next open,
+// and fall back to the cached copy when offline.
+const CACHE = 'bedtime-stories-v6';
 const ASSETS = [
   './',
   'index.html',
@@ -33,12 +34,10 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   e.respondWith(
-    caches.open(CACHE).then(async (cache) => {
-      const cached = await cache.match(e.request);
-      const network = fetch(e.request)
+    caches.open(CACHE).then((cache) =>
+      fetch(e.request, { cache: 'no-cache' })
         .then((res) => { if (res.ok) cache.put(e.request, res.clone()); return res; })
-        .catch(() => cached);
-      return cached || network;
-    })
+        .catch(async () => (await cache.match(e.request)) || Response.error())
+    )
   );
 });
