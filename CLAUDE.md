@@ -32,6 +32,11 @@
   - 圖示原圖 `icons/icon.svg`，PNG 是用 Edge headless 截 512 再縮成 192/180
 - `build.js` 打包成單一檔 `bedtime-stories.html`（發布用）：`node build.js`
 
+## 每日新故事（使用者選的方案：一次寫好一批、每天自動解鎖，不每天花 token）
+- 故事加 `release: 'YYYY-MM-DD'`，到那天（裝置當地日期）才出現在書架；最近 7 天上架的會出現在書架最上面的「最新故事」，3 天內的有 NEW 標籤
+- 網址加 `?preview=all` 可以提前看到還沒上架的故事（檢查用）
+- 一批 7 篇，用 `stories-h.js` 這類新檔；快用完時再寫下一批（每批寫完照流程檢查，push 前問使用者）
+
 ## 新增故事
 在 `stories.js` 的 `STORIES` 陣列加一筆；插畫優先重用 `art.js` 元件。
 故事裡出現的新單字都要補進 `dict.js`（含過去式、複數等變化形）。

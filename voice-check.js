@@ -19,7 +19,12 @@ const tmpIn = path.join(os.tmpdir(), 'voice-check-in.txt');
 const tmpOut = path.join(os.tmpdir(), 'voice-check-out.txt');
 fs.writeFileSync(tmpIn, texts.map((t) => ctx.sayZh(t, 0, t)).join('\n') + '\n');
 execFileSync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', path.join(__dirname, 'voice-check.ps1'), tmpIn, tmpOut], { stdio: 'ignore' });
-const outs = fs.readFileSync(tmpOut, 'utf8').replace(/^\uFEFF/, '').split(/\r?\n/);
+// Each output line is "<input line number>\t<phonemes>".
+const outs = [];
+for (const line of fs.readFileSync(tmpOut, 'utf8').replace(/^\uFEFF/, '').split(/\r?\n/)) {
+  const m = line.match(/^(\d+)\t(.*)$/);
+  if (m) outs[+m[1]] = m[2];
+}
 
 // The voice reports phonemes in its own zhuyin-like set: ㄐ/ㄑ both as ㄘ, ㄗ/ㄘ both as ㄗ,
 // ㄒ as ㄢ, ㄣ as ㄋ, doubled ㄧㄧ/ㄨㄨ/ㄩㄩ, ㄧ after 知吃詩日資思, ㄍ before syllables with no initial.
@@ -43,7 +48,8 @@ texts.forEach((t, li) => {
   const ch = [...t];
   const zy = ctx.Z[t].split(' ');
   const han = ch.map((c, i) => [c, i, zy[i]]).filter((x) => x[2]);
-  if (han.length !== syl.length) { console.log(`could not align: ${t}`); return; }
+  if (outs[li] === undefined || outs[li] === 'ERROR') { console.log(`voice gave no result for: ${t}`); return; }
+  if (han.length !== syl.length) { console.log(`could not align (${han.length} chars, ${syl.length} syllables): ${t}`); return; }
   han.forEach(([c, i, z], k) => {
     const light = z.startsWith('˙');
     const base = z.replace(/^˙|[ˊˇˋ]$/g, '');

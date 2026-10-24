@@ -14,6 +14,7 @@ const ids = new Set();
 for (const s of ctx.S) {
   if (ids.has(s.id)) { console.log(`duplicate id: ${s.id}`); problems++; }
   if (!ctx.CATS.some((c) => c.id === s.category)) { console.log(`${s.id}: no category (see categories.js)`); problems++; }
+  if (s.release !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(s.release)) { console.log(`${s.id}: release must be YYYY-MM-DD`); problems++; }
   ids.add(s.id);
   const missing = new Set();
   s.pages.forEach((p, i) => {

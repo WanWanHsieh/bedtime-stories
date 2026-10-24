@@ -21,6 +21,8 @@ const SAY_ZH = {
 const SAY_ZH_WORDS = {
   好吃: '郝吃',
   還給: '孩給',
+  上都: '上兜',
+  那只: '那止',
 };
 
 // text: a piece of `page` (the full Chinese text of the page) starting at `start`.

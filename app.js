@@ -10,10 +10,30 @@ function save(key, value) {
   try { localStorage.setItem(key, value); } catch {}
 }
 
+// ---------- Daily release ----------
+// Stories with a `release` date ('YYYY-MM-DD') appear on that day (the device's local date).
+// ?preview=all shows them early, for checking before they go live.
+function today() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function daysSince(date) {
+  return Math.round((Date.parse(today()) - Date.parse(date)) / 86400000);
+}
+
+const showAll = new URLSearchParams(location.search).get('preview') === 'all';
+
+function available() {
+  return STORIES.filter((s) => showAll || !s.release || s.release <= today());
+}
+
 // ---------- Shelf ----------
 function bookHtml(s) {
+  const isNew = s.release && daysSince(s.release) <= 2;
   return `
     <button class="book" data-id="${s.id}">
+      ${isNew ? '<span class="new-badge">NEW</span>' : ''}
       ${s.cover}
       <div class="book-info">
         <div class="book-title">${s.title}</div>
@@ -25,22 +45,33 @@ function bookHtml(s) {
 
 // The shelf is grouped by category, with chips on top to show one category or all.
 function renderShelf() {
+  const stories = available();
   const groups = CATEGORIES
-    .map((c) => ({ ...c, stories: STORIES.filter((s) => s.category === c.id) }))
+    .map((c) => ({ ...c, stories: stories.filter((s) => s.category === c.id) }))
     .filter((g) => g.stories.length);
   let cat = load('cat', 'all');
   if (!groups.some((g) => g.id === cat)) cat = 'all';
   const chip = (id, name, n) =>
     `<button class="chip${id === cat ? ' on' : ''}" data-cat="${id}" aria-pressed="${id === cat}">${name}<span>${n}</span></button>`;
-  $('cats').innerHTML = chip('all', '全部', STORIES.length) + groups.map((g) => chip(g.id, g.name, g.stories.length)).join('');
-  $('books').innerHTML = groups
-    .filter((g) => cat === 'all' || g.id === cat)
-    .map((g) => `
+  $('cats').innerHTML = chip('all', '全部', stories.length) + groups.map((g) => chip(g.id, g.name, g.stories.length)).join('');
+  // Stories released in the last week also get their own row at the top, newest first.
+  const latest = stories
+    .filter((s) => s.release && daysSince(s.release) < 7)
+    .sort((a, b) => b.release.localeCompare(a.release));
+  const section = (name, en, list) => `
       <section class="cat-section">
-        <h2 class="cat-title">${g.name}<span>${g.en}</span></h2>
-        <div class="books">${g.stories.map(bookHtml).join('')}</div>
-      </section>`).join('');
+        <h2 class="cat-title">${name}<span>${en}</span></h2>
+        <div class="books">${list.map(bookHtml).join('')}</div>
+      </section>`;
+  $('books').innerHTML =
+    (cat === 'all' && latest.length ? section('最新故事', 'New this week', latest) : '') +
+    groups.filter((g) => cat === 'all' || g.id === cat).map((g) => section(g.name, g.en, g.stories)).join('');
 }
+
+// A new day may have unlocked a story while the app sat in the background.
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && !$('shelf').hidden) renderShelf();
+});
 
 $('cats').onclick = (e) => {
   const c = e.target.closest('.chip');
@@ -63,7 +94,7 @@ window.addEventListener('pageshow', updateStuck);
 function route() {
   stop();
   const m = location.hash.match(/^#([\w-]+)$/);
-  const story = m && STORIES.find((s) => s.id === m[1]);
+  const story = m && available().find((s) => s.id === m[1]);
   $('the-end').hidden = true;
   $('all').hidden = true;
   if (story) {

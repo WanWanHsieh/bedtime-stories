@@ -79,7 +79,12 @@ button { font: inherit; cursor: pointer; }
   transition: transform .2s;
 }
 .book:hover, .book:focus-visible { transform: translateY(-4px); }
-.book { display: flex; flex-direction: column; justify-content: flex-start; }
+.book { display: flex; flex-direction: column; justify-content: flex-start; position: relative; }
+.new-badge {
+  position: absolute; top: 10px; left: 10px; z-index: 1; padding: 3px 9px; border-radius: 999px;
+  background: var(--accent); color: var(--accent-ink); font-size: 12px; font-weight: 700; letter-spacing: .06em;
+  box-shadow: 0 2px 8px rgba(0,0,0,.3);
+}
 .book svg { display: block; flex: none; width: 100%; height: auto; aspect-ratio: 4 / 3; }
 .book-info { padding: 10px 12px 12px; }
 .book-title { font-weight: 700; font-size: 16px; line-height: 1.3; }
