@@ -1,5 +1,5 @@
 // Offline cache: serve from cache, refresh it in the background.
-const CACHE = 'bedtime-stories-v3';
+const CACHE = 'bedtime-stories-v4';
 const ASSETS = [
   './',
   'index.html',
@@ -9,6 +9,7 @@ const ASSETS = [
   'dict.js',
   'stories-a.js', 'stories-b.js', 'stories-c.js', 'stories-d.js',
   'dict-a.js', 'dict-b.js', 'dict-c.js', 'dict-d.js',
+  'zhuyin.js',
   'app.js',
   'manifest.webmanifest',
   'icons/icon.svg',

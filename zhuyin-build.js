@@ -1,0 +1,114 @@
+// Generates zhuyin.js (注音 for every Chinese text in the stories).  npm run zhuyin
+//   node zhuyin-build.js --review   lists every polyphonic character with its context, to check by hand.
+// pinyin-pro guesses polyphones from simplified-Chinese phrases, so traditional text needs the
+// corrections in FIX (phrase -> pinyin with tone numbers, one syllable per character).
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const { pinyin } = require('pinyin-pro');
+
+const FIX = {
+  睡著: 'shui4 zhao2', 著急: 'zhao2 ji2', 看著: 'kan4 zhe0', 抱著: 'bao4 zhe0', 想著: 'xiang3 zhe0',
+  長大: 'zhang3 da4', 還是: 'hai2 shi4', 還有: 'hai2 you3', 還在: 'hai2 zai4', 睡覺: 'shui4 jiao4',
+  覺得: 'jue2 de0', 得到: 'de2 dao4', 好奇: 'hao4 qi2', 只有: 'zhi3 you3', 一隻: 'yi1 zhi1',
+  地上: 'di4 shang4', 草地: 'cao3 di4', 慢慢地: 'man4 man4 de0', 輕輕地: 'qing1 qing1 de0',
+  了解: 'liao3 jie3', 數星星: 'shu3 xing1 xing1', 數到: 'shu3 dao4', 一起: 'yi1 qi3',
+  為了: 'wei4 le0', 因為: 'yin1 wei4', 成為: 'cheng2 wei2', 空中: 'kong1 zhong1', 天空: 'tian1 kong1',
+  重新: 'chong2 xin1', 種子: 'zhong3 zi0', 種下: 'zhong4 xia4', 種了: 'zhong4 le0', 快樂: 'kuai4 le4',
+  音樂: 'yin1 yue4', 不著: 'bu4 zhao2', 著急: 'zhao2 ji2', 好覺: 'hao3 jiao4', 暖和: 'nuan3 huo0',
+  長得: 'zhang3 de0', 越長: 'yue4 zhang3', 快地: 'kuai4 de0', 心地: 'xin1 de0', 直地: 'zhi2 de0',
+  滴答: 'di1 da1', 嗚地: 'wu1 de0',
+};
+// Per-character defaults: Taiwan (教育部) readings that differ from mainland pinyin, and the usual
+// reading of polyphones in this kind of text. Applied before FIX, so FIX phrases still win.
+const TW = {
+  微: 'wei2', 帆: 'fan2', 期: 'qi2', 危: 'wei2', 企: 'qi4', 誰: 'shei2', 暫: 'zhan4', 研: 'yan2',
+  乾: 'gan1', 只: 'zhi3', 嗎: 'ma0', 於: 'yu2', 麗: 'li4', 麼: 'me0', 划: 'hua2', 數: 'shu3',
+  著: 'zhe0', 得: 'de0', 還: 'hai2', 和: 'he2',
+};
+
+const INITIALS = { b: 'ㄅ', p: 'ㄆ', m: 'ㄇ', f: 'ㄈ', d: 'ㄉ', t: 'ㄊ', n: 'ㄋ', l: 'ㄌ', g: 'ㄍ', k: 'ㄎ', h: 'ㄏ', j: 'ㄐ', q: 'ㄑ', x: 'ㄒ', zh: 'ㄓ', ch: 'ㄔ', sh: 'ㄕ', r: 'ㄖ', z: 'ㄗ', c: 'ㄘ', s: 'ㄙ' };
+const FINALS = {
+  a: 'ㄚ', o: 'ㄛ', e: 'ㄜ', ê: 'ㄝ', ai: 'ㄞ', ei: 'ㄟ', ao: 'ㄠ', ou: 'ㄡ', an: 'ㄢ', en: 'ㄣ', ang: 'ㄤ', eng: 'ㄥ', ong: 'ㄨㄥ', er: 'ㄦ',
+  i: 'ㄧ', ia: 'ㄧㄚ', io: 'ㄧㄛ', ie: 'ㄧㄝ', iao: 'ㄧㄠ', iu: 'ㄧㄡ', iou: 'ㄧㄡ', ian: 'ㄧㄢ', in: 'ㄧㄣ', iang: 'ㄧㄤ', ing: 'ㄧㄥ', iong: 'ㄩㄥ',
+  u: 'ㄨ', ua: 'ㄨㄚ', uo: 'ㄨㄛ', uai: 'ㄨㄞ', ui: 'ㄨㄟ', uei: 'ㄨㄟ', uan: 'ㄨㄢ', un: 'ㄨㄣ', uen: 'ㄨㄣ', uang: 'ㄨㄤ', ueng: 'ㄨㄥ',
+  ü: 'ㄩ', üe: 'ㄩㄝ', üan: 'ㄩㄢ', ün: 'ㄩㄣ',
+};
+const TONES = ['˙', '', 'ˊ', 'ˇ', 'ˋ', '˙'];
+
+function toZhuyin(py) {
+  const m = py.match(/^([a-zü]+)(\d)$/);
+  if (!m) throw new Error(`bad pinyin: ${py}`);
+  let [, s, tone] = m;
+  s = s.replace(/v/g, 'ü');
+  let init = '';
+  const im = s.match(/^(zh|ch|sh|[bpmfdtnlgkhjqxrzcs])/);
+  if (im) { init = im[1]; s = s.slice(init.length); }
+  else if (s.startsWith('yu')) s = 'ü' + s.slice(2);
+  else if (s.startsWith('yi')) s = 'i' + s.slice(2);
+  else if (s.startsWith('y')) s = 'i' + s.slice(1);
+  else if (s.startsWith('wu')) s = 'u' + s.slice(2);
+  else if (s.startsWith('w')) s = 'u' + s.slice(1);
+  if ('jqx'.includes(init) && init && s.startsWith('u')) s = 'ü' + s.slice(1);
+  let fin;
+  if (s === 'i' && /^(zh|ch|sh|r|z|c|s)$/.test(init)) fin = ''; // 知 吃 詩 日 資 此 思
+  else if (s === 'o' && !init) fin = 'ㄛ';
+  else fin = FINALS[s];
+  if (fin === undefined) throw new Error(`unknown final in ${py}`);
+  const body = (INITIALS[init] || '') + fin;
+  const t = +tone;
+  return t === 0 || t === 5 ? '˙' + body : body + TONES[t];
+}
+
+function annotate(text) {
+  const syl = pinyin(text, { toneType: 'num', type: 'array', toneSandhi: false });
+  const chars = [...text];
+  if (syl.length !== chars.length) throw new Error(`length mismatch: ${text}`);
+  chars.forEach((ch, i) => { if (TW[ch]) syl[i] = TW[ch]; });
+  for (const [phrase, fix] of Object.entries(FIX)) {
+    const p = [...phrase];
+    const f = fix.split(' ');
+    for (let i = 0; i + p.length <= chars.length; i++) {
+      if (p.every((c, k) => chars[i + k] === c)) f.forEach((x, k) => (syl[i + k] = x));
+    }
+  }
+  return chars.map((ch, i) => {
+    if (!/\p{Script=Han}/u.test(ch)) return '';
+    return toZhuyin(syl[i]);
+  });
+}
+
+// ---------- load stories ----------
+const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+const files = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map((m) => m[1])
+  .filter((f) => !['app.js', 'zhuyin.js'].includes(f));
+const ctx = {};
+vm.createContext(ctx);
+vm.runInContext(files.map((f) => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n') + '\n;this.S = STORIES;', ctx);
+
+const texts = new Set();
+for (const s of ctx.S) { texts.add(s.zhTitle); s.pages.forEach((p) => texts.add(p.zh)); }
+
+if (process.argv.includes('--review')) {
+  const seen = new Map();
+  for (const t of texts) {
+    const z = annotate(t);
+    [...t].forEach((ch, i) => {
+      if (!z[i] || pinyin(ch, { multiple: true, type: 'array' }).length < 2) return;
+      const ctxt = [...t].slice(Math.max(0, i - 3), i + 4).join('');
+      const key = `${ch} ${z[i]}`;
+      if (!seen.has(key)) seen.set(key, new Set());
+      seen.get(key).add(ctxt);
+    });
+  }
+  for (const [k, v] of [...seen].sort()) console.log(k, '|', [...v].slice(0, 6).join(' / '));
+  process.exit(0);
+}
+
+const out = {};
+for (const t of texts) out[t] = annotate(t).join(' ');
+fs.writeFileSync(path.join(__dirname, 'zhuyin.js'),
+  '// Generated by zhuyin-build.js — do not edit by hand; fix readings in zhuyin-build.js FIX/TW.\n' +
+  '// Keyed by the Chinese text; one zhuyin per character, separated by spaces (empty for punctuation).\n' +
+  `const ZHUYIN = ${JSON.stringify(out, null, 0).replace(/","/g, '",\n"')};\n`);
+console.log(`zhuyin.js: ${texts.size} texts`);

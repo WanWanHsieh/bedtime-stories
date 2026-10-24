@@ -1,7 +1,7 @@
 const $ = (id) => document.getElementById(id);
 const synth = window.speechSynthesis;
 
-const state = { story: null, page: 0, playing: false, token: 0, voices: [], word: null };
+const state = { story: null, page: 0, playing: false, token: 0, voices: [], zhVoices: [], word: null };
 
 function load(key, fallback) {
   try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; }
@@ -63,8 +63,10 @@ function renderPage() {
     last = m.index + m[0].length;
   }
   $('en').innerHTML = html;
-  $('zh-text').textContent = p.zh || '';
-  $('zh-text').hidden = !$('zh').checked;
+  $('zh-text').innerHTML = zhHtml(p.zh || '');
+  $('zh-text').classList.toggle('bpmf', $('bpmf').checked);
+  $('zh-text').hidden = !($('zh').checked || $('lang').value !== 'en');
+  $('reader').classList.toggle('zh-first', $('lang').value === 'zh');
   hideWord();
 
   $('prev').disabled = page === 0;
@@ -75,14 +77,47 @@ function escapeHtml(s) {
   return s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 }
 
+// One element per Chinese character, indexed for highlighting. With 注音 on, the symbols are
+// stacked vertically to the right of the character, as in Taiwanese school books.
+function bpmfHtml(zy) {
+  const light = zy.startsWith('˙');
+  const tone = zy.match(/[ˊˇˋ]$/)?.[0] || '';
+  const syms = [...zy.replace(/^˙|[ˊˇˋ]$/g, '')];
+  return `<span class="b">${light ? '<span class="lt">˙</span>' : ''}${syms.map((s) => `<span>${s}</span>`).join('')}${tone ? `<span class="t">${tone}</span>` : ''}</span>`;
+}
+
+function zhHtml(text) {
+  const zy = $('bpmf').checked && ZHUYIN[text] ? ZHUYIN[text].split(' ') : [];
+  const cells = [...text].map((ch, i) => zy[i]
+    ? `<span class="c" data-i="${i}"><span class="h">${escapeHtml(ch)}</span>${bpmfHtml(zy[i])}</span>`
+    : `<span class="c" data-i="${i}">${escapeHtml(ch)}</span>`);
+  // Keep punctuation off the start of a line: closing marks stick to the previous character,
+  // opening marks to the next one.
+  const groups = [];
+  let open = '';
+  [...text].forEach((ch, i) => {
+    if (/[「『（(]/.test(ch)) open += cells[i];
+    else if (/[，。！？、」』）),.!?：；]/.test(ch) && groups.length) groups[groups.length - 1] += cells[i];
+    else { groups.push(open + cells[i]); open = ''; }
+  });
+  if (open) groups.push(open);
+  return groups.map((g) => `<span class="g">${g}</span>`).join('');
+}
+
 function highlight(charIndex) {
   for (const w of $('en').querySelectorAll('.w')) {
     w.classList.toggle('on', charIndex >= +w.dataset.s && charIndex < +w.dataset.e);
   }
 }
 
+function highlightZh(start, len) {
+  for (const c of $('zh-text').querySelectorAll('.c')) {
+    c.classList.toggle('on', +c.dataset.i >= start && +c.dataset.i < start + len);
+  }
+}
+
 function clearHighlight() {
-  $('en').querySelectorAll('.w.on').forEach((w) => w.classList.remove('on'));
+  document.querySelectorAll('#en .w.on, #zh-text .c.on').forEach((w) => w.classList.remove('on'));
 }
 
 function go(delta) {
@@ -96,27 +131,34 @@ function go(delta) {
 }
 
 // ---------- Speech ----------
-function makeUtterance(text, rate, pitch = 1) {
+function makeUtterance(text, rate, pitch = 1, lang = 'en') {
   const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'en-US';
+  u.lang = lang === 'zh' ? 'zh-TW' : 'en-US';
   u.rate = rate;
   u.pitch = pitch;
-  const v = state.voices.find((x) => x.name === $('voice').value);
+  const [list, select] = lang === 'zh' ? [state.zhVoices, 'zh-voice'] : [state.voices, 'voice'];
+  const v = list.find((x) => x.name === $(select).value);
   if (v) u.voice = v;
   return u;
 }
 
 // Split a page into narration sentences and quoted dialogue, each with its offset in the page text,
 // so they can be read with different tones and natural pauses in between.
-function chunks(text) {
+const SPLIT = {
+  en: { quote: /"[^"]*"[,.!?]?|[^"]+/g, open: '"', sentence: /[^.!?]+[.!?]*/g, end: /[.!?]$/ },
+  zh: { quote: /「[^」]*」[，。！？]?|[^「」]+/g, open: '「', sentence: /[^。！？]+[。！？]*/g, end: /[。！？]$/ },
+};
+
+function chunks(text, lang = 'en') {
+  const rule = SPLIT[lang];
   const out = [];
-  for (const seg of text.matchAll(/"[^"]*"[,.!?]?|[^"]+/g)) {
-    const quoted = seg[0].startsWith('"');
-    const parts = quoted ? [seg] : [...seg[0].matchAll(/[^.!?]+[.!?]*/g)].map((m) => ({ 0: m[0], index: seg.index + m.index }));
+  for (const seg of text.matchAll(rule.quote)) {
+    const quoted = seg[0].startsWith(rule.open);
+    const parts = quoted ? [seg] : [...seg[0].matchAll(rule.sentence)].map((m) => ({ 0: m[0], index: seg.index + m.index }));
     for (const p of parts) {
       const lead = p[0].length - p[0].trimStart().length;
       const t = p[0].trim();
-      if (t) out.push({ text: t, start: p.index + lead, quoted });
+      if (t) out.push({ text: t, start: p.index + lead, quoted, lang });
     }
   }
   return out;
@@ -128,22 +170,37 @@ function play() {
   const token = ++state.token;
   state.playing = true;
   setPlayIcon();
-  speakChunks(chunks(state.story.pages[state.page].en), 0, token);
+  const p = state.story.pages[state.page];
+  const mode = $('lang').value;
+  const list = [];
+  if (mode !== 'zh') list.push(...chunks(p.en, 'en'));
+  if (mode !== 'en' && p.zh) list.push(...chunks(p.zh, 'zh'));
+  speakChunks(list, 0, token);
 }
 
 function speakChunks(list, i, token) {
   if (token !== state.token) return;
   if (i >= list.length) return pageDone(token);
   const c = list[i];
-  const rate = +$('rate').value;
+  const zh = c.lang === 'zh';
+  // Chinese voices sound sleepy at the English rate, so nudge them up a little.
+  const rate = +$('rate').value * (zh ? 1.15 : 1);
   // Characters speak a little higher and livelier than the calm narrator.
-  const u = c.quoted ? makeUtterance(c.text, rate * 1.05, 1.2) : makeUtterance(c.text, rate, 0.95);
-  highlight(c.start);
-  u.onboundary = (e) => { if (token === state.token && e.name !== 'sentence') highlight(c.start + e.charIndex); };
+  const u = c.quoted ? makeUtterance(c.text, rate * 1.05, 1.2, c.lang) : makeUtterance(c.text, rate, 0.95, c.lang);
+  clearHighlight();
+  if (zh) highlightZh(c.start, [...c.text].length);
+  else highlight(c.start);
+  u.onboundary = (e) => {
+    if (token !== state.token || e.name === 'sentence') return;
+    if (zh) highlightZh(c.start + e.charIndex, e.charLength || 1);
+    else highlight(c.start + e.charIndex);
+  };
   u.onend = () => {
     if (token !== state.token) return;
+    const next = list[i + 1];
     // Breathe after a narrated sentence; flow quickly from a quote into "said Owl."
-    const pause = !c.quoted && /[.!?]$/.test(c.text) ? 450 : 180;
+    // A longer pause before switching from English to Chinese.
+    const pause = next && next.lang !== c.lang ? 800 : !c.quoted && SPLIT[c.lang].end.test(c.text) ? 450 : 180;
     setTimeout(() => speakChunks(list, i + 1, token), pause);
   };
   synth.speak(u);
@@ -212,24 +269,33 @@ function hideWord() {
   state.word = null;
 }
 
-function loadVoices() {
-  if (!synth) return;
-  const all = synth.getVoices().filter((v) => v.lang.replace('_', '-').startsWith('en'));
-  // Put the more natural-sounding voices first.
-  // iOS/macOS ship joke voices (Bubbles, Zarvox...) and old robotic ones; hide them.
-  const novelty = /albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|junior|ralph|fred|kathy|grandma|grandpa|rocko|shelley|sandy|flo\b|eddy|reed/i;
-  const voices = all.filter((v) => !novelty.test(v.name));
-  // Put the more natural-sounding voices first.
-  const score = (v) =>
-    (/premium|enhanced|natural|neural|online/i.test(v.name + v.voiceURI) ? 6 : 0) +
-    (/ava|zoe|samantha|aria|jenny|emma|google us/i.test(v.name) ? 3 : 0) +
-    (/en-US/i.test(v.lang.replace('_', '-')) ? 2 : 0);
-  state.voices = voices.sort((a, b) => score(b) - score(a));
-  const saved = load('voice', '');
-  $('voice').innerHTML = state.voices
+function fillVoices(select, voices, key) {
+  const saved = load(key, '');
+  $(select).innerHTML = voices
     .map((v) => `<option value="${escapeHtml(v.name)}">${escapeHtml(v.name.replace(/^Microsoft /, ''))}</option>`)
     .join('');
-  if (state.voices.some((v) => v.name === saved)) $('voice').value = saved;
+  if (voices.some((v) => v.name === saved)) $(select).value = saved;
+}
+
+function loadVoices() {
+  if (!synth) return;
+  const all = synth.getVoices();
+  const lang = (v) => v.lang.replace('_', '-');
+  // iOS/macOS ship joke voices (Bubbles, Zarvox...) and old robotic ones; hide them.
+  const novelty = /albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|junior|ralph|fred|kathy|grandma|grandpa|rocko|shelley|sandy|flo\b|eddy|reed/i;
+  const natural = (v) => (/premium|enhanced|natural|neural|online/i.test(v.name + v.voiceURI) ? 6 : 0);
+  // Put the more natural-sounding voices first.
+  const score = (v) => natural(v) +
+    (/ava|zoe|samantha|aria|jenny|emma|google us/i.test(v.name) ? 3 : 0) +
+    (/en-US/i.test(lang(v)) ? 2 : 0);
+  state.voices = all.filter((v) => lang(v).startsWith('en') && !novelty.test(v.name)).sort((a, b) => score(b) - score(a));
+  // Taiwan Mandarin first; mainland voices only as a fallback.
+  const zhScore = (v) => natural(v) +
+    (/meijia|美佳|hsiaochen|曉臻|hsiaoyu|曉雨|yunjhe|雲哲|hanhan|yating/i.test(v.name) ? 3 : 0) +
+    (/zh-TW|zh-Hant/i.test(lang(v)) ? 8 : 0);
+  state.zhVoices = all.filter((v) => /^(zh|cmn)/i.test(lang(v)) && !/HK|yue/i.test(lang(v))).sort((a, b) => zhScore(b) - zhScore(a));
+  fillVoices('voice', state.voices, 'voice');
+  fillVoices('zh-voice', state.zhVoices, 'zhVoice');
 }
 
 // ---------- Wiring ----------
@@ -250,7 +316,7 @@ $('all-btn').onclick = () => {
     <li><button class="all-item${i === state.page ? ' current' : ''}" data-i="${i}">
       <span class="all-no">${i + 1}</span>
       <span class="all-en">${escapeHtml(p.en)}</span>
-      <span class="all-zh">${escapeHtml(p.zh || '')}</span>
+      <span class="all-zh${$('bpmf').checked ? ' bpmf' : ''}">${zhHtml(p.zh || '')}</span>
     </button></li>`).join('');
   $('all').hidden = false;
   $('all-list').querySelector('.current')?.scrollIntoView({ block: 'nearest' });
@@ -272,7 +338,7 @@ $('en').onclick = (e) => {
 $('wc-say').onclick = () => state.word && sayWord(state.word.word, state.word.span);
 $('wc-close').onclick = hideWord;
 
-for (const id of ['rate', 'auto', 'zh']) {
+for (const id of ['rate', 'auto', 'zh', 'lang', 'bpmf']) {
   const el = $(id);
   const saved = load(id, null);
   if (el.type === 'checkbox') {
@@ -283,10 +349,14 @@ for (const id of ['rate', 'auto', 'zh']) {
   }
   el.onchange = () => {
     save(id, el.type === 'checkbox' ? (el.checked ? '1' : '0') : el.value);
-    if (id === 'zh') $('zh-text').hidden = !el.checked;
+    if (['zh', 'lang', 'bpmf'].includes(id) && state.story) {
+      stop();
+      renderPage();
+    }
   };
 }
 $('voice').onchange = () => save('voice', $('voice').value);
+$('zh-voice').onchange = () => save('zhVoice', $('zh-voice').value);
 
 document.addEventListener('keydown', (e) => {
   if ($('reader').hidden || e.target.tagName === 'SELECT') return;

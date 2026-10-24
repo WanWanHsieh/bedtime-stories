@@ -15,6 +15,10 @@
 - `art.js` SVG 插畫元件（fox、owl、star、scene…）
 - `stories.js` 故事資料：每頁 `en`、`zh`、`art`；`stories-a~d.js` 其他故事（`STORIES.push(...)`）
 - `dict.js` 單字卡詞典：`小寫原形字: [KK音標, 中文意思]`（音標用台灣學校的 KK）；`dict-a~d.js` 各批故事補的字（`Object.assign(DICT, ...)`）
+- `zhuyin.js`（產生檔，勿手改）：每段中文的注音。改了任何中文（zh / zhTitle）就要 `npm run zhuyin` 重產
+  - `zhuyin-build.js` 用 pinyin-pro（devDependency，只在本機用）轉注音；破音字錯了改檔內 `TW`（單字預設讀音）或 `FIX`（詞語）
+  - 新增故事後先 `node zhuyin-build.js --review` 列出所有破音字逐一檢查；注音採教育部標準、不做一/不變調
+  - 顯示方式：注音直排在字右邊、聲調在旁邊中間、輕聲點在上（使用者指定的課本格式，不要改成橫排或放在字上方）
 - `check.js`：`node check.js` 檢查故事 id 不重複、每個字都在詞典、沒有彎引號
 - `preview.js`：`node preview.js out.png <story-id|parts>` 用 Edge headless 把插畫截成一張圖檢查
 - `app.js` 書架、翻頁、朗讀、逐字高亮、點字發音＋單字卡

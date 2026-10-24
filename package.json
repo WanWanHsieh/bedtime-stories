@@ -1,0 +1,11 @@
+{
+  "name": "bedtime-stories",
+  "private": true,
+  "scripts": {
+    "check": "node check.js",
+    "zhuyin": "node zhuyin-build.js"
+  },
+  "devDependencies": {
+    "pinyin-pro": "^3.29.5"
+  }
+}

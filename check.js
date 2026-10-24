@@ -7,7 +7,7 @@ const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
 const files = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map((m) => m[1]).filter((f) => f !== 'app.js');
 const ctx = {};
 vm.createContext(ctx);
-vm.runInContext(files.map((f) => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n') + '\n;this.S = STORIES; this.D = DICT;', ctx);
+vm.runInContext(files.map((f) => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n') + '\n;this.S = STORIES; this.D = DICT; this.Z = ZHUYIN;', ctx);
 
 let problems = 0;
 const ids = new Set();
@@ -17,6 +17,10 @@ for (const s of ctx.S) {
   const missing = new Set();
   s.pages.forEach((p, i) => {
     if (!p.en || !p.zh || !p.art) { console.log(`${s.id} page ${i + 1}: missing en/zh/art`); problems++; }
+    const z = ctx.Z[p.zh];
+    if (!z || z.split(' ').length !== [...p.zh].length) {
+      console.log(`${s.id} page ${i + 1}: 注音 missing or out of date — run: npm run zhuyin`); problems++;
+    }
     if (/[“”‘’]/.test(p.en)) { console.log(`${s.id} page ${i + 1}: use straight quotes`); problems++; }
     for (const w of p.en.match(/\S+/g)) {
       const k = w.replace(/[^A-Za-z']/g, '').replace(/^'+|'+$/g, '').toLowerCase();

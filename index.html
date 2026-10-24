@@ -46,9 +46,18 @@
           <option value="1">正常</option>
         </select>
       </label>
-      <label>聲音 <select id="voice"></select></label>
+      <label>朗讀
+        <select id="lang">
+          <option value="en" selected>英文</option>
+          <option value="zh">中文</option>
+          <option value="both">英文＋中文</option>
+        </select>
+      </label>
+      <label>英文聲音 <select id="voice"></select></label>
+      <label>中文聲音 <select id="zh-voice"></select></label>
       <label class="chk"><input type="checkbox" id="auto" checked> 自動翻頁</label>
       <label class="chk"><input type="checkbox" id="zh"> 顯示中文</label>
+      <label class="chk"><input type="checkbox" id="bpmf" checked> 注音</label>
       <details class="voice-tip">
         <summary>聲音聽起來像機器人？</summary>
         <p>iPhone / iPad：設定 → 輔助使用 → 朗讀內容 → 聲音 → 英文，選 Ava 或 Zoe，下載「加強版」或「高品質」，回來重新整理頁面後在上面「聲音」選它。</p>
@@ -116,6 +125,7 @@
   <script src="dict-b.js"></script>
   <script src="dict-c.js"></script>
   <script src="dict-d.js"></script>
+  <script src="zhuyin.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
