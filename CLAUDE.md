@@ -13,8 +13,10 @@
 - `index.html` 頁面骨架
 - `styles.css` 樣式（夜晚暖色調）
 - `art.js` SVG 插畫元件（fox、owl、star、scene…）
-- `stories.js` 故事資料：每頁 `en`、`zh`、`art`
-- `dict.js` 單字卡詞典：`小寫原形字: [KK音標, 中文意思]`（音標用台灣學校的 KK）
+- `stories.js` 故事資料：每頁 `en`、`zh`、`art`；`stories-a~d.js` 其他故事（`STORIES.push(...)`）
+- `dict.js` 單字卡詞典：`小寫原形字: [KK音標, 中文意思]`（音標用台灣學校的 KK）；`dict-a~d.js` 各批故事補的字（`Object.assign(DICT, ...)`）
+- `check.js`：`node check.js` 檢查故事 id 不重複、每個字都在詞典、沒有彎引號
+- `preview.js`：`node preview.js out.png <story-id|parts>` 用 Edge headless 把插畫截成一張圖檢查
 - `app.js` 書架、翻頁、朗讀、逐字高亮、點字發音＋單字卡
 - `manifest.webmanifest`、`icons/`、`sw.js` 手機「加入主畫面」用（圖示＋離線快取，做法同多益單字 App）
   - 新增檔案要加進 `sw.js` 的 `ASSETS`；改了內容要把 `CACHE` 版本號 +1，手機才會拿到新版

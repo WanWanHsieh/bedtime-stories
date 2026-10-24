@@ -1,0 +1,29 @@
+// Checks story data: unique ids, every word in DICT, page counts.  node check.js
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+
+const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+const files = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map((m) => m[1]).filter((f) => f !== 'app.js');
+const ctx = {};
+vm.createContext(ctx);
+vm.runInContext(files.map((f) => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n') + '\n;this.S = STORIES; this.D = DICT;', ctx);
+
+let problems = 0;
+const ids = new Set();
+for (const s of ctx.S) {
+  if (ids.has(s.id)) { console.log(`duplicate id: ${s.id}`); problems++; }
+  ids.add(s.id);
+  const missing = new Set();
+  s.pages.forEach((p, i) => {
+    if (!p.en || !p.zh || !p.art) { console.log(`${s.id} page ${i + 1}: missing en/zh/art`); problems++; }
+    if (/[“”‘’]/.test(p.en)) { console.log(`${s.id} page ${i + 1}: use straight quotes`); problems++; }
+    for (const w of p.en.match(/\S+/g)) {
+      const k = w.replace(/[^A-Za-z']/g, '').replace(/^'+|'+$/g, '').toLowerCase();
+      if (k && !ctx.D[k]) missing.add(k);
+    }
+  });
+  if (missing.size) { console.log(`${s.id}: missing in DICT: ${[...missing].join(', ')}`); problems++; }
+}
+console.log(`${ctx.S.length} stories, ${Object.keys(ctx.D).length} words, ${problems} problem(s)`);
+process.exitCode = problems ? 1 : 0;

@@ -17,7 +17,8 @@ function renderShelf() {
       ${s.cover}
       <div class="book-info">
         <div class="book-title">${s.title}</div>
-        <div class="book-meta">${s.zhTitle} · ${s.pages.length} 頁 · 約 ${s.minutes} 分鐘</div>
+        <div class="book-meta">${s.zhTitle}</div>
+        <div class="book-meta">${s.pages.length} 頁 · 約 ${s.minutes} 分鐘</div>
       </div>
     </button>`).join('');
   $('books').onclick = (e) => {
@@ -162,7 +163,7 @@ function sayWord(word, span) {
 }
 
 function showWord(span) {
-  const word = span.textContent.replace(/[^A-Za-z']/g, '');
+  const word = span.textContent.replace(/[^A-Za-z']/g, '').replace(/^'+|'+$/g, '');
   if (!word) return;
   const [kk, zh] = DICT[word.toLowerCase()] || [];
   $('wc-word').textContent = word;

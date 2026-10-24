@@ -143,3 +143,262 @@ function scene(content, { seed = 1, showMoon = true } = {}) {
     ${showMoon ? moon() : ''}
     ${content}</svg>`;
 }
+
+// ---------- More characters (all face right, origin at the feet; flip=true faces left) ----------
+Object.assign(C, {
+  bear: '#a0714c', bearLight: '#dcb68e', bunny: '#f1ece6', pink: '#f4a7b9',
+  cat: '#9aa3b8', catDark: '#7a8398', mouse: '#bdb5cc', turtle: '#5f9e5c', turtleSkin: '#b4d68f',
+  duck: '#ffd24a', beak: '#f39a3d', hedgehog: '#6e523d', whale: '#5b8fd6', whaleLight: '#a9c8f0',
+  sea: '#20406f', seaLight: '#2d5690', cloud: '#e4e9f7', house: '#c96f4a', wall: '#f0dcc0',
+  window: '#ffd27a', firefly: '#d9ff7a',
+});
+
+function eye(x, y, closed, r = 2.4, color = C.ink) {
+  return closed
+    ? `<path d="M${x - 3},${y} q3,3 6,0" stroke="${color}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`
+    : `<circle cx="${x}" cy="${y}" r="${r}" fill="${color}"/><circle cx="${x + r * 0.35}" cy="${y - r * 0.35}" r="${r * 0.33}" fill="#fff"/>`;
+}
+
+function cheek(x, y) {
+  return `<circle cx="${x}" cy="${y}" r="3" fill="#ff8f8f" opacity=".45"/>`;
+}
+
+function wrap(x, y, s, flip, inner) {
+  return `<g transform="translate(${x} ${y}) scale(${flip ? -s : s} ${s})">${inner}</g>`;
+}
+
+function bear(x, y, s = 1, { flip = false, eyes = 'open' } = {}) {
+  const shut = eyes === 'closed';
+  return wrap(x, y, s, flip, `
+    <rect x="-16" y="-14" width="11" height="14" rx="5" fill="${C.bear}"/>
+    <rect x="6" y="-14" width="11" height="14" rx="5" fill="${C.bear}"/>
+    <ellipse cx="0" cy="-30" rx="26" ry="27" fill="${C.bear}"/>
+    <ellipse cx="4" cy="-25" rx="15" ry="16" fill="${C.bearLight}"/>
+    <circle cx="-4" cy="-83" r="8" fill="${C.bear}"/><circle cx="-4" cy="-83" r="4" fill="${C.bearLight}"/>
+    <circle cx="24" cy="-83" r="8" fill="${C.bear}"/><circle cx="24" cy="-83" r="4" fill="${C.bearLight}"/>
+    <circle cx="10" cy="-66" r="20" fill="${C.bear}"/>
+    <ellipse cx="22" cy="-60" rx="10" ry="8" fill="${C.bearLight}"/>
+    <ellipse cx="28" cy="-63" rx="3.5" ry="2.6" fill="${C.ink}"/>
+    ${eye(14, -71, shut)}${cheek(9, -60)}`);
+}
+
+function bunny(x, y, s = 1, { flip = false, eyes = 'open' } = {}) {
+  const shut = eyes === 'closed';
+  return wrap(x, y, s, flip, `
+    <circle cx="-17" cy="-18" r="6" fill="#fff"/>
+    <ellipse cx="0" cy="-19" rx="18" ry="17" fill="${C.bunny}"/>
+    <ellipse cx="10" cy="-3" rx="8" ry="4" fill="${C.bunny}"/>
+    <ellipse cx="2" cy="-74" rx="5" ry="17" fill="${C.bunny}" transform="rotate(-12 2 -60)"/>
+    <ellipse cx="2" cy="-74" rx="2.4" ry="12" fill="${C.pink}" transform="rotate(-12 2 -60)"/>
+    <ellipse cx="13" cy="-74" rx="5" ry="17" fill="${C.bunny}" transform="rotate(10 13 -60)"/>
+    <ellipse cx="13" cy="-74" rx="2.4" ry="12" fill="${C.pink}" transform="rotate(10 13 -60)"/>
+    <circle cx="9" cy="-45" r="14" fill="${C.bunny}"/>
+    <ellipse cx="21" cy="-43" rx="2.5" ry="2" fill="${C.pink}"/>
+    ${eye(14, -48, shut, 2.2)}${cheek(10, -40)}`);
+}
+
+function cat(x, y, s = 1, { flip = false, eyes = 'open' } = {}) {
+  const shut = eyes === 'closed';
+  return wrap(x, y, s, flip, `
+    <path d="M-16,-16 Q-40,-30 -28,-58" stroke="${C.cat}" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <rect x="-12" y="-12" width="7" height="12" rx="3" fill="${C.catDark}"/>
+    <rect x="6" y="-12" width="7" height="12" rx="3" fill="${C.catDark}"/>
+    <ellipse cx="0" cy="-20" rx="20" ry="15" fill="${C.cat}"/>
+    <polygon points="2,-50 5,-66 13,-54" fill="${C.cat}"/>
+    <polygon points="15,-54 23,-66 24,-48" fill="${C.cat}"/>
+    <circle cx="13" cy="-42" r="14" fill="${C.cat}"/>
+    <path d="M20,-38 l14,-3 M20,-36 l14,2" stroke="#e8ecf5" stroke-width="1" opacity=".8"/>
+    <polygon points="23,-41 27,-41 25,-38" fill="${C.pink}"/>
+    ${eye(17, -46, shut, 2.2)}${cheek(12, -36)}`);
+}
+
+function mouse(x, y, s = 1, { flip = false, eyes = 'open' } = {}) {
+  const shut = eyes === 'closed';
+  return wrap(x, y, s, flip, `
+    <path d="M-13,-8 Q-30,-2 -28,-16 Q-26,-26 -36,-24" stroke="${C.pink}" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <ellipse cx="0" cy="-11" rx="14" ry="11" fill="${C.mouse}"/>
+    <circle cx="6" cy="-31" r="8" fill="${C.mouse}"/><circle cx="6" cy="-31" r="4.5" fill="${C.pink}"/>
+    <path d="M2,-24 Q12,-34 24,-20 Q12,-12 2,-16 Z" fill="${C.mouse}"/>
+    <circle cx="24" cy="-20" r="2" fill="${C.pink}"/>
+    ${eye(13, -23, shut, 1.8)}`);
+}
+
+function turtle(x, y, s = 1, { flip = false, eyes = 'open' } = {}) {
+  const shut = eyes === 'closed';
+  return wrap(x, y, s, flip, `
+    <ellipse cx="-14" cy="-3" rx="6" ry="4" fill="${C.turtleSkin}"/>
+    <ellipse cx="14" cy="-3" rx="6" ry="4" fill="${C.turtleSkin}"/>
+    <circle cx="30" cy="-14" r="9" fill="${C.turtleSkin}"/>
+    <path d="M-28,-4 Q-26,-38 0,-38 Q26,-38 28,-4 Z" fill="${C.turtle}"/>
+    <path d="M-12,-8 L-8,-26 L8,-26 L12,-8 M-8,-26 L-20,-14 M8,-26 L20,-14" stroke="#4a8048" stroke-width="2" fill="none"/>
+    ${eye(33, -16, shut, 1.9)}${cheek(30, -10)}`);
+}
+
+function duck(x, y, s = 1, { flip = false, eyes = 'open' } = {}) {
+  const shut = eyes === 'closed';
+  return wrap(x, y, s, flip, `
+    <path d="M-6,0 v-4 M4,0 v-4" stroke="${C.beak}" stroke-width="3" stroke-linecap="round"/>
+    <path d="M-20,-18 Q-26,-30 -14,-28 Q0,-34 14,-24 Q18,-6 0,-4 Q-18,-4 -20,-18 Z" fill="${C.duck}"/>
+    <path d="M-8,-20 Q2,-26 8,-16" stroke="#e8b52c" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <circle cx="12" cy="-36" r="10" fill="${C.duck}"/>
+    <path d="M20,-37 Q30,-36 28,-31 Q22,-30 19,-32 Z" fill="${C.beak}"/>
+    ${eye(14, -39, shut, 1.9)}${cheek(12, -32)}`);
+}
+
+function hedgehog(x, y, s = 1, { flip = false, eyes = 'open' } = {}) {
+  const shut = eyes === 'closed';
+  let spikes = '';
+  for (let i = 0; i <= 10; i++) {
+    const a = Math.PI * (0.98 - i * 0.075);
+    spikes += `${(Math.cos(a) * 24 - 4).toFixed(1)},${(-Math.sin(a) * 22 - 6).toFixed(1)} `;
+    spikes += `${(Math.cos(a - 0.04) * 34 - 4).toFixed(1)},${(-Math.sin(a - 0.04) * 31 - 6).toFixed(1)} `;
+  }
+  return wrap(x, y, s, flip, `
+    <polygon points="-30,-4 ${spikes}20,-6" fill="${C.hedgehog}"/>
+    <ellipse cx="-4" cy="-14" rx="24" ry="14" fill="${C.hedgehog}"/>
+    <path d="M8,-26 Q30,-22 34,-12 Q26,-2 8,-4 Z" fill="${C.bearLight}"/>
+    <circle cx="34" cy="-12" r="2.6" fill="${C.ink}"/>
+    <rect x="-12" y="-6" width="6" height="6" rx="3" fill="${C.hedgehog}"/><rect x="6" y="-6" width="6" height="6" rx="3" fill="${C.hedgehog}"/>
+    ${eye(20, -16, shut, 2)}${cheek(16, -9)}`);
+}
+
+// Whale origin is its belly at the waterline.
+function whale(x, y, s = 1, { flip = false, eyes = 'open', spout = true } = {}) {
+  const shut = eyes === 'closed';
+  return wrap(x, y, s, flip, `
+    ${spout ? `<path d="M10,-46 q-6,-14 -14,-16 M10,-46 q2,-16 0,-22 M10,-46 q8,-12 16,-14" stroke="${C.whaleLight}" stroke-width="3" fill="none" stroke-linecap="round"/>` : ''}
+    <path d="M-50,-16 L-66,-32 L-62,-12 L-68,4 Z" fill="${C.whale}"/>
+    <path d="M-52,-10 Q-40,-46 4,-46 Q40,-46 44,-14 Q46,4 0,4 Q-40,4 -52,-10 Z" fill="${C.whale}"/>
+    <path d="M-30,0 Q0,-4 40,-6 Q40,4 0,4 Q-26,4 -30,0 Z" fill="${C.whaleLight}"/>
+    ${eye(24, -20, shut, 2.6)}${cheek(30, -12)}`);
+}
+
+function sheep(x, y, s = 1, { flip = false, eyes = 'open' } = {}) {
+  const shut = eyes === 'closed';
+  return wrap(x, y, s, flip, `
+    <rect x="-12" y="-12" width="5" height="12" fill="#4a3c3a"/><rect x="8" y="-12" width="5" height="12" fill="#4a3c3a"/>
+    <g fill="#f4f1ec"><circle cx="-14" cy="-22" r="10"/><circle cx="0" cy="-28" r="12"/><circle cx="14" cy="-22" r="10"/><circle cx="0" cy="-16" r="12"/></g>
+    <ellipse cx="22" cy="-30" rx="8" ry="10" fill="#4a3c3a"/>
+    <ellipse cx="16" cy="-36" rx="5" ry="2.5" fill="#4a3c3a" transform="rotate(-20 16 -36)"/>
+    ${eye(24, -32, shut, 1.6, '#fff')}`);
+}
+
+function firefly(x, y, s = 1) {
+  return wrap(x, y, s, false, `
+    <circle r="10" fill="${C.firefly}" opacity=".18"/><circle r="5" fill="${C.firefly}" opacity=".35"/>
+    <circle r="2.6" fill="${C.firefly}"/>`);
+}
+
+function fireflies(seed, count = 8, box = [20, 120, 380, 240]) {
+  const rand = rng(seed);
+  let out = '';
+  for (let i = 0; i < count; i++) {
+    out += firefly(box[0] + rand() * (box[2] - box[0]), box[1] + rand() * (box[3] - box[1]), 0.7 + rand() * 0.6);
+  }
+  return out;
+}
+
+function cloud(x, y, s = 1, { face = false, eyes = 'closed' } = {}) {
+  const shut = eyes === 'closed';
+  return wrap(x, y, s, false, `
+    <g fill="${C.cloud}"><circle cx="-26" cy="0" r="16"/><circle cx="0" cy="-10" r="22"/><circle cx="26" cy="-2" r="17"/>
+    <rect x="-42" y="0" width="84" height="14" rx="7"/></g>
+    ${face ? `${eye(-8, -2, shut, 2)}${eye(8, -2, shut, 2)}<path d="M-3,5 q3,3 6,0" stroke="${C.ink}" stroke-width="1.5" fill="none" stroke-linecap="round"/>${cheek(-13, 4)}${cheek(13, 4)}` : ''}`);
+}
+
+// A full moon with a face. mood: sleepy | awake
+function moonFace(x, y, r = 40, { mood = 'sleepy' } = {}) {
+  const shut = mood === 'sleepy';
+  const k = r / 40;
+  return `<g transform="translate(${x} ${y})">
+    <circle r="${r * 1.7}" fill="${C.moon}" opacity=".08"/><circle r="${r}" fill="${C.moon}"/>
+    <circle cx="${-16 * k}" cy="${18 * k}" r="${5 * k}" fill="#efe2a6"/><circle cx="${20 * k}" cy="${-22 * k}" r="${4 * k}" fill="#efe2a6"/>
+    <g transform="scale(${k * 1.6})">${eye(-7, -2, shut, 2)}${eye(7, -2, shut, 2)}
+    <path d="M-4,6 q4,4 8,0" stroke="${C.ink}" stroke-width="1.5" fill="none" stroke-linecap="round"/>${cheek(-12, 4)}${cheek(12, 4)}</g></g>`;
+}
+
+function house(x, y, s = 1, { lit = true } = {}) {
+  return wrap(x, y, s, false, `
+    <rect x="-34" y="-50" width="68" height="50" fill="${C.wall}"/>
+    <polygon points="-44,-48 0,-86 44,-48" fill="${C.house}"/>
+    <rect x="18" y="-86" width="10" height="20" fill="${C.house}"/>
+    <rect x="-24" y="-38" width="18" height="18" rx="2" fill="${lit ? C.window : '#4a5a7a'}"/>
+    <path d="M-15,-38 v18 M-24,-29 h18" stroke="${C.wall}" stroke-width="2"/>
+    <rect x="6" y="-30" width="16" height="30" rx="8" fill="${C.house}"/>`);
+}
+
+function sea(y = 220, seed = 1) {
+  const rand = rng(seed);
+  let glints = '';
+  for (let i = 0; i < 12; i++) {
+    const gx = rand() * 400, gy = y + 12 + rand() * (290 - y);
+    glints += `<path d="M${gx.toFixed(0)},${gy.toFixed(0)} h${(6 + rand() * 12).toFixed(0)}" stroke="${C.moon}" stroke-width="2" stroke-linecap="round" opacity=".35"/>`;
+  }
+  return `<path d="M0,${y} Q50,${y - 8} 100,${y} T200,${y} T300,${y} T400,${y} V300 H0 Z" fill="${C.sea}"/>
+    <path d="M0,${y + 30} Q50,${y + 22} 100,${y + 30} T200,${y + 30} T300,${y + 30} T400,${y + 30} V300 H0 Z" fill="${C.seaLight}" opacity=".5"/>${glints}`;
+}
+
+function flower(x, y, color = C.pink, s = 1) {
+  return wrap(x, y, s, false, `
+    <path d="M0,0 v-22" stroke="${C.turtle}" stroke-width="2.5"/>
+    <ellipse cx="5" cy="-10" rx="5" ry="2.5" fill="${C.turtle}" transform="rotate(-30 5 -10)"/>
+    <g fill="${color}"><circle cx="0" cy="-30" r="5"/><circle cx="7" cy="-24" r="5"/><circle cx="-7" cy="-24" r="5"/><circle cx="4" cy="-17" r="5"/><circle cx="-4" cy="-17" r="5"/></g>
+    <circle cx="0" cy="-23" r="4" fill="${C.star}"/>`);
+}
+
+function mushroom(x, y, s = 1) {
+  return wrap(x, y, s, false, `
+    <rect x="-6" y="-16" width="12" height="16" rx="4" fill="${C.cream}"/>
+    <path d="M-20,-14 Q-18,-36 0,-36 Q18,-36 20,-14 Z" fill="#d9534f"/>
+    <circle cx="-8" cy="-26" r="3" fill="#fff"/><circle cx="6" cy="-30" r="2.5" fill="#fff"/><circle cx="10" cy="-20" r="2" fill="#fff"/>`);
+}
+
+function snowman(x, y, s = 1) {
+  return wrap(x, y, s, false, `
+    <circle cx="0" cy="-22" r="22" fill="#f4f7ff"/><circle cx="0" cy="-60" r="16" fill="#f4f7ff"/>
+    <circle cx="-5" cy="-63" r="2" fill="${C.ink}"/><circle cx="5" cy="-63" r="2" fill="${C.ink}"/>
+    <polygon points="0,-58 14,-56 0,-54" fill="${C.beak}"/>
+    <path d="M-14,-48 q14,8 28,0" stroke="#d9534f" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <circle cx="0" cy="-30" r="2" fill="${C.ink}"/><circle cx="0" cy="-18" r="2" fill="${C.ink}"/>`);
+}
+
+function snow(seed, count = 40) {
+  const rand = rng(seed);
+  let out = '';
+  for (let i = 0; i < count; i++) {
+    out += `<circle cx="${(rand() * 400).toFixed(0)}" cy="${(rand() * 300).toFixed(0)}" r="${(1.2 + rand() * 2).toFixed(1)}" fill="#fff" opacity=".85"/>`;
+  }
+  return out;
+}
+
+function boat(x, y, s = 1) {
+  return wrap(x, y, s, false, `
+    <path d="M-40,-14 L40,-14 L28,4 L-28,4 Z" fill="${C.house}"/>
+    <path d="M0,-14 V-70" stroke="#6a4a32" stroke-width="3"/>
+    <polygon points="2,-68 34,-22 2,-22" fill="${C.cream}"/>`);
+}
+
+function honeyPot(x, y, s = 1) {
+  return wrap(x, y, s, false, `
+    <path d="M-16,-30 Q-22,-14 -14,0 H14 Q22,-14 16,-30 Z" fill="#d9a441"/>
+    <rect x="-18" y="-36" width="36" height="8" rx="4" fill="#b98330"/>
+    <path d="M-10,-30 q0,10 4,10 q4,0 4,-10" fill="${C.star}"/>`);
+}
+
+function bed(x, y, s = 1, color = '#7c8fd1') {
+  return wrap(x, y, s, false, `
+    <rect x="-60" y="-40" width="10" height="40" rx="3" fill="#8a6244"/>
+    <rect x="50" y="-26" width="10" height="26" rx="3" fill="#8a6244"/>
+    <rect x="-54" y="-24" width="108" height="14" rx="4" fill="#fff"/>
+    <ellipse cx="-38" cy="-28" rx="14" ry="7" fill="#fff"/>
+    <rect x="-24" y="-30" width="78" height="20" rx="6" fill="${color}"/>`);
+}
+
+function teacup(x, y, s = 1) {
+  return wrap(x, y, s, false, `
+    <ellipse cx="0" cy="0" rx="34" ry="6" fill="#dfe6f5"/>
+    <path d="M24,-24 q14,0 12,10 q-2,8 -14,6" stroke="#f4f7ff" stroke-width="4" fill="none"/>
+    <path d="M-26,-30 Q-24,-2 0,-2 Q24,-2 26,-30 Z" fill="#f4f7ff"/>
+    <ellipse cx="0" cy="-30" rx="26" ry="5" fill="#cfd8ee"/>
+    <path d="M-16,-16 q4,-4 8,0 q4,4 8,0 q4,-4 8,0" stroke="${C.pink}" stroke-width="2" fill="none"/>`);
+}
