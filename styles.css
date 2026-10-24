@@ -65,6 +65,7 @@ button { font: inherit; cursor: pointer; }
 .settings select { font: inherit; padding: 4px 6px; border-radius: 8px; max-width: 200px; }
 .chk input { width: 18px; height: 18px; }
 .voice-tip { flex-basis: 100%; font-family: 'Noto Sans TC', sans-serif; font-size: 14px; color: var(--muted); }
+.version { flex-basis: 100%; font-size: 12px; color: var(--muted); opacity: .7; }
 .voice-tip summary { cursor: pointer; color: var(--accent); }
 .voice-tip p { margin: 6px 0 0; line-height: 1.6; }
 
