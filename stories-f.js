@@ -34,10 +34,10 @@ function fSpindle(x, y, s = 1) {
 function fSparkle(x, y, s = 1) {
   return `<polygon transform="translate(${x} ${y}) scale(${s})" points="${starPoints(6, 2.4, 4)}" fill="${C.star}"/>`;
 }
-function fRoom(seed, win = true) {
+function fRoom(seed, win = true, day = false) {
   return `<rect width="400" height="300" fill="#3a3358"/>
     <rect y="235" width="400" height="65" fill="#4a3f6a"/>
-    ${win ? `<path d="M290,160 V90 Q320,50 350,90 V160 Z" fill="#14204a"/><circle cx="325" cy="95" r="12" fill="${C.moon}"/>${[300, 335].map((sx) => `<circle cx="${sx}" cy="120" r="1.5" fill="#fff"/>`).join('')}<path d="M320,60 V160 M290,115 H350" stroke="#6a5a7a" stroke-width="3"/>` : ''}`;
+    ${win ? `<path d="M290,160 V90 Q320,50 350,90 V160 Z" fill="${day ? '#8fd3ff' : '#14204a'}"/>${day ? `<circle cx="325" cy="95" r="12" fill="#ffe27a"/>` : `<circle cx="325" cy="95" r="12" fill="${C.moon}"/>${[300, 335].map((sx) => `<circle cx="${sx}" cy="120" r="1.5" fill="#fff"/>`).join('')}`}<path d="M320,60 V160 M290,115 H350" stroke="#6a5a7a" stroke-width="3"/>` : ''}`;
 }
 function fRain(seed, n = 40) {
   const rand = rng(seed);
@@ -138,110 +138,110 @@ STORIES.push(
     category: 'grimm',
     minutes: 6,
     cover: scene(`
-      ${ground(250)}
+      ${ground(250, C.grassDay)}
       ${castle(200, 250, 1.1)}
-      ${fTallRoses(95, 262, 50, 60, 3)}${fTallRoses(305, 262, 50, 60, 4)}${fRoses(5, 285, [150, 250], 0.9)}`, { seed: 61 }),
+      ${fTallRoses(95, 262, 50, 60, 3)}${fTallRoses(305, 262, 50, 60, 4)}${fRoses(5, 285, [150, 250], 0.9)}`, { seed: 61, sky: 'day' }),
     pages: [
       {
         en: 'Long ago, a king and a queen had a baby girl. They were so happy. They made a big party for the whole land.',
         zh: '很久很久以前，國王和王后生了一個小女兒。他們好開心，為全國的人辦了一場大派對。',
         art: scene(`
-          ${ground(245)}
+          ${ground(245, C.grassDay)}
           ${castle(200, 245, 1)}
           ${person(80, 275, 1, { ...fQueen, arms: 'up' })}
           ${person(320, 275, 1, { ...fKing, flip: true, arms: 'up' })}
-          ${person(200, 285, 0.4, { hairStyle: 'long', top: '#fff2df' })}`, { seed: 62 }),
+          ${person(200, 285, 0.4, { hairStyle: 'long', top: '#fff2df' })}`, { seed: 62, sky: 'day' }),
       },
       {
         en: 'Three kind fairies came to the party. Each one gave the baby a gift. "Be kind," said one. "Be happy," said another. "Sing like a bird," said the third.',
         zh: '三位善良的仙子來參加派對。每一位都送給小寶寶一份禮物。「願你善良，」一位說。「願你快樂，」另一位說。「願你歌聲像小鳥，」第三位說。',
         art: scene(`
-          ${ground(250)}
+          ${ground(250, C.grassDay)}
           ${person(50, 275, 1, { adult: true, hat: 'pointy', hatColor: '#e58fa3', top: '#f4a7c2', hairStyle: 'long', hair: C.hairGold, arms: 'up' })}
           ${person(125, 275, 1, { adult: true, hat: 'pointy', hatColor: '#5dc1e8', top: '#8fd3ff', hairStyle: 'bun', hair: C.hairBrown, arms: 'up' })}
           ${person(200, 275, 1, { adult: true, hat: 'pointy', hatColor: '#8fd18f', top: '#b4e6b4', hairStyle: 'curly', hair: C.hairBlack, arms: 'up' })}
           <path d="M270,262 Q300,276 330,262 L324,236 H276 Z" fill="#c48fe8"/><rect x="274" y="228" width="52" height="10" rx="5" fill="#fff2df"/>
           <circle cx="300" cy="226" r="9" fill="${C.skin}"/><path d="M293,224 q7,-9 14,0" fill="${C.hairGold}"/>
-          ${fSparkle(100, 130, 2)}${fSparkle(190, 90, 1.6)}${fSparkle(240, 150, 1.2)}${fSparkle(60, 80, 1.2)}`, { seed: 63 }),
+          ${fSparkle(100, 130, 2)}${fSparkle(190, 90, 1.6)}${fSparkle(240, 150, 1.2)}${fSparkle(60, 80, 1.2)}`, { seed: 63, sky: 'day' }),
       },
       {
         en: 'Then an old fairy came in. Nobody had asked her to the party, and she felt cross. "One day she will touch a spindle," she said. "Then she will sleep for a very long time."',
         zh: '這時，一位老仙子走了進來。沒有人邀請她來參加派對，所以她很生氣。「有一天，她會碰到紡錘，」她說，「然後她會睡很久很久。」',
         art: scene(`
-          ${ground(250)}
+          ${ground(250, C.grassDay)}
           ${castle(120, 250, 0.9)}
           ${person(280, 275, 1.1, { adult: true, hat: 'pointy', hatColor: '#4a3a6a', top: '#4a3a6a', hairStyle: 'long', hair: C.hairGray, glasses: true, flip: true, arms: 'out' })}
-          ${fSparkle(210, 150, 1.8)}${fSparkle(190, 175, 1.2)}`, { seed: 64 }),
+          ${fSparkle(210, 150, 1.8)}${fSparkle(190, 175, 1.2)}`, { seed: 64, sky: 'day' }),
       },
       {
         en: 'The years went by, and the baby grew into a kind princess. One day, she found a little room at the top of a tower. In it sat an old spinning wheel.',
         zh: '一年一年過去，小寶寶長成了善良的公主。有一天，她在高塔的最上面發現一間小房間。房間裡有一台舊紡車。',
         art: scene(`
-          ${fRoom(1)}
+          ${fRoom(1, true, true)}
           ${fSpindle(250, 250, 1.3)}
-          ${person(130, 262, 1.2, fPrincess)}`, { seed: 65, showMoon: false }),
+          ${person(130, 262, 1.2, fPrincess)}`, { seed: 65, sky: 'indoor', showMoon: false }),
       },
       {
         en: 'The princess touched the spindle. "Oh!" she said. She felt very, very sleepy. She lay down on a soft bed, closed her eyes, and fell fast asleep.',
         zh: '公主碰到了紡錘。「哦！」她說。她覺得好睏好睏。她躺在一張軟軟的床上，閉上眼睛，一下子就睡著了。',
         art: scene(`
-          ${fRoom(2)}
+          ${fRoom(2, true, true)}
           ${fSpindle(80, 255, 0.8)}
           ${person(215, 272, 1.2, { ...fPrincess, eyes: 'closed' })}
           ${bed(215, 262, 1.5, '#c48fe8')}
-          ${fZ(250, 130, 20)}`, { seed: 66, showMoon: false }),
+          ${fZ(250, 130, 20)}`, { seed: 66, sky: 'indoor', showMoon: false }),
       },
       {
         en: 'Soon the whole castle was asleep. The king, the queen, the cook, the cat, and the dog all closed their eyes. The castle was as quiet as the night.',
         zh: '很快，整座城堡都睡著了。國王、王后、廚師、貓和狗全都閉上了眼睛。城堡像夜晚一樣安靜。',
         art: scene(`
-          ${ground(245)}
+          ${ground(245, C.grassDay)}
           ${castle(200, 245, 0.85)}
           ${person(60, 278, 1, { ...fQueen, eyes: 'closed' })}
           ${person(125, 278, 1, { ...fKing, eyes: 'closed' })}
           ${dog(205, 282, 1, { eyes: 'closed' })}
           ${cat(285, 280, 1, { eyes: 'closed' })}
           ${person(350, 278, 1, { adult: true, hat: 'cap', hatColor: '#fff', dress: false, top: '#fff', eyes: 'closed', flip: true })}
-          ${fZ(40, 160)}${fZ(300, 190)}`, { seed: 67 }),
+          ${fZ(40, 160)}${fZ(300, 190)}`, { seed: 67, sky: 'dusk' }),
       },
       {
         en: 'Rose bushes began to grow around the castle. They grew tall and thick, and pretty pink roses opened on them. For a hundred years, nobody could see the castle.',
         zh: '城堡周圍開始長出玫瑰叢。它們長得又高又密，上面開滿了漂亮的粉紅玫瑰。一百年來，沒有人看得見那座城堡。',
         art: scene(`
-          ${ground(250)}
+          ${ground(250, C.grassDay)}
           ${castle(200, 250, 0.85)}
-          ${fTallRoses(60, 275, 70, 120, 5)}${fTallRoses(140, 285, 70, 90, 6)}${fTallRoses(215, 285, 70, 80, 7)}${fTallRoses(290, 280, 70, 100, 8)}${fTallRoses(350, 275, 60, 125, 9)}`, { seed: 68 }),
+          ${fTallRoses(60, 275, 70, 120, 5)}${fTallRoses(140, 285, 70, 90, 6)}${fTallRoses(215, 285, 70, 80, 7)}${fTallRoses(290, 280, 70, 100, 8)}${fTallRoses(350, 275, 60, 125, 9)}`, { seed: 68, sky: 'day' }),
       },
       {
         en: 'One day, a prince came walking by. He saw the roses and stopped. Then the roses opened by themselves, like a big green door, and the prince walked in.',
         zh: '有一天，一位王子走了過來。他看見玫瑰叢，停下了腳步。接著玫瑰自己打開了，像一扇綠色的大門，王子就走了進去。',
         art: scene(`
-          ${ground(250)}
+          ${ground(250, C.grassDay)}
           ${castle(285, 250, 0.9)}
           ${fTallRoses(205, 280, 60, 110, 10)}${fTallRoses(365, 280, 60, 110, 11)}
-          ${person(90, 275, 1, { ...fPrince, arms: 'out' })}`, { seed: 69 }),
+          ${person(90, 275, 1, { ...fPrince, arms: 'out' })}`, { seed: 69, sky: 'day' }),
       },
       {
         en: 'The prince found the princess in the tower room. "Hello," he said softly. "It is time to wake up." The princess opened her eyes and smiled.',
         zh: '王子在高塔的房間裡找到了公主。「你好，」他輕輕地說，「該起床囉。」公主睜開眼睛，笑了。',
         art: scene(`
-          ${fRoom(3)}
+          ${fRoom(3, true, true)}
           ${person(85, 272, 1.1, { ...fPrince, arms: 'up' })}
           ${person(250, 272, 1.2, fPrincess)}
-          ${bed(250, 262, 1.5, '#c48fe8')}`, { seed: 70, showMoon: false }),
+          ${bed(250, 262, 1.5, '#c48fe8')}`, { seed: 70, sky: 'indoor', showMoon: false }),
       },
       {
         en: 'All over the castle, everyone woke up yawning. They had a big happy party. That night, everyone went to bed and slept very well. Good night.',
         zh: '整座城堡裡，大家都打著哈欠醒了過來。他們開了一場快樂的大派對。那天晚上，大家都上床睡覺，睡得好香。晚安。',
         art: scene(`
-          ${ground(250)}
+          ${ground(250, C.grassDay)}
           ${castle(200, 250, 0.7)}
           ${fBunting(40)}
           ${person(55, 278, 1, { ...fQueen, arms: 'up' })}
           ${person(125, 278, 1, { ...fPrince, arms: 'up' })}
           ${person(200, 285, 1, fPrincess)}
           ${person(275, 278, 1, { ...fKing, flip: true, arms: 'up' })}
-          ${person(345, 278, 1, { adult: true, hat: 'cap', hatColor: '#fff', dress: false, top: '#fff', flip: true, arms: 'up' })}`, { seed: 71 }),
+          ${person(345, 278, 1, { adult: true, hat: 'cap', hatColor: '#fff', dress: false, top: '#fff', flip: true, arms: 'up' })}`, { seed: 71, sky: 'dusk' }),
       },
     ],
   },
@@ -255,85 +255,83 @@ STORIES.push(
       ${fWater(215)}
       ${fReeds([40, 70, 340, 370], 225, 70)}
       ${fReflect(swan(200, 225, 1.3), 225)}
-      ${swan(200, 225, 1.3)}`, { seed: 72 }),
+      ${swan(200, 225, 1.3)}`, { seed: 72, sky: 'day' }),
     pages: [
       {
         en: 'Mother Duck sat on her eggs for a long time. Crack, crack! The eggs opened, and out came little yellow ducklings. The last one was big and grey.',
         zh: '鴨媽媽孵蛋孵了好久。啪啪！蛋殼裂開了，一隻隻黃色的小鴨跑出來。最後一隻又大又灰。',
         art: scene(`
-          ${ground(245)}${flowers(8)}
+          ${ground(245, C.grassDay)}${flowers(8)}
           ${duck(80, 262, 1.7)}
           ${duck(185, 262, 0.8)}${duck(235, 268, 0.8)}${duck(285, 262, 0.8)}
-          ${duck(345, 266, 1, { feather: fGrey })}`, { seed: 73 }),
+          ${duck(345, 266, 1, { feather: fGrey })}`, { seed: 73, sky: 'day' }),
       },
       {
         en: '"You look so different," said the other ducks. They laughed at the grey duckling. He felt sad and wanted a place to hide.',
         zh: '「你長得好不一樣喔，」其他的鴨子說。他們笑那隻灰色的小鴨。他覺得好難過，想找個地方躲起來。',
         art: scene(`
-          ${ground(245)}
+          ${ground(245, C.grassDay)}
           ${duck(40, 268, 1.1)}${duck(110, 272, 1.1)}${duck(180, 268, 1.1)}
           ${duck(330, 270, 1.3, { feather: fGrey, flip: true })}
           <text x="60" y="190" font-size="16" fill="${C.cream}" font-family="Andika, sans-serif" opacity=".85">ha ha</text>
-          <text x="140" y="175" font-size="16" fill="${C.cream}" font-family="Andika, sans-serif" opacity=".85">ha ha</text>`, { seed: 74 }),
+          <text x="140" y="175" font-size="16" fill="${C.cream}" font-family="Andika, sans-serif" opacity=".85">ha ha</text>`, { seed: 74, sky: 'day' }),
       },
       {
         en: 'So the duckling walked away, all alone. It was summer. He found a quiet pond with tall green grass, and he stayed there.',
         zh: '於是小鴨自己一個人走開了。那時是夏天。他找到一個安靜的池塘，旁邊有高高的綠草，他就待在那裡。',
         art: scene(`
-          <circle cx="320" cy="60" r="26" fill="#ffe27a"/>${fDay(0.28)}
-          ${ground(235, '#3f7a4a')}
+          ${ground(235, C.grassDay)}
           <ellipse cx="200" cy="272" rx="150" ry="22" fill="#3d7f8f"/>
           ${fReeds([30, 60, 330, 365], 250, 70)}
-          ${duck(200, 262, 1.5, { feather: fGrey })}`, { seed: 75, showMoon: false }),
+          ${duck(200, 262, 1.5, { feather: fGrey })}`, { seed: 75, sky: 'day', showMoon: false }),
       },
       {
         en: 'Then autumn came. Orange leaves fell from the trees, and the wind was cold. The little duckling kept going, and he was brave.',
         zh: '接著秋天來了。橘色的葉子從樹上掉下來，風好冷。小鴨繼續往前走，他好勇敢。',
         art: scene(`
-          ${fDay(0.15)}
+          
           ${fAutumnTree(60, 255, 1.1)}${fAutumnTree(340, 255, 1)}
           ${ground(245, '#5a6a3a')}
           ${fLeaves(4)}
           <path d="M120,150 q30,-12 60,0 M230,130 q30,-12 60,0" stroke="#fff" stroke-width="2" fill="none" opacity=".4" stroke-linecap="round"/>
-          ${duck(200, 270, 1.5, { feather: fGrey })}`, { seed: 76, showMoon: false }),
+          ${duck(200, 270, 1.5, { feather: fGrey })}`, { seed: 76, sky: 'day', showMoon: false }),
       },
       {
         en: 'Winter came, and snow fell. The duckling found a warm spot in the tall grass. The snow lay on him like a soft white blanket.',
         zh: '冬天來了，下起了雪。小鴨在高高的草叢裡找到一個溫暖的地方。雪像一條軟軟的白毯子蓋在他身上。',
         art: scene(`
-          ${snow(6)}
           ${ground(250, '#dfe7f5')}
           ${fReeds([60, 90, 300, 335], 262, 70)}
           ${duck(200, 270, 1.5, { feather: fGrey, eyes: 'closed' })}
-          <ellipse cx="196" cy="236" rx="30" ry="9" fill="#fff"/><circle cx="180" cy="232" r="6" fill="#fff"/>`, { seed: 77 }),
+          <ellipse cx="196" cy="236" rx="30" ry="9" fill="#fff"/><circle cx="180" cy="232" r="6" fill="#fff"/>`, { seed: 77, sky: 'snow' }),
       },
       {
         en: 'At last it was spring. The sun was warm, and the ice melted. The duckling saw big white birds on the lake. They were swans, and they were beautiful.',
         zh: '春天終於來了。太陽暖暖的，冰也融化了。小鴨看見湖上有幾隻白色的大鳥。那是天鵝，牠們好美。',
         art: scene(`
-          ${fWater(215)}${fDay(0.18)}
+          ${fWater(215)}
           <path d="M0,300 V235 Q60,222 130,236 V300 Z" fill="#3f7a4a"/>
           ${flowers(3, 280, 4)}
           ${duck(85, 245, 1.2, { feather: fGrey })}
-          ${swan(260, 235, 1)}${swan(335, 245, 0.85)}`, { seed: 78, showMoon: false }),
+          ${swan(260, 235, 1)}${swan(335, 245, 0.85)}`, { seed: 78, sky: 'day', showMoon: false }),
       },
       {
         en: 'He swam to them slowly. Then he looked down at the water. He saw a white swan looking back at him! "That is me," he said.',
         zh: '他慢慢游向他們。然後他低頭看著水面。他看見一隻白天鵝正看著他！「那就是我，」他說。',
         art: scene(`
-          ${fWater(225)}${fDay(0.14)}
+          ${fWater(225)}
           ${fReflect(swan(180, 228, 1.1), 228)}
           ${duck(180, 226, 1.4, { feather: fGrey })}
-          <ellipse cx="180" cy="236" rx="40" ry="5" fill="none" stroke="#fff" stroke-width="1.5" opacity=".3"/>`, { seed: 79, showMoon: false }),
+          <ellipse cx="180" cy="236" rx="40" ry="5" fill="none" stroke="#fff" stroke-width="1.5" opacity=".3"/>`, { seed: 79, sky: 'day', showMoon: false }),
       },
       {
         en: 'The swans swam to him. "Welcome," they said. "Come and swim with us." Now he had many friends.',
         zh: '天鵝們游到他身邊。「歡迎，」牠們說，「來跟我們一起游吧。」現在他有好多朋友了。',
         art: scene(`
-          ${fWater(215)}${fDay(0.14)}
+          ${fWater(215)}
           ${swan(70, 238, 0.9)}
           ${swan(190, 230, 1.1, { flip: true })}${swan(270, 240, 1, { flip: true })}${swan(345, 232, 1.05, { flip: true })}
-          ${fSparkle(130, 130, 1.6)}${fSparkle(230, 100, 1.2)}`, { seed: 80, showMoon: false }),
+          ${fSparkle(130, 130, 1.6)}${fSparkle(230, 100, 1.2)}`, { seed: 80, sky: 'day', showMoon: false }),
       },
       {
         en: 'The young swan felt happy. He was not ugly. He was special, just as he was. That night, he put his head under his wing and slept with his new friends. Good night.',
@@ -352,19 +350,19 @@ STORIES.push(
     category: 'andersen',
     minutes: 5,
     cover: scene(`
-      ${ground(262)}
+      ${ground(262, C.grassDay)}
       ${mattresses(200, 268, 1.2, 8)}
       ${person(200, 168, 1, { ...fPrincess, arms: 'up' })}
-      ${fPea(330, 255, 8)}`, { seed: 82 }),
+      ${fPea(330, 255, 8)}`, { seed: 82, sky: 'day' }),
     pages: [
       {
         en: 'A prince wanted to marry a real princess. He looked in many lands and met many princesses. But he was never sure, so he came home.',
         zh: '有一位王子想娶一位真正的公主。他走遍了好多地方，見過好多公主。可是他一直不確定，所以就回家了。',
         art: scene(`
-          ${tree(40, 255, 1)}${tree(110, 250, 0.8)}
-          ${ground(245)}
+          ${tree(40, 255, 1, C.treeDay)}${tree(110, 250, 0.8, C.treeDay)}
+          ${ground(245, C.grassDay)}
           ${castle(320, 250, 0.8)}
-          ${person(190, 275, 1, { ...fPrince, arms: 'out' })}`, { seed: 83 }),
+          ${person(190, 275, 1, { ...fPrince, arms: 'out' })}`, { seed: 83, sky: 'day' }),
       },
       {
         en: 'One night, it rained and rained. Someone knocked on the castle door. Knock, knock! The old king went to open it.',
@@ -418,23 +416,23 @@ STORIES.push(
         en: 'In the morning, the queen asked, "Did you sleep well?" "Not very well," said the princess. "There was something hard in my bed, and I could not sleep."',
         zh: '早上，王后問：「你睡得好嗎？」「不太好，」公主說，「我的床上有個硬硬的東西，我睡不著。」',
         art: scene(`
-          ${fRoom(7)}${fDay(0.28)}
+          ${fRoom(7, true, true)}
           ${mattresses(95, 270, 0.8, 8)}
           ${person(240, 272, 1.1, { ...fQueen, flip: true })}
-          ${person(330, 272, 1.1, { ...fPrincess, flip: true })}`, { seed: 89, showMoon: false }),
+          ${person(330, 272, 1.1, { ...fPrincess, flip: true })}`, { seed: 89, sky: 'indoor', showMoon: false }),
       },
       {
         en: '"A real princess can feel a tiny pea under twenty mattresses!" said the queen. The prince smiled. Now they knew she was a real princess.',
         zh: '「只有真正的公主，才能隔著二十張床墊感覺到一顆小豌豆！」王后說。王子笑了。現在他們知道她是真正的公主了。',
         art: scene(`
-          ${ground(250)}
+          ${ground(250, C.grassDay)}
           ${person(65, 278, 1, { ...fKing, arms: 'up' })}
           ${person(135, 278, 1, { ...fQueen, arms: 'up' })}
           <rect x="190" y="235" width="30" height="5" rx="2" fill="#9a6b3f"/><rect x="198" y="240" width="4" height="35" fill="#9a6b3f"/><rect x="208" y="240" width="4" height="35" fill="#9a6b3f"/>
           ${fPea(205, 228, 6)}
           ${person(275, 278, 1, { ...fPrince, flip: true })}
           ${person(345, 278, 1, { ...fPrincess, flip: true })}
-          ${fSparkle(205, 180, 2)}`, { seed: 90 }),
+          ${fSparkle(205, 180, 2)}`, { seed: 90, sky: 'day' }),
       },
       {
         en: 'The queen took the pea away and made a new, soft bed. That night, the princess slept like a baby. Good night.',
@@ -457,7 +455,7 @@ STORIES.push(
     cover: scene(`
       ${fWaves(215)}
       ${rock(200, 232, 1.4)}
-      ${person(200, 200, 1.1, fMermaid)}`, { seed: 92 }),
+      ${person(200, 200, 1.1, fMermaid)}`, { seed: 92, sky: 'day' }),
     pages: [
       {
         en: 'Deep in the sea, there was a palace made of shells. A little mermaid lived there with her sisters and her grandmother. She had long red hair and a pretty green tail.',
@@ -467,7 +465,7 @@ STORIES.push(
           ${fWeed(30, 265, 70)}${fWeed(370, 265, 80)}
           ${castle(200, 262, 0.85)}
           ${person(90, 275, 1, fMermaid)}
-          ${person(310, 275, 0.9, { tail: '#e58fa3', hairStyle: 'long', hair: C.hairGold, dress: false, top: '#f2c14e', flip: true })}`, { seed: 93, showMoon: false }),
+          ${person(310, 275, 0.9, { tail: '#e58fa3', hairStyle: 'long', hair: C.hairGold, dress: false, top: '#f2c14e', flip: true })}`, { seed: 93, sky: 'underwater', showMoon: false }),
       },
       {
         en: 'The little mermaid loved to sing, and the fish loved to listen. But most of all, she loved to hear stories about the world above the sea.',
@@ -477,7 +475,7 @@ STORIES.push(
           ${fWeed(35, 265, 80)}${fWeed(365, 265, 70)}
           ${fFish(290, 150, '#f2994a', 1.3, true)}${fFish(330, 190, '#f4a7c2', 1, true)}${fFish(70, 130, '#f2c14e', 1.1)}
           ${person(180, 270, 1.4, { ...fMermaid, arms: 'up' })}
-          ${fNotes(235, 150)}`, { seed: 94, showMoon: false }),
+          ${fNotes(235, 150)}`, { seed: 94, sky: 'underwater', showMoon: false }),
       },
       {
         en: 'On her birthday, she was allowed to swim up to the top of the sea. Up, up, up she went, past the little bubbles.',
@@ -486,7 +484,7 @@ STORIES.push(
           <rect y="80" width="400" height="220" fill="#1b5a9a"/><rect y="180" width="400" height="120" fill="#1a4a85" opacity=".7"/>
           <path d="M0,80 Q50,72 100,80 T200,80 T300,80 T400,80 V92 H0 Z" fill="#5a9ad6" opacity=".6"/>
           ${fBubbles(3, 14, 100, 270)}
-          ${person(200, 245, 1.2, { ...fMermaid, arms: 'up' })}`, { seed: 95 }),
+          ${person(200, 245, 1.2, { ...fMermaid, arms: 'up' })}`, { seed: 95, sky: 'day' }),
       },
       {
         en: 'At the top, she saw a big ship under the stars. A young prince stood on it. He had a kind face, and the little mermaid liked him at once.',
@@ -519,7 +517,7 @@ STORIES.push(
           <path d="M400,300 V225 Q330,215 250,250 Q220,270 200,300 Z" fill="#cdb98a"/>
           ${rock(110, 240, 1.2)}
           ${person(110, 215, 1.1, fMermaid)}
-          ${person(310, 268, 1, { ...fPrince, flip: true, arms: 'up' })}`, { seed: 98 }),
+          ${person(310, 268, 1, { ...fPrince, flip: true, arms: 'up' })}`, { seed: 98, sky: 'day' }),
       },
       {
         en: 'The mermaid swam home, but she could not stop thinking about the shore. She told her grandmother everything. "I want to see the land again," she said.',
@@ -528,7 +526,7 @@ STORIES.push(
           ${fSea()}${fBubbles(4, 10)}
           ${fWeed(35, 265, 80)}${fWeed(365, 265, 70)}
           ${person(115, 272, 1.2, { ...fMermaid, arms: 'out' })}
-          ${person(290, 272, 1.2, fGran)}`, { seed: 99, showMoon: false }),
+          ${person(290, 272, 1.2, fGran)}`, { seed: 99, sky: 'underwater', showMoon: false }),
       },
       {
         en: 'Grandmother smiled. "You do not need to change, my dear," she said. "Visit the shore at night, when the moon is high. You can keep your tail and your voice."',
@@ -538,7 +536,7 @@ STORIES.push(
           <circle cx="330" cy="60" r="26" fill="${C.moon}" opacity=".55"/><circle cx="330" cy="60" r="44" fill="${C.moon}" opacity=".12"/>
           ${fWeed(35, 265, 80)}${fWeed(365, 265, 70)}
           ${person(115, 272, 1.2, fMermaid)}
-          ${person(290, 272, 1.2, { ...fGran, arms: 'out' })}`, { seed: 100, showMoon: false }),
+          ${person(290, 272, 1.2, { ...fGran, arms: 'out' })}`, { seed: 100, sky: 'underwater', showMoon: false }),
       },
       {
         en: 'The next night, the prince was waiting with a little lantern. They talked about the land and the sea, and they became good friends. Every night, they waved hello to each other.',

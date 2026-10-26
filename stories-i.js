@@ -169,7 +169,7 @@ const iLying = (fn, x, y, s, o = {}) => `<g transform="rotate(90 ${x} ${y})">${f
 const iRiver = (x0 = 230) => `
   <path d="M${x0 - 10},238 Q${x0 + 80},226 400,236 V300 H${x0 - 30} Z" fill="#3f78b8"/>
   <path d="M${x0 + 20},256 q12,-6 24,0 t24,0 M${x0 + 90},272 q12,-6 24,0 t24,0 M${x0 + 50},286 q12,-6 24,0 t24,0" stroke="#a9d3f5" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".7"/>`;
-const iBank = (xe = 240) => `<path d="M0,300 V228 Q120,205 ${xe - 20},236 Q${xe},262 ${xe - 24},300 Z" fill="${C.grass}"/>`;
+const iBank = (xe = 240) => `<path d="M0,300 V228 Q120,205 ${xe - 20},236 Q${xe},262 ${xe - 24},300 Z" fill="${C.grassDay}"/>`;
 
 STORIES.push(
   {
@@ -180,92 +180,92 @@ STORIES.push(
     release: '2026-10-29',
     minutes: 5,
     cover: scene(`
-      ${tree(40, 250, 1.2)}${tree(365, 248, 1.0)}
-      ${ground(235)}${flowers(8)}
-      ${iGinger(205, 262, 2.2, { run: true })}${iDay}`, { seed: 201 }),
+      ${tree(40, 250, 1.2, C.treeDay)}${tree(365, 248, 1.0, C.treeDay)}
+      ${ground(235, C.grassDay)}${flowers(8)}
+      ${iGinger(205, 262, 2.2, { run: true })}`, { seed: 201, sky: 'day' }),
     pages: [
       {
         en: 'An old woman and an old man lived in a small house. One day, the old woman made a gingerbread man. She gave him two raisin eyes and a big smile.',
         zh: '有一位老奶奶和一位老爺爺住在一間小房子裡。有一天，老奶奶做了一個薑餅人。她給他兩顆葡萄乾眼睛和一個大大的微笑。',
         art: scene(`
-          ${tree(30, 250, 1.1)}${house(335, 240, 1.2)}
-          ${ground(240)}
+          ${tree(30, 250, 1.1, C.treeDay)}${house(335, 240, 1.2)}
+          ${ground(240, C.grassDay)}
           ${iWoman(130, 268, 1.4)}
-          ${iTable(250, 268, 1.3)}${iGinger(250, 218, 1.4)}${iDay}`, { seed: 202 }),
+          ${iTable(250, 268, 1.3)}${iGinger(250, 218, 1.4)}`, { seed: 202, sky: 'day' }),
       },
       {
         en: 'She put him in the oven to bake. Soon he jumped out and ran away. "Run, run, as fast as you can! You can not catch me, I am the Gingerbread Man!"',
         zh: '她把他放進烤箱裡烤。不一會兒，他跳了出來，跑走了。「跑啊跑，用你最快的速度跑！你抓不到我，我是薑餅人！」',
         art: scene(`
           ${house(100, 245, 1.9)}
-          ${ground(245)}${flowers(9)}
-          ${iGinger(285, 268, 1.7, { run: true })}${iDay}`, { seed: 203 }),
+          ${ground(245, C.grassDay)}${flowers(9)}
+          ${iGinger(285, 268, 1.7, { run: true })}`, { seed: 203, sky: 'day' }),
       },
       {
         en: 'The old woman and the old man ran after him. But the Gingerbread Man was too fast. "Run, run, as fast as you can!" he sang.',
         zh: '老奶奶和老爺爺追在他後面跑。可是薑餅人跑得太快了。「跑啊跑，用你最快的速度跑！」他唱著。',
         art: scene(`
-          ${tree(370, 250, 1.1)}
-          ${ground(245)}
+          ${tree(370, 250, 1.1, C.treeDay)}
+          ${ground(245, C.grassDay)}
           <path d="M0,276 Q200,262 400,276" stroke="#d9b98f" stroke-width="10" opacity=".5" fill="none"/>
           ${iOldMan(55, 270, 1.3, { arms: 'up' })}${iWoman(140, 270, 1.3, { arms: 'up' })}
-          ${iGinger(300, 266, 1.6, { run: true })}${iDay}`, { seed: 204 }),
+          ${iGinger(300, 266, 1.6, { run: true })}`, { seed: 204, sky: 'day' }),
       },
       {
         en: 'He ran past a cow. "Hello, little cookie," said the cow. "Where are you going?" "Run, run, as fast as you can!" sang the Gingerbread Man.',
         zh: '他跑過一頭乳牛身邊。「你好，小餅乾，」乳牛說，「你要去哪裡？」「跑啊跑，用你最快的速度跑！」薑餅人唱著。',
         art: scene(`
-          ${tree(40, 250, 1.2)}
-          ${ground(245)}${flowers(10)}
+          ${tree(40, 250, 1.2, C.treeDay)}
+          ${ground(245, C.grassDay)}${flowers(10)}
           ${iGinger(100, 268, 1.6, { run: true })}
-          ${iCow(285, 268, 1.5, { flip: true })}${iDay}`, { seed: 205 }),
+          ${iCow(285, 268, 1.5, { flip: true })}`, { seed: 205, sky: 'day' }),
       },
       {
         en: 'Next he ran past a horse. "Stop and play with me!" said the horse. But the Gingerbread Man just smiled and ran on and on.',
         zh: '接著，他跑過一匹馬身邊。「停下來跟我玩吧！」馬說。可是薑餅人只是笑一笑，繼續往前跑。',
         art: scene(`
-          ${tree(360, 250, 1.3)}
-          ${ground(245)}${flowers(11)}
+          ${tree(360, 250, 1.3, C.treeDay)}
+          ${ground(245, C.grassDay)}${flowers(11)}
           ${iGinger(95, 268, 1.6, { run: true })}
-          ${iHorse(275, 268, 1.2, { flip: true })}${iDay}`, { seed: 206 }),
+          ${iHorse(275, 268, 1.2, { flip: true })}`, { seed: 206, sky: 'day' }),
       },
       {
         en: 'Soon he came to a wide river. "Oh no," he said. "I can not swim. The water will make me soft and wet."',
         zh: '不久，他來到一條寬寬的河邊。「糟糕，」他說，「我不會游泳。水會把我弄得又軟又濕。」',
         art: scene(`
-          <path d="M240,238 Q320,205 400,215 V240 Z" fill="${C.hillFar}"/>${tree(360, 232, 0.9)}
+          <path d="M240,238 Q320,205 400,215 V240 Z" fill="${'#8fc97f'}"/>${tree(360, 232, 0.9, C.treeDay)}
           ${iRiver(230)}${iBank(240)}
-          ${iGinger(110, 262, 1.7, { run: true })}${iDay}`, { seed: 207 }),
+          ${iGinger(110, 262, 1.7, { run: true })}`, { seed: 207, sky: 'day' }),
       },
       {
         en: 'A fox sat by the river with a basket of berries. "Hello," said the fox softly. "I only like berries. Jump on my back, and I will take you across."',
         zh: '一隻狐狸坐在河邊，身旁有一籃漿果。「你好，」狐狸輕聲說，「我只喜歡漿果。跳到我的背上來，我帶你過河。」',
         art: scene(`
-          <path d="M240,238 Q320,205 400,215 V240 Z" fill="${C.hillFar}"/>${tree(360, 232, 0.9)}
+          <path d="M240,238 Q320,205 400,215 V240 Z" fill="${'#8fc97f'}"/>${tree(360, 232, 0.9, C.treeDay)}
           ${iRiver(240)}${iBank(250)}
           ${iGinger(60, 264, 1.5)}
           ${iBasket(125, 266, 1.4)}
-          ${fox(205, 266, 1.3, { flip: true })}${iDay}`, { seed: 208 }),
+          ${fox(205, 266, 1.3, { flip: true })}`, { seed: 208, sky: 'day' }),
       },
       {
         en: 'The Gingerbread Man climbed onto the fox. The fox swam slowly and kept him dry. "Thank you, kind fox," he said.',
         zh: '薑餅人爬上狐狸的背。狐狸慢慢地游，沒有讓他淋濕。「謝謝你，善良的狐狸，」他說。',
         art: scene(`
-          <path d="M0,238 Q40,215 80,222 V240 H0 Z" fill="${C.hillFar}"/>
-          <path d="M330,238 Q360,212 400,218 V240 Z" fill="${C.hillFar}"/>
+          <path d="M0,238 Q40,215 80,222 V240 H0 Z" fill="${'#8fc97f'}"/>
+          <path d="M330,238 Q360,212 400,218 V240 Z" fill="${'#8fc97f'}"/>
           ${iRiver(-20)}
           ${fox(200, 262, 1.3)}${iGinger(188, 210, 1.0)}
           <rect x="0" y="244" width="400" height="56" fill="#3f78b8" opacity=".72"/>
-          <path d="M20,262 q12,-6 24,0 t24,0 M260,270 q12,-6 24,0 t24,0 M120,286 q12,-6 24,0 t24,0" stroke="#d9efff" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".7"/>${iDay}`, { seed: 209 }),
+          <path d="M20,262 q12,-6 24,0 t24,0 M260,270 q12,-6 24,0 t24,0 M120,286 q12,-6 24,0 t24,0" stroke="#d9efff" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".7"/>`, { seed: 209, sky: 'day' }),
       },
       {
         en: 'The night grew cold. Across the river, he saw the little house with its warm window. "I want to go home," he said. The kind fox carried him back, and the old couple hugged him.',
         zh: '夜晚變冷了。在河的另一邊，他看見那間有溫暖窗光的小房子。「我想回家，」他說。善良的狐狸又揹他回去，老夫婦緊緊抱住了他。',
         art: scene(`
           ${house(345, 232, 1.2)}
-          ${ground(240)}
+          ${ground(240, C.grassDay)}
           ${fox(70, 266, 1.2)}${iGinger(160, 266, 1.3)}
-          ${iWoman(255, 270, 1.3, { flip: true, arms: 'out' })}${iOldMan(325, 270, 1.3, { flip: true, arms: 'up' })}`, { seed: 210 }),
+          ${iWoman(255, 270, 1.3, { flip: true, arms: 'out' })}${iOldMan(325, 270, 1.3, { flip: true, arms: 'up' })}`, { seed: 210, sky: 'dusk' }),
       },
       {
         en: 'They made him a soft bed in a cookie tin. The Gingerbread Man yawned and smiled. He did not need to run now. "Good night, my friends," he whispered.',
@@ -396,52 +396,52 @@ STORIES.push(
     release: '2026-10-31',
     minutes: 5,
     cover: scene(`
-      ${tree(370, 245, 1.2)}
-      ${ground(235)}${flowers(12)}
+      ${tree(370, 245, 1.2, C.treeDay)}
+      ${ground(235, C.grassDay)}${flowers(12)}
       ${iWell(90, 248, 1.3)}
       ${iFrog(190, 264, 1.5)}${iBall(222, 250, 1.1)}
-      ${iPrincess(290, 266, 1.5, { flip: true })}${iDay}`, { seed: 401 }),
+      ${iPrincess(290, 266, 1.5, { flip: true })}`, { seed: 401, sky: 'day' }),
     pages: [
       {
         en: 'Once there was a princess who loved to play with her golden ball. Every day she played by a deep, dark well in the forest.',
         zh: '從前有一位公主，她最愛玩她的金色皮球。每天她都在森林裡一口又深又暗的井邊玩球。',
         art: scene(`
-          ${tree(30, 250, 1.1)}${castle(350, 232, 0.7)}
-          ${ground(240)}${flowers(13)}
+          ${tree(30, 250, 1.1, C.treeDay)}${castle(350, 232, 0.7)}
+          ${ground(240, C.grassDay)}${flowers(13)}
           ${iWell(110, 250, 1.3)}
-          ${iPrincess(240, 266, 1.5, { arms: 'out' })}${iBall(276, 232, 1.0)}${iDay}`, { seed: 402 }),
+          ${iPrincess(240, 266, 1.5, { arms: 'out' })}${iBall(276, 232, 1.0)}`, { seed: 402, sky: 'day' }),
       },
       {
         en: 'One day, she threw the ball too high. Plop! It fell into the well. The princess sat down and began to cry.',
         zh: '有一天，她把球丟得太高了。噗通！球掉進了井裡。公主坐下來，哭了起來。',
         art: scene(`
-          ${tree(370, 250, 1.2)}
-          ${ground(240)}
+          ${tree(370, 250, 1.2, C.treeDay)}
+          ${ground(240, C.grassDay)}
           ${iWell(130, 252, 1.7)}${iBall(132, 170, 1.0)}
           <text x="162" y="150" font-size="20" fill="${C.cream}" font-family="Andika, sans-serif" font-weight="bold">plop!</text>
           ${iPrincess(285, 268, 1.5, { flip: true })}
           <circle cx="269" cy="184" r="2.6" fill="#8fd3ff"/><circle cx="267" cy="192" r="2.2" fill="#8fd3ff"/>
-          <circle cx="301" cy="186" r="2.6" fill="#8fd3ff"/>${iDay}`, { seed: 403 }),
+          <circle cx="301" cy="186" r="2.6" fill="#8fd3ff"/>`, { seed: 403, sky: 'day' }),
       },
       {
         en: 'A frog hopped out. "Why are you crying?" he asked. "I can bring your ball back," said the frog. "But you must be my friend." "Yes, yes," said the princess.',
         zh: '一隻青蛙跳了出來。「你為什麼哭？」他問。「我可以把你的球帶回來，」青蛙說，「可是你要當我的朋友。」「好，好，」公主說。',
         art: scene(`
-          ${tree(370, 250, 1.1)}
-          ${ground(240)}${flowers(14)}
+          ${tree(370, 250, 1.1, C.treeDay)}
+          ${ground(240, C.grassDay)}${flowers(14)}
           ${iWell(75, 250, 1.3)}
           ${iFrog(185, 266, 1.6)}
-          ${iPrincess(300, 268, 1.5, { flip: true })}${iDay}`, { seed: 404 }),
+          ${iPrincess(300, 268, 1.5, { flip: true })}`, { seed: 404, sky: 'day' }),
       },
       {
         en: 'The frog dived down and brought back the ball. The princess grabbed it and ran home. She did not say thank you. "Wait for me!" called the frog.',
         zh: '青蛙潛下去，把球帶了回來。公主一把抓起球，跑回家。她沒有說謝謝。「等等我！」青蛙喊著。',
         art: scene(`
           ${castle(345, 236, 0.85)}
-          ${ground(240)}${flowers(15)}
+          ${ground(240, C.grassDay)}${flowers(15)}
           ${iFrog(70, 266, 1.4)}
           ${speech(30, 150, 112, 'Wait for me!')}
-          ${iPrincess(215, 268, 1.5, { arms: 'out' })}${iBall(247, 231, 1.0)}${iDay}`, { seed: 405 }),
+          ${iPrincess(215, 268, 1.5, { arms: 'out' })}${iBall(247, 231, 1.0)}`, { seed: 405, sky: 'day' }),
       },
       {
         en: 'That night, someone knocked on the castle door. It was the frog! The princess told her father what happened. "A promise is a promise," said the king. "Let him in."',
@@ -480,11 +480,11 @@ STORIES.push(
         en: 'In the morning, the frog was gone. A kind prince stood there, smiling. "A spell made me a frog," he said. "Your friendship broke it."',
         zh: '早上，青蛙不見了。一位親切的王子站在那裡，微笑著。「有一個魔法讓我變成青蛙，」他說，「你的友誼解開了它。」',
         art: scene(`
-          ${castle(60, 232, 0.8)}${tree(370, 250, 1.2)}
-          ${ground(240)}${flowers(16)}
+          ${castle(60, 232, 0.8)}${tree(370, 250, 1.2, C.treeDay)}
+          ${ground(240, C.grassDay)}${flowers(16)}
           ${iPrincess(165, 268, 1.5, { arms: 'out' })}${iPrince(260, 268, 1.5, { flip: true })}
           <text x="205" y="120" font-size="22" fill="${C.star}" font-family="sans-serif">&#10022;</text>
-          <text x="225" y="100" font-size="16" fill="${C.star}" font-family="sans-serif">&#10022;</text>${iDay}`, { seed: 409 }),
+          <text x="225" y="100" font-size="16" fill="${C.star}" font-family="sans-serif">&#10022;</text>`, { seed: 409, sky: 'day' }),
       },
       {
         en: 'The prince and the princess became good friends. They played with the golden ball every day. At night, they looked at the stars and said, "Good night."',

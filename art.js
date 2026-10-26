@@ -4,6 +4,8 @@ const C = {
   tree: '#18304a', fox: '#ec8b3f', foxDark: '#c96a26', cream: '#fff2df',
   ink: '#2a1e1a', owl: '#8a6a4f', owlLight: '#c9a782', star: '#ffd95a',
   moon: '#fff4c4', grass: '#2f5a4f',
+  // Daylight versions: ground(y, C.grassDay), tree(x, y, s, C.treeDay).
+  grassDay: '#79c267', treeDay: '#3e9a55',
 };
 
 // Deterministic pseudo-random so the sky doesn't change between renders.
@@ -37,11 +39,13 @@ function moon(x = 330, y = 60, r = 26) {
     <circle cx="${x + r * 0.45}" cy="${y - r * 0.2}" r="${r * 0.85}" fill="${C.sky}"/></g>`;
 }
 
-function tree(x, y, s = 1) {
+// color: C.tree for night scenes, C.treeDay in daylight.
+function tree(x, y, s = 1, color = C.tree) {
+  const trunk = color === C.tree ? '#132438' : '#7a5232';
   return `<g transform="translate(${x} ${y}) scale(${s})">
-    <rect x="-4" y="-14" width="8" height="16" fill="#132438"/>
-    <polygon points="0,-90 -26,-40 26,-40" fill="${C.tree}"/>
-    <polygon points="0,-66 -32,-12 32,-12" fill="${C.tree}"/></g>`;
+    <rect x="-4" y="-14" width="8" height="16" fill="${trunk}"/>
+    <polygon points="0,-90 -26,-40 26,-40" fill="${color}"/>
+    <polygon points="0,-66 -32,-12 32,-12" fill="${color}"/></g>`;
 }
 
 function ground(y = 240, color = C.grass) {
@@ -134,13 +138,56 @@ function speech(x, y, w, text) {
     <text x="${x + w / 2}" y="${y + 19}" text-anchor="middle" font-size="14" font-family="Andika, sans-serif" fill="${C.ink}">${text}</text></g>`;
 }
 
-function scene(content, { seed = 1, showMoon = true } = {}) {
+// Backgrounds for scene({ sky }). Pick the one the story's moment calls for:
+//   night (default: stars + moon), day (blue sky, sun, clouds), dusk (sunset), indoor (wall and
+//   wooden floor with a window), underwater (sea, light rays, bubbles), snow (pale winter sky).
+// Each kind has its own gradient id, so many scenes on one page never borrow each other's colors.
+const SKIES = {
+  night: ['#1d2b53', '#2e3f73'],
+  day: ['#6fb8ec', '#cdeafc'],
+  dusk: ['#4b3f7a', '#f2a272'],
+  indoor: ['#efe0c6', '#e2cba6'],
+  underwater: ['#2a86bf', '#0d3f66'],
+  snow: ['#a9c3df', '#eef4fb'],
+};
+
+function backdrop(sky, seed, showMoon) {
+  const rand = rng(seed);
+  if (sky === 'night') return skyStars(seed) + (showMoon ? moon() : '');
+  if (sky === 'day') {
+    return `<circle cx="330" cy="58" r="40" fill="#fff6c8" opacity=".35"/><circle cx="330" cy="58" r="24" fill="#ffe27a"/>
+      ${cloud(80 + rand() * 40, 60 + rand() * 20, 0.8)}${cloud(220 + rand() * 30, 40 + rand() * 20, 0.6)}`;
+  }
+  if (sky === 'dusk') {
+    return `<circle cx="300" cy="200" r="60" fill="#ffd08a" opacity=".35"/><circle cx="300" cy="200" r="34" fill="#ffb86b"/>
+      ${skyStars(seed, 10, 90)}`;
+  }
+  if (sky === 'indoor') {
+    return `<rect y="225" width="400" height="75" fill="#b98b5e"/>
+      ${[0, 1, 2, 3, 4, 5].map((k) => `<path d="M0,${235 + k * 12} H400" stroke="#a37750" stroke-width="1.5"/>`).join('')}
+      <rect y="220" width="400" height="6" fill="#d9bf98"/>
+      <rect x="40" y="40" width="80" height="90" rx="4" fill="#bfe3f7" stroke="#fff" stroke-width="6"/>
+      <path d="M80,40 V130 M40,85 H120" stroke="#fff" stroke-width="4"/>`;
+  }
+  if (sky === 'underwater') {
+    let out = [60, 170, 290].map((x) => `<polygon points="${x},0 ${x + 40},0 ${x + 90},300 ${x + 10},300" fill="#fff" opacity=".07"/>`).join('');
+    for (let i = 0; i < 14; i++) {
+      out += `<circle cx="${(rand() * 400).toFixed(0)}" cy="${(rand() * 260).toFixed(0)}" r="${(1.5 + rand() * 4).toFixed(1)}" fill="none" stroke="#fff" stroke-width="1.2" opacity=".5"/>`;
+    }
+    return out + `<path d="M0,270 Q100,255 200,270 T400,268 V300 H0 Z" fill="#e8d6a8"/>`;
+  }
+  if (sky === 'snow') return snow(seed, 30) + `<circle cx="320" cy="60" r="20" fill="#fff" opacity=".7"/>`;
+  return '';
+}
+
+function scene(content, { seed = 1, showMoon = true, sky = 'night' } = {}) {
+  const [top, bottom] = SKIES[sky] || SKIES.night;
+  const id = `sky-${SKIES[sky] ? sky : 'night'}`;
   return `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" role="img" preserveAspectRatio="xMidYMid slice">
-    <defs><linearGradient id="skyg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="${C.sky}"/><stop offset="1" stop-color="${C.skyLow}"/></linearGradient></defs>
-    <rect width="400" height="300" fill="url(#skyg)"/>
-    ${skyStars(seed)}
-    ${showMoon ? moon() : ''}
+    <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient></defs>
+    <rect width="400" height="300" fill="url(#${id})"/>
+    ${backdrop(sky, seed, showMoon)}
     ${content}</svg>`;
 }
 

@@ -39,6 +39,8 @@ const FIX = {
   沉地: 'chen2 de0', 答應: 'da1 ying4', 答答: 'da1 da1', 頭禪: 'tou2 chan2', 幾乎: 'ji1 hu1',
   認為: 'ren4 wei2', 暖暖和和: 'nuan3 nuan3 huo0 huo0', 停地: 'ting2 de0', 嗒地: 'da1 de0',
   忙地: 'mang2 de0', 長進: 'zhang3 jin4', 深處: 'shen1 chu4',
+  // Stories l~m.
+  轉圈: 'zhuan4 quan1', 種小: 'zhong4 xiao3',
   // Longer phrases last, so they win over the shorter ones above (心地 = 開心地 vs 心地很好).
   心地很好: 'xin1 di4 hen3 hao3',
 };
@@ -51,7 +53,7 @@ const TW = {
   // Noun suffix 子 (兔子, 襪子...) is neutral. Add a FIX for words where 子 is not a suffix (王子 → zi3).
   子: 'zi0', 熟: 'shou2', 間: 'jian1', 幾: 'ji3', 喔: 'o1', 髮: 'fa3', 嚇: 'xia4', 為: 'wei4', 莖: 'jing1', 誼: 'yi2', 車: 'che1', 嘎: 'ga1', 姊: 'jie3', 蘋: 'ping2',
   // Measure word 個 (一個、這個、每個) is neutral in Taiwan textbooks. Add a FIX for 個子／個性 (ge4).
-  個: 'ge0',
+  個: 'ge0', 妳: 'ni3', 突: 'tu2',
 };
 
 const INITIALS = { b: 'ㄅ', p: 'ㄆ', m: 'ㄇ', f: 'ㄈ', d: 'ㄉ', t: 'ㄊ', n: 'ㄋ', l: 'ㄌ', g: 'ㄍ', k: 'ㄎ', h: 'ㄏ', j: 'ㄐ', q: 'ㄑ', x: 'ㄒ', zh: 'ㄓ', ch: 'ㄔ', sh: 'ㄕ', r: 'ㄖ', z: 'ㄗ', c: 'ㄘ', s: 'ㄙ' };

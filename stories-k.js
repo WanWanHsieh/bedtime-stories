@@ -4,20 +4,20 @@ const kDay = '<rect width="400" height="300" fill="#ffc87a" opacity=".16"/>';
 const kDW = [['#d9473f', '#4f86d6'], ['#3f7a4a', '#e8b84a'], ['#7c8fd1', '#d9473f'], ['#e8b84a', '#5a9a5a'], ['#c48fe8', '#4f86d6'], ['#f4a7c2', '#7a5a9a'], ['#5dc1e8', '#e58f4a']];
 const kFolkPal = [['#e58f4a', '#2b2430', 'short'], ['#7aa6d9', '#5a3b2a', 'bun'], ['#8fd18f', '#e8b84a', 'braids'], ['#c48fe8', '#2b2430', 'curly'], ['#f4a7c2', '#5a3b2a', 'long'], ['#e8b84a', '#c9c9d2', 'short']];
 
-function kHall() {
-  return `<rect width="400" height="300" fill="#5b4a7a"/>
-    <rect width="400" height="26" fill="#4a3a66"/>
-    ${[100, 220].map((wx) => `<rect x="${wx - 5}" y="33" width="50" height="95" rx="25" fill="#d9b98f"/><rect x="${wx}" y="38" width="40" height="85" rx="20" fill="#1d2b53"/><circle cx="${wx + 20}" cy="70" r="2" fill="#fff"/><circle cx="${wx + 28}" cy="90" r="1.6" fill="#fff"/>`).join('')}
+function kHall(night = true) {
+  return `<rect width="400" height="300" fill="${night ? '#5b4a7a' : '#d8c4a0'}"/>
+    <rect width="400" height="26" fill="${night ? '#4a3a66' : '#bfa57c'}"/>
+    ${[100, 220].map((wx) => `<rect x="${wx - 5}" y="33" width="50" height="95" rx="25" fill="#d9b98f"/><rect x="${wx}" y="38" width="40" height="85" rx="20" fill="${night ? '#1d2b53' : '#8fc4ee'}"/>${night ? `<circle cx="${wx + 20}" cy="70" r="2" fill="#fff"/><circle cx="${wx + 28}" cy="90" r="1.6" fill="#fff"/>` : ''}`).join('')}
     <path d="M0,0 L34,0 Q26,120 40,230 L0,230 Z" fill="#a8384a"/><path d="M400,0 L366,0 Q374,120 360,230 L400,230 Z" fill="#a8384a"/>
-    <rect y="240" width="400" height="60" fill="#3b2d52"/><path d="M0,240H400" stroke="#2a1e3d" stroke-width="3"/>`;
+    <rect y="240" width="400" height="60" fill="${night ? '#3b2d52' : '#9a7048'}"/><path d="M0,240H400" stroke="#2a1e3d" stroke-width="3"/>`;
 }
 function kCabin(night = false) {
   let planks = '';
   for (let i = 40; i < 400; i += 40) planks += `<path d="M${i},0 V245" stroke="#6a4a32" stroke-width="2"/>`;
   return `<rect width="400" height="300" fill="#8a6244"/>${planks}
     <rect y="245" width="400" height="55" fill="#5a3f2b"/><path d="M0,245H400" stroke="#3f2b1d" stroke-width="3"/>
-    <rect x="300" y="45" width="66" height="76" rx="3" fill="#d9b98f"/><rect x="305" y="50" width="56" height="66" fill="#1d2b53"/>
-    <circle cx="340" cy="80" r="11" fill="${C.moon}"/><circle cx="346" cy="77" r="9" fill="#1d2b53"/>
+    <rect x="300" y="45" width="66" height="76" rx="3" fill="#d9b98f"/><rect x="305" y="50" width="56" height="66" fill="${night ? '#1d2b53' : '#8fc4ee'}"/>
+    ${night ? `<circle cx="340" cy="80" r="11" fill="${C.moon}"/><circle cx="346" cy="77" r="9" fill="#1d2b53"/>` : ''}
     <path d="M333,50 V116 M305,83 H361" stroke="#d9b98f" stroke-width="3"/>
     ${night ? '<rect width="400" height="300" fill="#1d1530" opacity=".3"/>' : ''}`;
 }
@@ -234,38 +234,38 @@ STORIES.push(
     release: '2026-11-05',
     minutes: 6,
     cover: scene(`
-      ${tree(40, 250, 1.2)}${tree(365, 250, 1.1)}
-      ${ground(245)}
+      ${tree(40, 250, 1.2, C.treeDay)}${tree(365, 250, 1.1, C.treeDay)}
+      ${ground(245, C.grassDay)}
       ${kDwarf(70, 264, 1.1, 0)}${kDwarf(112, 266, 1.1, 1)}
       ${kSnow(210, 266, 1.5)}
-      ${kApple(330, 268, 2.2)}${kDay}`, { seed: 501 }),
+      ${kApple(330, 268, 2.2)}`, { seed: 501, sky: 'day' }),
     pages: [
       {
         en: 'Long ago, a kind girl named Snow White lived in a castle with the queen. Each day the queen asked her magic mirror, "Mirror, mirror, on the wall, who is the most beautiful of all?"',
         zh: '很久很久以前，有個善良的女孩叫白雪公主，和王后一起住在城堡裡。王后每天都問她的魔鏡：「魔鏡，魔鏡，牆上的魔鏡，誰是世界上最美麗的人？」',
         art: scene(`
-          ${kHall()}
+          ${kHall(false)}
           ${kSnow(50, 270, 0.85)}
           ${kQueen(155, 270, 1.3)}
-          ${kMirror(300, 272, 1.25, { face: true, glow: true })}`, { seed: 502, showMoon: false }),
+          ${kMirror(300, 272, 1.25, { face: true, glow: true })}`, { seed: 502, showMoon: false, sky: 'indoor' }),
       },
       {
         en: 'For a long time the mirror said, "You are, my queen." But one day it said, "Snow White is more beautiful." The queen felt jealous. Snow White felt afraid, so she ran into the forest.',
         zh: '很長一段時間，魔鏡都說：「是您，我的王后。」可是有一天，它說：「白雪公主更美麗。」王后心裡很嫉妒。白雪公主覺得害怕，就跑進了森林裡。',
         art: scene(`
-          ${kHall()}
+          ${kHall(false)}
           ${kSnow(50, 270, 0.85, { arms: 'up' })}
           ${kQueen(155, 270, 1.3, { arms: 'up' })}${kAnger(155, 124)}
-          ${kMirror(300, 272, 1.25, { face: true, glow: true })}`, { seed: 503, showMoon: false }),
+          ${kMirror(300, 272, 1.25, { face: true, glow: true })}`, { seed: 503, showMoon: false, sky: 'indoor' }),
       },
       {
         en: 'Snow White ran deep into the forest. She found a tiny house with seven tiny beds. She was so tired that she lay down and fell asleep.',
         zh: '白雪公主跑進森林深處。她發現一間小小的房子，裡面有七張小小的床。她累壞了，就躺下來睡著了。',
         art: scene(`
-          ${kCabin(true)}
+          ${kCabin()}
           ${kDwarfBeds(228, false)}
           ${bed(200, 278, 1.3, '#f4a7c2')}${kBedHead(200, 278, 1.3)}
-          ${kZ(262, 215)}`, { seed: 504, showMoon: false }),
+          ${kZ(262, 215)}`, { seed: 504, showMoon: false, sky: 'indoor' }),
       },
       {
         en: 'Seven dwarfs came home and found Snow White. She told them her story. "You can stay with us," they said kindly. "But do not open the door to strangers."',
@@ -273,58 +273,58 @@ STORIES.push(
         art: scene(`
           ${kCabin()}
           ${[0, 1, 2, 3, 4, 5, 6].map((i) => kDwarf(26 + i * 44, 272, 1.0, i)).join('')}
-          ${kSnow(352, 272, 1.0, { flip: true })}${kDay}`, { seed: 505, showMoon: false }),
+          ${kSnow(352, 272, 1.0, { flip: true })}`, { seed: 505, showMoon: false, sky: 'indoor' }),
       },
       {
         en: 'The mirror told the queen where Snow White was. The queen wore old clothes and brought a magic red apple. Snow White took one bite and fell into a deep sleep. The queen hurried away.',
         zh: '魔鏡告訴王后白雪公主在哪裡。王后穿上破舊的衣服，帶著一顆神奇的紅蘋果來了。白雪公主咬了一口，就沉沉地睡著了。王后匆匆離開。',
         art: scene(`
-          ${tree(30, 250, 1.1)}${house(335, 258, 1.5)}
-          ${ground(245)}
+          ${tree(30, 250, 1.1, C.treeDay)}${house(335, 258, 1.5)}
+          ${ground(245, C.grassDay)}
           ${kOldWoman(105, 268, 1.3, { arms: 'out' })}
           ${kApple(152, 212, 1.1)}
-          ${kSnow(205, 268, 1.1, { flip: true, arms: 'out' })}${kDay}`, { seed: 506 }),
+          ${kSnow(205, 268, 1.1, { flip: true, arms: 'out' })}`, { seed: 506, sky: 'day' }),
       },
       {
         en: 'The dwarfs came home and could not wake her. They made a soft bed with flowers. They watched over her day and night, and kept her safe.',
         zh: '小矮人回到家，怎麼也叫不醒她。他們用花朵做了一張柔軟的床。他們日夜守著她，保護她的平安。',
         art: scene(`
-          ${tree(370, 250, 1.1)}
-          ${ground(245)}${flowers(8)}
+          ${tree(370, 250, 1.1, C.treeDay)}
+          ${ground(245, C.grassDay)}${flowers(8)}
           ${[0, 1, 2].map((i) => kDwarf(40 + i * 40, 258, 1.0, i)).join('')}
           ${[3, 4, 5, 6].map((i) => kDwarf(298 + (i - 3) * 30, 258, 1.0, i, { flip: true })).join('')}
           ${kFlowerBed(150, 252, 110)}
-          ${kLie(262, 249, 0.95, { hair: C.hairBlack, top: '#4f86d6', eyes: 'closed' })}`, { seed: 507 }),
+          ${kLie(262, 249, 0.95, { hair: C.hairBlack, top: '#4f86d6', eyes: 'closed' })}`, { seed: 507, sky: 'day' }),
       },
       {
         en: 'One day a prince walked by. He saw Snow White and said softly, "Please wake up." Snow White opened her eyes and smiled. The apple spell was gone!',
         zh: '有一天，一位王子經過。他看見白雪公主，輕輕地說：「請醒來吧。」白雪公主睜開眼睛，笑了。蘋果的魔法消失了！',
         art: scene(`
-          ${tree(370, 250, 1.1)}
-          ${ground(245)}${flowers(9)}
+          ${tree(370, 250, 1.1, C.treeDay)}
+          ${ground(245, C.grassDay)}${flowers(9)}
           ${kPrince(95, 262, 1.2)}
           ${kFlowerBed(150, 252, 110)}
           ${kLie(262, 249, 0.95, { hair: C.hairBlack, top: '#4f86d6' })}
-          ${[0, 1, 2].map((i) => kDwarf(305 + i * 30, 258, 1.0, i, { flip: true, arms: 'up' })).join('')}${kDay}`, { seed: 508 }),
+          ${[0, 1, 2].map((i) => kDwarf(305 + i * 30, 258, 1.0, i, { flip: true, arms: 'up' })).join('')}`, { seed: 508, sky: 'day' }),
       },
       {
         en: 'At the castle, the magic mirror broke into pieces. The queen was not jealous any more. She went far away, and she was never mean again.',
         zh: '在城堡裡，魔鏡碎成了好多片。王后不再嫉妒了。她離開到很遠的地方，再也沒有使壞過。',
         art: scene(`
-          ${kHall()}
+          ${kHall(false)}
           ${kMirror(290, 272, 1.25, { broken: true })}${kShards(250, 268)}
-          ${kQueen(120, 272, 1.3, { flip: true })}`, { seed: 509, showMoon: false }),
+          ${kQueen(120, 272, 1.3, { flip: true })}`, { seed: 509, showMoon: false, sky: 'indoor' }),
       },
       {
         en: 'The dwarfs sang, the prince danced, and Snow White laughed. They all had a big party with cake and music.',
         zh: '小矮人唱歌，王子跳舞，白雪公主哈哈大笑。大家一起開了一場盛大的派對，有蛋糕，還有音樂。',
         art: scene(`
-          ${tree(30, 250, 1.2)}${tree(372, 250, 1.2)}
-          ${ground(245)}${kLanterns(70)}
+          ${tree(30, 250, 1.2, C.treeDay)}${tree(372, 250, 1.2, C.treeDay)}
+          ${ground(245, C.grassDay)}${kLanterns(70)}
           ${[0, 1, 2, 3].map((i) => kDwarf(30 + i * 36, 262, 1.0, i, { arms: 'up' })).join('')}
           ${kSnow(200, 268, 1.2, { arms: 'up' })}
           ${kPrince(265, 268, 1.1, { flip: true, arms: 'up' })}
-          ${[4, 5, 6].map((i) => kDwarf(320 + (i - 4) * 32, 262, 1.0, i, { flip: true, arms: 'up' })).join('')}${kDay}`, { seed: 510 }),
+          ${[4, 5, 6].map((i) => kDwarf(320 + (i - 4) * 32, 262, 1.0, i, { flip: true, arms: 'up' })).join('')}`, { seed: 510, sky: 'day' }),
       },
       {
         en: 'That night, everyone was tired and happy. Snow White and the dwarfs went to bed in the little house. Good night, Snow White. Sleep well.',
@@ -354,9 +354,9 @@ STORIES.push(
         en: 'Long ago, there was an emperor who loved new clothes. He had a different suit for every hour of the day.',
         zh: '很久以前，有一位國王好愛新衣服。他一天裡每一個鐘頭都換一套不同的衣服。',
         art: scene(`
-          ${kHall()}
+          ${kHall(false)}
           ${kWardrobe(305, 272, 1.15)}
-          ${kEmperor(150, 270, 1.3, { arms: 'out' })}`, { seed: 522, showMoon: false }),
+          ${kEmperor(150, 270, 1.3, { arms: 'out' })}`, { seed: 522, showMoon: false, sky: 'indoor' }),
       },
       {
         en: 'One day, two tricksters came to town. "We can make magic cloth," they said. "Only clever people can see it."',
@@ -372,20 +372,20 @@ STORIES.push(
         en: 'The emperor gave them gold and silk. They sat at their looms and pretended to weave all day and all night. But the looms were empty!',
         zh: '國王給了他們金子和絲線。他們坐在織布機前，假裝日夜不停地織布。可是織布機上什麼都沒有！',
         art: scene(`
-          ${kHall()}
+          ${kHall(false)}
           ${kLoom(95, 270, 1.4)}${kLoom(280, 270, 1.4)}
           ${kTrickster(170, 270, 1.2, 0, { arms: 'out' })}${kTrickster(345, 270, 1.2, 1, { arms: 'out', flip: true })}
-          ${kGlint(100, 190, 5)}${kGlint(285, 175, 5)}`, { seed: 524, showMoon: false }),
+          ${kGlint(100, 190, 5)}${kGlint(285, 175, 5)}`, { seed: 524, showMoon: false, sky: 'indoor' }),
       },
       {
         en: 'The emperor sent his old helper to look. The helper saw nothing at all! "I must not say so," he thought. "People will think I am silly." "It is lovely!" he said.',
         zh: '國王派年老的助手去看看。助手什麼也沒看見！他心想：「我不能說出來，人們會以為我很笨。」他說：「真漂亮！」',
         art: scene(`
-          ${kHall()}
+          ${kHall(false)}
           ${kLoom(310, 270, 1.4)}
           ${kTrickster(65, 270, 1.2, 0, { arms: 'out' })}${kTrickster(120, 270, 1.2, 1, { arms: 'up' })}
           ${person(220, 270, 1.2, { adult: true, glasses: true, hair: C.hairGray, hairStyle: 'short', top: '#3f7a4a', arms: 'up' })}
-          ${kThink(220, 100)}`, { seed: 525, showMoon: false }),
+          ${kThink(220, 100)}`, { seed: 525, showMoon: false, sky: 'indoor' }),
       },
       {
         en: 'Soon the whole town talked about the magic cloth. Nobody wanted to look silly, so everyone said, "How beautiful!" Even the emperor said it, but he saw nothing too.',
@@ -402,11 +402,11 @@ STORIES.push(
         en: 'The tricksters pretended to sew a new suit. "It is as light as air," they said. The emperor stood in his long white nightshirt while they pretended to dress him.',
         zh: '騙子假裝縫好了一套新衣服。「它輕得像空氣一樣，」他們說。國王穿著長長的白色睡衣站著，他們假裝幫他穿上衣服。',
         art: scene(`
-          ${kHall()}
+          ${kHall(false)}
           ${kTrickster(95, 270, 1.2, 0, { arms: 'out' })}
           ${kEmperor(200, 270, 1.3, { mode: 'shirt', arms: 'out' })}
           ${kTrickster(305, 270, 1.2, 1, { arms: 'out', flip: true })}
-          ${kGlint(150, 200, 6)}${kGlint(250, 195, 6)}${kGlint(200, 120, 4)}`, { seed: 527, showMoon: false }),
+          ${kGlint(150, 200, 6)}${kGlint(250, 195, 6)}${kGlint(200, 120, 4)}`, { seed: 527, showMoon: false, sky: 'indoor' }),
       },
       {
         en: 'The emperor walked in a big parade. People lined the streets and cheered. "Oh, what a wonderful suit!" they all said.',
@@ -539,12 +539,12 @@ STORIES.push(
         en: 'The sun went down. The goats and the troll lay on the soft grass with full tummies. The troll was not grumpy any more. Good night, goats. Good night, troll.',
         zh: '太陽下山了。山羊們和山怪躺在柔軟的草地上，肚子飽飽的。山怪不再壞脾氣了。晚安，山羊。晚安，山怪。',
         art: scene(`
-          ${tree(30, 250, 1.2)}${tree(372, 250, 1.1)}
-          ${ground(245)}${flowers(6)}
+          ${tree(30, 250, 1.2, C.treeDay)}${tree(372, 250, 1.1, C.treeDay)}
+          ${ground(245, C.grassDay)}${flowers(6)}
           ${kGoat(75, 266, 0.7, { eyes: 'closed' })}${kGoat(145, 268, 1.0, { eyes: 'closed' })}
           ${kTroll(225, 268, 0.9, { eyes: 'closed', mood: 'happy' })}
           ${kGoat(330, 270, 1.3, { eyes: 'closed', flip: true })}
-          ${kZ(240, 150)}`, { seed: 550 }),
+          ${kZ(240, 150)}`, { seed: 550, sky: 'dusk' }),
       },
     ],
   },

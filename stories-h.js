@@ -93,8 +93,8 @@ function hLily(x, y, s = 1) {
 
 // Pond: water band from y down.
 function hPond(y = 200) {
-  return `<rect y="${y}" width="400" height="${300 - y}" fill="${C.sea}"/>
-    <path d="M0,${y + 30} Q50,${y + 22} 100,${y + 30} T200,${y + 30} T300,${y + 30} T400,${y + 30} V300 H0 Z" fill="${C.seaLight}" opacity=".5"/>
+  return `<rect y="${y}" width="400" height="${300 - y}" fill="#3d8ccc"/>
+    <path d="M0,${y + 30} Q50,${y + 22} 100,${y + 30} T200,${y + 30} T300,${y + 30} T400,${y + 30} V300 H0 Z" fill="#6db3e6" opacity=".5"/>
     <path d="M30,${y + 18} h14 M200,${y + 45} h18 M330,${y + 22} h12 M120,${y + 60} h16" stroke="${C.moon}" stroke-width="2" stroke-linecap="round" opacity=".3"/>`;
 }
 
@@ -178,25 +178,25 @@ STORIES.push(
     release: '2026-10-25',
     minutes: 6,
     cover: scene(`
-      ${ground(245)}${hDay()}
+      ${ground(245, C.grassDay)}
       ${hInFlower(200, 262, 1.9)}
-      ${hButterfly(80, 150, 1.3)}${hButterfly(330, 120, 1)}`, { seed: 301 }),
+      ${hButterfly(80, 150, 1.3)}${hButterfly(330, 120, 1)}`, { seed: 301, sky: 'day' }),
     pages: [
       {
         en: 'Once upon a time, a kind woman wished for a tiny child. She planted a seed, and a flower grew. Inside the flower sat a very small girl.',
         zh: '從前，有一位善良的女士希望有個小小的孩子。她種下一顆種子，長出了一朵花。花裡坐著一個好小好小的女孩。',
         art: scene(`
-          ${ground(245)}${hDay()}${flowers(5)}
+          ${ground(245, C.grassDay)}${flowers(5)}
           ${person(80, 264, 0.95, { adult: true, hairStyle: 'bun', hair: C.hairGray, top: '#9a7fc4', arms: 'out' })}
-          ${hInFlower(250, 262, 1.7)}`, { seed: 302 }),
+          ${hInFlower(250, 262, 1.7)}`, { seed: 302, sky: 'day' }),
       },
       {
         en: 'The girl was no bigger than a thumb, so the woman called her Thumbelina. She slept in a walnut shell, and a rose petal was her blanket.',
         zh: '這個女孩不比大拇指大，所以女士叫她拇指姑娘。她睡在核桃殼裡，玫瑰花瓣是她的被子。',
         art: scene(`
-          <rect x="0" y="238" width="400" height="62" fill="#4d3427"/>
+          
           <rect x="140" y="200" width="120" height="14" rx="4" fill="#9a6b3f"/><rect x="150" y="214" width="10" height="30" fill="#8a5a36"/><rect x="240" y="214" width="10" height="30" fill="#8a5a36"/>
-          ${hShellBed(200, 202, 1.7)}`, { seed: 303 }),
+          ${hShellBed(200, 202, 1.7)}`, { seed: 303, sky: 'indoor' }),
       },
       {
         en: 'One night, a big toad hopped in and picked up the walnut shell. "You will live with my son by the pond," she said with a loud croak.',
@@ -210,65 +210,65 @@ STORIES.push(
         en: 'Thumbelina sat on a lily pad and cried. Some kind little fish heard her. They nibbled the stem, and the lily pad floated away down the stream.',
         zh: '拇指姑娘坐在荷葉上哭泣。幾條善良的小魚聽見了。牠們啃斷了莖，荷葉就順著小溪漂走了。',
         art: scene(`
-          ${hDay()}${hPond(190)}
-          <path d="M0,190 Q40,170 70,190 V215 H0 Z" fill="${C.grass}"/>
+          ${hPond(190)}
+          <path d="M0,190 Q40,170 70,190 V215 H0 Z" fill="${C.grassDay}"/>
           ${hToad(30, 205, 1.1)}
           ${hFish(170, 250, 1.1, true)}${hFish(235, 262, 1.2)}
           ${hLily(210, 222, 1.5)}
           ${hThumb(205, 220, 0.4, { eyes: 'closed' })}
-          <ellipse cx="226" cy="212" rx="1.6" ry="2.6" fill="#8fd3ff"/>`, { seed: 305, showMoon: false }),
+          <ellipse cx="226" cy="212" rx="1.6" ry="2.6" fill="#8fd3ff"/>`, { seed: 305, sky: 'day', showMoon: false }),
       },
       {
         en: 'A pretty butterfly flew beside her. Thumbelina tied her belt to the butterfly, and it pulled the lily pad faster. The toad could not catch up.',
         zh: '一隻漂亮的蝴蝶飛到她身旁。拇指姑娘把腰帶綁在蝴蝶身上，蝴蝶就把荷葉拉得更快了。蟾蜍追不上了。',
         art: scene(`
-          ${hDay()}${hPond(190)}
+          ${hPond(190)}
           ${hLily(160, 232, 1.5)}
           ${hThumb(160, 230, 0.4)}
           ${hButterfly(285, 150, 1.5)}
           <path d="M280,162 Q230,215 168,212" stroke="${C.cream}" stroke-width="1.5" fill="none" stroke-dasharray="3 3"/>
-          <path d="M360,190 Q372,176 386,190 V215 H360 Z" fill="${C.grass}"/>
-          ${hToad(372, 218, 0.9, { flip: true })}`, { seed: 306, showMoon: false }),
+          <path d="M360,190 Q372,176 386,190 V215 H360 Z" fill="${C.grassDay}"/>
+          ${hToad(372, 218, 0.9, { flip: true })}`, { seed: 306, sky: 'day', showMoon: false }),
       },
       {
         en: 'Soon winter came, and it grew cold. Thumbelina had no home. She knocked on the door of a field mouse. "Come in, little one," said the mouse.',
         zh: '不久冬天來了，天氣變冷了。拇指姑娘沒有家。她敲了田鼠的門。「進來吧，小傢伙，」田鼠說。',
         art: scene(`
-          ${snow(8)}${ground(250, '#dfe7f5')}
+          ${ground(250, '#dfe7f5')}
           ${hMound(250, 262, 1.7, true, '#8a6a4f')}
           ${mouse(310, 266, 1.4, { flip: true })}
-          ${hThumb(185, 266, 0.5, { arms: 'up' })}`, { seed: 307, showMoon: false }),
+          ${hThumb(185, 266, 0.5, { arms: 'up' })}`, { seed: 307, sky: 'snow', showMoon: false }),
       },
       {
         en: 'One day, Thumbelina found a swallow lying in the snow. It was very cold. She covered it with a blanket of leaves, and soon the swallow felt better.',
         zh: '有一天，拇指姑娘發現一隻燕子躺在雪地裡。牠冷極了。她用樹葉替牠蓋被子，不久燕子就覺得好多了。',
         art: scene(`
-          ${snow(9)}${ground(245, '#dfe7f5')}
+          ${ground(245, '#dfe7f5')}
           ${hSwallow(215, 262, 2.1, { eyes: 'closed' })}
           <path d="M185,238 Q215,222 250,236 Q240,252 195,252 Z" fill="#6aa05a"/>
           <path d="M200,240 l30,6 M215,232 l20,14" stroke="#4a8048" stroke-width="1.5"/>
-          ${hThumb(150, 264, 0.55, { arms: 'out' })}`, { seed: 308, showMoon: false }),
+          ${hThumb(150, 264, 0.55, { arms: 'out' })}`, { seed: 308, sky: 'snow', showMoon: false }),
       },
       {
         en: 'In spring, the swallow said, "Climb on my back." They flew high over fields and hills to a warm land of flowers. Thumbelina laughed in the wind.',
         zh: '春天來了，燕子說：「爬到我的背上來。」他們飛過田野和山丘，來到一個溫暖的花園之地。拇指姑娘在風中笑了。',
         art: scene(`
-          ${hDay()}
-          <path d="M0,260 Q100,200 200,250 T400,230 V300 H0 Z" fill="${C.hillFar}"/>
-          <path d="M0,285 Q120,240 240,278 T400,265 V300 H0 Z" fill="${C.hill}"/>
+          
+          <path d="M0,260 Q100,200 200,250 T400,230 V300 H0 Z" fill="#8cc97a"/>
+          <path d="M0,285 Q120,240 240,278 T400,265 V300 H0 Z" fill="#79c267"/>
           ${cloud(90, 90, 1.1)}${cloud(330, 180, 0.9)}
           ${hSwallow(190, 170, 2.6, { wing: 'up' })}
-          ${hThumb(200, 124, 0.52, { arms: 'up' })}`, { seed: 309, showMoon: false }),
+          ${hThumb(200, 124, 0.52, { arms: 'up' })}`, { seed: 309, sky: 'day', showMoon: false }),
       },
       {
         en: 'In the land of flowers, she met a tiny prince with a golden crown. "Please stay with us," he said. Thumbelina smiled, and she was home at last.',
         zh: '在花園之地，她遇見了一位戴著金皇冠的小王子。「請留下來和我們在一起，」他說。拇指姑娘笑了，她終於有家了。',
         art: scene(`
-          ${ground(245)}${hDay()}
+          ${ground(245, C.grassDay)}
           ${flower(50, 262, C.pink, 2.2)}${flower(350, 262, '#cfe8ff', 2.4)}${flower(110, 266, '#ffd95a', 1.6)}
           ${hThumb(160, 262, 0.75, { arms: 'up' })}
           ${hPrince(250, 262, 0.75, { flip: true })}
-          ${hButterfly(205, 110, 1.1)}`, { seed: 310 }),
+          ${hButterfly(205, 110, 1.1)}`, { seed: 310, sky: 'day' }),
       },
       {
         en: 'That night, Thumbelina curled up in a soft flower. The petals closed around her like a blanket. Good night, Thumbelina.',
@@ -383,61 +383,61 @@ STORIES.push(
     release: '2026-10-27',
     minutes: 5,
     cover: scene(`
-      ${ground(245)}${hDay()}
+      ${ground(245, C.grassDay)}
       ${hMound(300, 262, 1.3)}
       ${hAnt(215, 262, 1.8, { carry: '#e6c66a' })}
-      ${hGrasshopper(90, 262, 1.9, { violin: true })}`, { seed: 341 }),
+      ${hGrasshopper(90, 262, 1.9, { violin: true })}`, { seed: 341, sky: 'day' }),
     pages: [
       {
         en: 'All summer, the sun was warm. The ants worked hard. They carried seeds and corn to their nest.',
         zh: '整個夏天，太陽暖洋洋的。螞蟻們努力工作。他們把種子和玉米搬回自己的巢。',
         art: scene(`
-          ${ground(245)}${hDay()}
+          ${ground(245, C.grassDay)}
           ${hMound(330, 260, 1.2)}
-          ${hAnt(70, 264, 2, { carry: '#e6c66a' })}${hAnt(160, 262, 2, { carry: '#f2c14e' })}${hAnt(250, 264, 2, { carry: '#e6c66a' })}`, { seed: 342, showMoon: false }),
+          ${hAnt(70, 264, 2, { carry: '#e6c66a' })}${hAnt(160, 262, 2, { carry: '#f2c14e' })}${hAnt(250, 264, 2, { carry: '#e6c66a' })}`, { seed: 342, sky: 'day', showMoon: false }),
       },
       {
         en: 'Grasshopper did not work. He played his little violin and sang in the sun. "Come and play!" he called to the ants.',
         zh: '蚱蜢不工作。他在太陽下拉著小提琴唱歌。「來玩吧！」他對螞蟻們喊。',
         art: scene(`
-          ${ground(245)}${hDay()}
+          ${ground(245, C.grassDay)}
           ${hGrasshopper(110, 264, 2.4, { violin: true })}
           ${hNotes([[200, 140, -10], [235, 110, 8]])}
-          ${hAnt(310, 264, 1.8, { flip: true, carry: '#e6c66a' })}`, { seed: 343, showMoon: false }),
+          ${hAnt(310, 264, 1.8, { flip: true, carry: '#e6c66a' })}`, { seed: 343, sky: 'day', showMoon: false }),
       },
       {
         en: '"We must get ready for winter," said the ants. "Winter is far away," laughed Grasshopper. He kept on playing.',
         zh: '「我們必須為冬天做準備，」螞蟻們說。「冬天還早得很呢，」蚱蜢笑著說。他繼續拉琴。',
         art: scene(`
-          ${ground(245)}${hDay()}
+          ${ground(245, C.grassDay)}
           ${hAnt(50, 264, 2, { carry: '#e6c66a' })}${hAnt(150, 262, 2, { carry: '#f2c14e' })}
           ${hGrasshopper(290, 264, 2.2, { flip: true, violin: true })}
-          ${hNotes([[250, 130, 8]])}`, { seed: 344, showMoon: false }),
+          ${hNotes([[250, 130, 8]])}`, { seed: 344, sky: 'day', showMoon: false }),
       },
       {
         en: 'Then the leaves fell, and the cold wind blew. Snow covered the fields. Grasshopper had no food and no home. He was cold and hungry.',
         zh: '後來葉子落了，冷風吹了起來。雪蓋住了田野。蚱蜢沒有食物，也沒有家。他又冷又餓。',
         art: scene(`
-          ${snow(10)}${ground(245, '#dfe7f5')}
+          ${ground(245, '#dfe7f5')}
           ${hWind(60, 110, 80)}
-          ${hGrasshopper(210, 266, 2.6, { mood: 'sad' })}`, { seed: 345, showMoon: false }),
+          ${hGrasshopper(210, 266, 2.6, { mood: 'sad' })}`, { seed: 345, sky: 'snow', showMoon: false }),
       },
       {
         en: 'Grasshopper walked through the snow to the ants\' nest. He knocked on the door. "Please, may I have some food?" he asked in a small voice.',
         zh: '蚱蜢走過雪地，來到螞蟻的巢。他敲了敲門。「請問，可以給我一些食物嗎？」他小聲地問。',
         art: scene(`
-          ${snow(11)}${ground(250, '#dfe7f5')}
+          ${ground(250, '#dfe7f5')}
           ${hMound(280, 264, 1.7, true, '#8a6a4f')}
-          ${hGrasshopper(150, 266, 2.2, { mood: 'sad' })}`, { seed: 346, showMoon: false }),
+          ${hGrasshopper(150, 266, 2.2, { mood: 'sad' })}`, { seed: 346, sky: 'snow', showMoon: false }),
       },
       {
         en: 'The ants looked at each other. Then the smallest ant smiled. "Come in, Grasshopper," she said. "There is plenty of food, and there is room for you."',
         zh: '螞蟻們互相看了看。然後最小的螞蟻笑了。「進來吧，蚱蜢，」她說，「這裡有很多食物，也有你的位置。」',
         art: scene(`
-          ${snow(12)}${ground(250, '#dfe7f5')}
+          ${ground(250, '#dfe7f5')}
           ${hMound(250, 264, 1.8, true, '#8a6a4f')}
           ${hAnt(215, 266, 2.2, { flip: true })}${hAnt(340, 266, 1.6, { flip: true })}
-          ${hGrasshopper(100, 266, 2.2, { mood: 'happy' })}`, { seed: 347, showMoon: false }),
+          ${hGrasshopper(100, 266, 2.2, { mood: 'happy' })}`, { seed: 347, sky: 'snow', showMoon: false }),
       },
       {
         en: 'Inside, it was warm and bright. The ants gave Grasshopper soup and bread. "Thank you," he said. "I am sorry I did not help."',
@@ -462,11 +462,11 @@ STORIES.push(
         en: 'When summer came, Grasshopper worked with the ants. He carried seeds, and he played songs while they rested. Everyone was happy.',
         zh: '夏天來了，蚱蜢和螞蟻們一起工作。他搬種子，大家休息的時候他就拉曲子。每個人都很開心。',
         art: scene(`
-          ${ground(245)}${hDay()}
+          ${ground(245, C.grassDay)}
           ${hMound(340, 260, 1.1)}
           ${hAnt(50, 264, 1.8, { carry: '#e6c66a' })}${hAnt(290, 262, 1.8, { flip: true })}
           ${hGrasshopper(160, 264, 2, { violin: true })}
-          ${hNotes([[190, 120, 8]])}`, { seed: 350, showMoon: false }),
+          ${hNotes([[190, 120, 8]])}`, { seed: 350, sky: 'day', showMoon: false }),
       },
       {
         en: 'That night, everyone curled up in the warm nest. The violin rested in the corner. Good night, Grasshopper. Good night, little ants.',
@@ -488,76 +488,76 @@ STORIES.push(
     release: '2026-10-28',
     minutes: 5,
     cover: scene(`
-      ${ground(245)}
+      ${ground(245, C.grassDay)}
       ${hBlanket(200, 262, 1.8)}
       ${duck(140, 250, 1.3)}${turtle(295, 252, 1.4, { flip: true })}
-      ${hBasket(205, 250, 1)}`, { seed: 361 }),
+      ${hBasket(205, 250, 1)}`, { seed: 361, sky: 'dusk' }),
     pages: [
       {
         en: 'Daisy the duck and Tilly the turtle had a plan. "Let us have a picnic tonight!" said Daisy. "We can watch the stars," said Tilly.',
         zh: '鴨子黛西和烏龜蒂莉有一個計畫。「我們今晚來野餐吧！」黛西說。「我們可以看星星，」蒂莉說。',
         art: scene(`
-          ${tree(50, 250, 1.1)}${tree(360, 250, 1.1)}
-          ${ground(245)}
-          ${duck(140, 262, 1.6)}${turtle(260, 264, 1.7, { flip: true })}`, { seed: 362 }),
+          ${tree(50, 250, 1.1, C.treeDay)}${tree(360, 250, 1.1, C.treeDay)}
+          ${ground(245, C.grassDay)}
+          ${duck(140, 262, 1.6)}${turtle(260, 264, 1.7, { flip: true })}`, { seed: 362, sky: 'day' }),
       },
       {
         en: 'Daisy packed a basket with bread and berries. Tilly carried a soft red blanket on her shell. Then they set off to the meadow.',
         zh: '黛西在籃子裡裝了麵包和莓果。蒂莉把一條柔軟的紅毯子背在殼上。然後他們出發前往草地。',
         art: scene(`
-          ${ground(245)}${flowers(4)}
+          ${ground(245, C.grassDay)}${flowers(4)}
           ${duck(110, 264, 1.5)}${hBasket(168, 252, 0.9)}
           ${turtle(260, 264, 1.5)}
-          <rect x="248" y="209" width="34" height="9" rx="3" fill="#d9473f"/>`, { seed: 363 }),
+          <rect x="248" y="209" width="34" height="9" rx="3" fill="#d9473f"/>`, { seed: 363, sky: 'day' }),
       },
       {
         en: 'Daisy walked fast. Tilly walked slowly. "Wait for me!" called Tilly. Daisy stopped and smiled. "I will walk slowly, too," she said.',
         zh: '黛西走得很快。蒂莉走得很慢。「等等我！」蒂莉喊。黛西停下來，笑了。「我也慢慢走吧，」她說。',
         art: scene(`
-          ${ground(245)}
+          ${ground(245, C.grassDay)}
           <path d="M20,266 Q200,246 380,266" stroke="${C.cream}" stroke-width="3" stroke-dasharray="6 8" fill="none" opacity=".3"/>
           ${turtle(100, 264, 1.5)}
-          ${duck(290, 262, 1.5, { flip: true })}`, { seed: 364 }),
+          ${duck(290, 262, 1.5, { flip: true })}`, { seed: 364, sky: 'dusk' }),
       },
       {
         en: 'At the meadow, they spread out the blanket. Whoosh! The wind blew it away. It flew up and landed on a bush.',
         zh: '到了草地，他們把毯子鋪開。咻！風把它吹走了。它飛到半空中，掉在一叢灌木上。',
         art: scene(`
-          ${ground(245)}
+          ${ground(245, C.grassDay)}
           ${hBush(310, 262, 1.5)}
           <path d="M270,140 L340,120 L350,150 L282,170 Z" fill="#d9473f"/><path d="M270,140 L282,170 M300,133 L312,163 M326,126 L338,156" stroke="#fff" stroke-width="3" opacity=".7"/>
           ${hWind(130, 130, 90)}
-          ${duck(90, 264, 1.5)}${turtle(190, 266, 1.5)}`, { seed: 365 }),
+          ${duck(90, 264, 1.5)}${turtle(190, 266, 1.5)}`, { seed: 365, sky: 'dusk' }),
       },
       {
         en: 'A friendly rabbit came by. "I will get it!" she said. She hopped up and pulled the blanket down from the bush.',
         zh: '一隻友善的兔子經過。「我來拿！」她說。她跳起來，把毯子從灌木上拉了下來。',
         art: scene(`
-          ${ground(245)}
+          ${ground(245, C.grassDay)}
           ${hBush(290, 262, 1.5)}
           <path d="M250,200 L312,196 L318,214 L256,222 Z" fill="#d9473f"/>
           ${bunny(215, 258, 1.6)}
-          ${duck(45, 264, 1.3)}${turtle(115, 266, 1.2)}`, { seed: 366 }),
+          ${duck(45, 264, 1.3)}${turtle(115, 266, 1.2)}`, { seed: 366, sky: 'dusk' }),
       },
       {
         en: 'Now the blanket was flat. Daisy put stones on the corners. They set out the bread and berries. But then a line of ants marched up.',
         zh: '現在毯子平平的了。黛西把石頭壓在四個角上。他們擺出麵包和莓果。可是這時，一排螞蟻走了過來。',
         art: scene(`
-          ${ground(245)}
+          ${ground(245, C.grassDay)}
           ${hBlanket(190, 266, 2.2)}
           ${hBread(170, 242)}${hBerries(215, 244)}
           ${hAnt(285, 266, 1.4, { flip: true })}${hAnt(350, 266, 1.4, { flip: true })}
-          ${duck(100, 262, 1.4)}`, { seed: 367 }),
+          ${duck(100, 262, 1.4)}`, { seed: 367, sky: 'dusk' }),
       },
       {
         en: '"We have plenty," said Tilly. Daisy gave each ant a crumb of bread. The ants carried them home, and the rabbit sat down to eat, too.',
         zh: '「我們有很多，」蒂莉說。黛西給每隻螞蟻一小塊麵包屑。螞蟻們把麵包屑搬回家，兔子也坐下來一起吃。',
         art: scene(`
-          ${ground(245)}
+          ${ground(245, C.grassDay)}
           ${hBlanket(190, 268, 2.2)}
           ${hBread(180, 244)}${hBerries(230, 246)}
           ${hAnt(85, 266, 1.3, { flip: true, carry: '#d9a05b' })}${hAnt(30, 268, 1.3, { flip: true, carry: '#d9a05b' })}
-          ${duck(150, 260, 1.2)}${bunny(230, 252, 1.2, { flip: true })}${turtle(300, 262, 1.2, { flip: true })}`, { seed: 368 }),
+          ${duck(150, 260, 1.2)}${bunny(230, 252, 1.2, { flip: true })}${turtle(300, 262, 1.2, { flip: true })}`, { seed: 368, sky: 'dusk' }),
       },
       {
         en: 'The rabbit waved good night and hopped home. Then the stars came out. "Look at that bright one," said Tilly.',
@@ -581,10 +581,10 @@ STORIES.push(
         en: 'At home, Daisy and Tilly curled up in their warm beds. They dreamed of stars and bread and berries. Good night, Daisy. Good night, Tilly.',
         zh: '回到家，黛西和蒂莉蜷縮在溫暖的床上。他們夢見了星星、麵包和莓果。晚安，黛西。晚安，蒂莉。',
         art: scene(`
-          <rect x="0" y="240" width="400" height="60" fill="#4d3427"/>
+          
           ${duck(70, 238, 1.3, { eyes: 'closed' })}${bed(105, 277, 1.5, '#e58fa3')}
           ${turtle(285, 236, 1.5, { eyes: 'closed', flip: true })}${bed(295, 277, 1.5, '#7c8fd1')}
-          ${hZ(180, 150, 20)}`, { seed: 371 }),
+          ${hZ(180, 150, 20)}`, { seed: 371, sky: 'indoor' }),
       },
     ],
   },

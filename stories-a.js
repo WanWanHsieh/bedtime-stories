@@ -14,61 +14,55 @@ STORIES.push(
         en: 'It was bedtime, and Benny Bear was in his room. The house was quiet. But Benny was not sleepy at all.',
         zh: '到了睡覺時間，小熊班尼待在他的房間裡。屋子裡好安靜。可是班尼一點也不想睡。',
         art: scene(`
-          ${ground(245)}
           ${bed(280, 262, 1.3)}
-          ${bear(120, 266, 1.3)}`, { seed: 22 }),
+          ${bear(120, 266, 1.3)}`, { seed: 22, sky: 'indoor' }),
       },
       {
         en: '"I will count sheep," said Benny. One sheep, two sheep, three sheep. But the sheep jumped and played, and Benny was still awake.',
         zh: '「我來數綿羊，」班尼說。一隻綿羊、兩隻綿羊、三隻綿羊。可是綿羊跳來跳去玩耍，班尼還是醒著。',
         art: scene(`
-          ${ground(245)}
           ${bear(70, 266, 1.2)}
           ${sheep(170, 266, 1.1)}${sheep(250, 258, 1)}${sheep(325, 252, 0.9)}
           <text x="170" y="214" font-size="18" fill="${C.cream}" text-anchor="middle" font-family="Andika, sans-serif">1</text>
           <text x="250" y="210" font-size="18" fill="${C.cream}" text-anchor="middle" font-family="Andika, sans-serif">2</text>
-          <text x="325" y="206" font-size="18" fill="${C.cream}" text-anchor="middle" font-family="Andika, sans-serif">3</text>`, { seed: 23 }),
+          <text x="325" y="206" font-size="18" fill="${C.cream}" text-anchor="middle" font-family="Andika, sans-serif">3</text>`, { seed: 23, sky: 'indoor' }),
       },
       {
         en: 'Next, Benny read a book. It was a nice story about a little boat. But Benny wanted to turn one more page, and one more.',
         zh: '接著，班尼看了一本書。那是一個關於小船的好故事。可是班尼還想再翻一頁，再翻一頁。',
         art: scene(`
-          ${ground(245)}
           ${bear(140, 266, 1.4)}
           <rect x="222" y="236" width="44" height="28" rx="3" fill="#7c8fd1"/>
           <rect x="226" y="240" width="17" height="20" fill="${C.cream}"/><rect x="245" y="240" width="17" height="20" fill="${C.cream}"/>
           <path d="M229,246 h11 M229,251 h11 M229,256 h11 M248,246 h11 M248,251 h11 M248,256 h11" stroke="${C.hill}" stroke-width="1.5"/>
-          ${boat(330, 262, 0.5)}`, { seed: 24 }),
+          ${boat(330, 262, 0.5)}`, { seed: 24, sky: 'indoor' }),
       },
       {
         en: 'Then Benny drank some warm milk. It was sweet and nice. But his eyes were still open, bright as two little stars.',
         zh: '然後班尼喝了一些溫牛奶。牛奶甜甜的，很好喝。可是他的眼睛還是睜得大大的，像兩顆亮亮的小星星。',
         art: scene(`
-          ${ground(245)}
           ${bear(110, 266, 1.4)}
           ${teacup(240, 262, 1.2)}
-          <path d="M228,214 q-6,-10 0,-18 M242,214 q-6,-10 0,-18 M256,214 q-6,-10 0,-18" stroke="${C.cream}" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".5"/>`, { seed: 25 }),
+          <path d="M228,214 q-6,-10 0,-18 M242,214 q-6,-10 0,-18 M256,214 q-6,-10 0,-18" stroke="${C.cream}" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".5"/>`, { seed: 25, sky: 'indoor' }),
       },
       {
         en: 'Mama Bear came in and sat by his bed. She did not say a word. She began to hum a soft, slow song.',
         zh: '熊媽媽走進來，坐在他的床邊。她一句話也沒說，只是輕輕哼起一首柔柔、慢慢的歌。',
         art: scene(`
-          ${ground(245)}
           ${bed(170, 266, 1.3)}
           <g transform="translate(170 266) scale(1.3)"><circle cx="-38" cy="-38" r="14" fill="${C.bear}"/><circle cx="-48" cy="-50" r="5" fill="${C.bear}"/><circle cx="-28" cy="-50" r="5" fill="${C.bear}"/><ellipse cx="-38" cy="-34" rx="7" ry="5" fill="${C.bearLight}"/><ellipse cx="-38" cy="-36" rx="2.5" ry="1.8" fill="${C.ink}"/><circle cx="-44" cy="-41" r="1.8" fill="${C.ink}"/><circle cx="-32" cy="-41" r="1.8" fill="${C.ink}"/></g>
           ${bear(320, 268, 1.4, { flip: true })}
           <text x="258" y="170" font-size="22" fill="${C.cream}" opacity=".8" font-family="sans-serif">♪</text>
-          <text x="236" y="146" font-size="18" fill="${C.cream}" opacity=".6" font-family="sans-serif">♫</text>`, { seed: 26 }),
+          <text x="236" y="146" font-size="18" fill="${C.cream}" opacity=".6" font-family="sans-serif">♫</text>`, { seed: 26, sky: 'indoor' }),
       },
       {
         en: 'Benny listened to the song. His eyes felt heavy, and he gave a big yawn. Soon he was fast asleep. Good night, Benny.',
         zh: '班尼聽著那首歌，眼皮變得好重，打了一個大哈欠。很快他就睡熟了。晚安，班尼。',
         art: scene(`
-          ${ground(245)}
           ${bed(170, 266, 1.3)}
           <g transform="translate(170 266) scale(1.3)"><circle cx="-38" cy="-38" r="14" fill="${C.bear}"/><circle cx="-48" cy="-50" r="5" fill="${C.bear}"/><circle cx="-28" cy="-50" r="5" fill="${C.bear}"/><ellipse cx="-38" cy="-34" rx="7" ry="5" fill="${C.bearLight}"/><ellipse cx="-38" cy="-36" rx="2.5" ry="1.8" fill="${C.ink}"/><path d="M-47,-41 q3,3 6,0 M-35,-41 q3,3 6,0" stroke="${C.ink}" stroke-width="1.6" fill="none" stroke-linecap="round"/></g>
           ${bear(320, 268, 1.4, { flip: true })}
-          <text x="150" y="190" font-size="18" fill="${C.cream}" opacity=".7" font-family="Andika, sans-serif">z z z</text>`, { seed: 27 }),
+          <text x="150" y="190" font-size="18" fill="${C.cream}" opacity=".7" font-family="Andika, sans-serif">z z z</text>`, { seed: 27, sky: 'indoor' }),
       },
     ],
   },
@@ -145,18 +139,18 @@ STORIES.push(
         en: 'The sun went down. "Hurry, hurry!" said Bunny. "It is getting dark!" All the animals ran home fast.',
         zh: '太陽下山了。「快點，快點！」兔子說。「天快黑了！」所有的動物都飛快地跑回家。',
         art: scene(`
-          ${ground(245)}
+          ${ground(245, C.grassDay)}
           ${house(60, 252, 0.9)}
           ${bunny(170, 266, 1.1, { flip: true })}
-          ${turtle(310, 266, 1.3, { flip: true })}`, { seed: 42 }),
+          ${turtle(310, 266, 1.3, { flip: true })}`, { seed: 42, sky: 'dusk' }),
       },
       {
         en: 'But Tilly Turtle was slow. Soon she was all alone. "That is okay," said Tilly. "I will go step by step."',
         zh: '可是烏龜蒂莉走得很慢。不久，只剩下她一個人。「沒關係，」蒂莉說，「我一步一步走。」',
         art: scene(`
-          ${ground(245)}${flowers(43)}
+          ${ground(245, C.grassDay)}${flowers(43)}
           ${house(55, 250, 0.7)}
-          ${turtle(230, 268, 1.5, { flip: true })}`, { seed: 43 }),
+          ${turtle(230, 268, 1.5, { flip: true })}`, { seed: 43, sky: 'dusk' }),
       },
       {
         en: 'Then Tilly saw something glowing. Tiny fireflies danced all around her. She stopped to watch them.',

@@ -125,34 +125,34 @@ STORIES.push(...(() => {
       title: "Hattie Hedgehog's Hug",
       zhTitle: '刺蝟哈蒂的擁抱',
       minutes: 3,
-      cover: scene(`${ground(240)}${hedgehog(140, 262, 1.8)}${leaf(250, 262, 1.4)}${bunny(320, 262, 1.2, { flip: true })}`, { seed: 41 }),
+      cover: scene(`${ground(240, C.grassDay)}${hedgehog(140, 262, 1.8)}${leaf(250, 262, 1.4)}${bunny(320, 262, 1.2, { flip: true })}`, { seed: 41, sky: 'day' }),
       pages: [
         {
           en: 'Hattie the hedgehog loved her friends very much. She wanted to give them a big hug.',
           zh: '刺蝟哈蒂非常愛她的朋友們。她好想給他們一個大大的擁抱。',
-          art: scene(`${ground(240)}${flowers(4, 275, 8)}${hedgehog(200, 265, 2.0)}`, { seed: 42 }),
+          art: scene(`${ground(240, C.grassDay)}${flowers(4, 275, 8)}${hedgehog(200, 265, 2.0)}`, { seed: 42, sky: 'day' }),
         },
         {
           en: 'She ran to Fox and opened her arms. "Ouch!" said Fox. Hattie felt sad. Her spikes were too sharp.',
           zh: '她跑向狐狸，張開了雙手。「好痛！」狐狸說。哈蒂覺得好難過。她的刺太尖了。',
-          art: scene(`${ground(240)}${hedgehog(110, 265, 1.6)}${fox(280, 265, 1.4, { flip: true })}
-            <text x="195" y="150" font-size="26" fill="${C.cream}" font-family="Andika, sans-serif">Ouch!</text>`, { seed: 43 }),
+          art: scene(`${ground(240, C.grassDay)}${hedgehog(110, 265, 1.6)}${fox(280, 265, 1.4, { flip: true })}
+            <text x="195" y="150" font-size="26" fill="${C.cream}" font-family="Andika, sans-serif">Ouch!</text>`, { seed: 43, sky: 'day' }),
         },
         {
           en: 'Hattie sat alone under a tree. "I just want a hug," she whispered.',
           zh: '哈蒂一個人坐在樹下。「我只是想要一個擁抱，」她輕聲說。',
-          art: scene(`${tree(320, 262, 1.5)}${ground(245)}${hedgehog(180, 265, 1.8, { flip: true })}`, { seed: 44 }),
+          art: scene(`${tree(320, 262, 1.5, C.treeDay)}${ground(245, C.grassDay)}${hedgehog(180, 265, 1.8, { flip: true })}`, { seed: 44, sky: 'day' }),
         },
         {
           en: 'Bunny hopped over. "Do not be sad, Hattie," said Bunny. "I have an idea." She came back with a big, soft leaf.',
           zh: '兔子跳了過來。「不要難過，哈蒂，」兔子說，「我有一個好主意。」她帶著一片又大又軟的葉子回來了。',
-          art: scene(`${ground(240)}${hedgehog(300, 265, 1.5, { flip: true })}${bunny(130, 265, 1.3)}${leaf(215, 265, 1.2)}`, { seed: 45 }),
+          art: scene(`${ground(240, C.grassDay)}${hedgehog(300, 265, 1.5, { flip: true })}${bunny(130, 265, 1.3)}${leaf(215, 265, 1.2)}`, { seed: 45, sky: 'day' }),
         },
         {
           en: 'Bunny held the leaf between them. Hattie leaned in. Squish! It was the softest hug ever.',
           zh: '兔子把葉子拿在他們中間。哈蒂靠了過去。軟軟的！那是有史以來最柔軟的擁抱。',
-          art: scene(`${ground(240)}${bunny(130, 265, 1.3)}${hedgehog(278, 265, 1.5, { flip: true })}${leaf(204, 268, 1.3)}
-            <path d="M204,100 q-8,-12 -16,0 q-8,12 16,24 q24,-12 16,-24 q-8,-12 -16,0 Z" fill="${C.pink}" transform="translate(4 0)"/>`, { seed: 46 }),
+          art: scene(`${ground(240, C.grassDay)}${bunny(130, 265, 1.3)}${hedgehog(278, 265, 1.5, { flip: true })}${leaf(204, 268, 1.3)}
+            <path d="M204,100 q-8,-12 -16,0 q-8,12 16,24 q24,-12 16,-24 q-8,-12 -16,0 Z" fill="${C.pink}" transform="translate(4 0)"/>`, { seed: 46, sky: 'day' }),
         },
         {
           en: 'That night, Hattie fell asleep with a smile. In her dreams, she was soft all over. Good night, Hattie.',
@@ -215,22 +215,22 @@ STORIES.push(...(() => {
         {
           en: 'Daisy the duck played all day in the mud. Now it was time for a bath before bed.',
           zh: '小鴨黛西整天都在泥巴裡玩。現在是睡前洗澡的時間了。',
-          art: scene(`${ground(240)}${flowers(3, 275, 8)}${duck(200, 266, 2.2)}
-            <g fill="#8a6244" opacity=".85"><circle cx="190" cy="232" r="4"/><circle cx="215" cy="238" r="3.5"/><circle cx="178" cy="246" r="3"/></g>`, { seed: 62 }),
+          art: scene(`${ground(240, C.grassDay)}${flowers(3, 275, 8)}${duck(200, 266, 2.2)}
+            <g fill="#8a6244" opacity=".85"><circle cx="190" cy="232" r="4"/><circle cx="215" cy="238" r="3.5"/><circle cx="178" cy="246" r="3"/></g>`, { seed: 62, sky: 'dusk' }),
         },
         {
           en: 'She walked to the pond. The water was cool and still. Splash! Daisy jumped in.',
           zh: '她走到池塘邊。水涼涼的，很平靜。撲通！黛西跳了進去。',
-          art: scene(`${ground(225)}${pond(200, 255, 170, 34)}${duck(200, 252, 1.9)}
+          art: scene(`${ground(225, C.grassDay)}${pond(200, 255, 170, 34)}${duck(200, 252, 1.9)}
             <ellipse cx="200" cy="254" rx="40" ry="8" fill="none" stroke="${C.cream}" stroke-width="2" opacity=".6"/>
-            <g fill="${C.whaleLight}"><circle cx="150" cy="180" r="4"/><circle cx="135" cy="200" r="3"/><circle cx="255" cy="185" r="4"/><circle cx="268" cy="205" r="3"/></g>`, { seed: 63 }),
+            <g fill="${C.whaleLight}"><circle cx="150" cy="180" r="4"/><circle cx="135" cy="200" r="3"/><circle cx="255" cy="185" r="4"/><circle cx="268" cy="205" r="3"/></g>`, { seed: 63, sky: 'dusk' }),
         },
         {
           en: 'Daisy splashed and kicked. Bubbles floated up. She washed her wings and her tail.',
           zh: '黛西一邊潑水一邊踢腿。泡泡飄了起來。她洗了洗翅膀和尾巴。',
-          art: scene(`${ground(225)}${pond(200, 255, 170, 34)}${duck(190, 252, 2.0)}
+          art: scene(`${ground(225, C.grassDay)}${pond(200, 255, 170, 34)}${duck(190, 252, 2.0)}
             <ellipse cx="190" cy="254" rx="46" ry="9" fill="none" stroke="${C.cream}" stroke-width="2" opacity=".6"/>
-            <g fill="none" stroke="${C.cream}" stroke-width="2" opacity=".8"><circle cx="250" cy="200" r="10"/><circle cx="275" cy="170" r="7"/><circle cx="300" cy="195" r="12"/><circle cx="240" cy="160" r="5"/></g>`, { seed: 64 }),
+            <g fill="none" stroke="${C.cream}" stroke-width="2" opacity=".8"><circle cx="250" cy="200" r="10"/><circle cx="275" cy="170" r="7"/><circle cx="300" cy="195" r="12"/><circle cx="240" cy="160" r="5"/></g>`, { seed: 64, sky: 'dusk' }),
         },
         {
           en: 'Two frogs sat on a leaf. "Good night, Daisy," they said. "Good night, frogs," said Daisy. The moon smiled down on the pond.',

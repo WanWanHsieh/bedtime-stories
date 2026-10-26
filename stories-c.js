@@ -16,11 +16,11 @@ STORIES.push(
         en: 'The sun went down, and the forest was quiet. One by one, the animals went to bed.',
         zh: '太陽下山了，森林變得好安靜。動物們一個一個去睡覺了。',
         art: scene(`
-          ${tree(40, 250, 1.2)}${tree(370, 250, 1.1)}
-          ${ground(235)}
+          ${tree(40, 250, 1.2, C.treeDay)}${tree(370, 250, 1.1, C.treeDay)}
+          ${ground(235, C.grassDay)}
           ${bear(100, 262, 0.7, { eyes: 'closed' })}
           ${bunny(200, 262, 0.8, { eyes: 'closed' })}
-          ${fox(300, 262, 0.9, { pose: 'sleep', eyes: 'closed' })}`, { seed: 22 }),
+          ${fox(300, 262, 0.9, { pose: 'sleep', eyes: 'closed' })}`, { seed: 22, sky: 'dusk' }),
       },
       {
         en: 'Owl woke up. "It is time for my night job," she said. She opened her big round eyes.',
@@ -189,14 +189,11 @@ STORIES.push(
         en: 'In the morning, Bear woke up. He smelled something sweet. Mama had made honey toast!',
         zh: '早上，小熊醒了。他聞到一股甜甜的味道。媽媽做了蜂蜜吐司！',
         art: scene(`
-          <rect width="400" height="300" fill="#f3c98b" opacity=".92"/>
-          <circle cx="60" cy="55" r="26" fill="#ffe28a"/>
-          <rect y="235" width="400" height="65" fill="#c9966a"/>
           <rect x="215" y="195" width="130" height="14" rx="4" fill="#8a6244"/><rect x="225" y="209" width="10" height="45" fill="#8a6244"/><rect x="325" y="209" width="10" height="45" fill="#8a6244"/>
           <rect x="250" y="180" width="44" height="16" rx="4" fill="#e8b66a"/><rect x="254" y="184" width="36" height="6" rx="3" fill="#d9a441"/>
           ${honeyPot(318, 195, 0.8)}
           ${bear(70, 265, 1.2)}
-          ${bear(185, 262, 1.4, { flip: true })}`, { seed: 46, showMoon: false }),
+          ${bear(185, 262, 1.4, { flip: true })}`, { seed: 46, showMoon: false, sky: 'indoor' }),
       },
       {
         en: 'That night, Bear had a little snack and lay in his warm bed with a happy tummy. "Good night, Mama," he said. Soon he was asleep.',
@@ -229,7 +226,7 @@ STORIES.push(
           ${ground(245, '#dfe7f5')}
           ${house(130, 268, 1.5)}
           ${bunny(280, 276, 1.1, { flip: true })}
-          ${snow(52, 50)}`, { seed: 52 }),
+          ${snow(52, 50)}`, { seed: 52, sky: 'dusk' }),
       },
       {
         en: 'Bunny ran outside. Luna the fox was there too. "Look at the snow!" said Luna. They both laughed.',
@@ -238,7 +235,7 @@ STORIES.push(
           ${ground(245, '#dfe7f5')}
           ${bunny(130, 275, 1.2)}
           ${fox(280, 275, 1.2, { flip: true })}
-          ${snow(53, 55)}`, { seed: 53 }),
+          ${snow(53, 55)}`, { seed: 53, sky: 'snow' }),
       },
       {
         en: 'They rolled big balls of snow. One ball was for the body. One ball was for the head.',
@@ -249,7 +246,7 @@ STORIES.push(
           <circle cx="300" cy="262" r="16" fill="#f4f7ff"/>
           ${bunny(120, 275, 1.1)}
           ${fox(335, 280, 0.9, { flip: true })}
-          ${snow(54, 40)}`, { seed: 54 }),
+          ${snow(54, 40)}`, { seed: 54, sky: 'snow' }),
       },
       {
         en: 'Then they made a snowman. He had a red scarf and a long orange nose. He looked very happy.',
@@ -259,7 +256,7 @@ STORIES.push(
           ${snowman(200, 275, 1.6)}
           ${bunny(95, 275, 1.1)}
           ${fox(315, 275, 1.2, { flip: true })}
-          ${snow(55, 40)}`, { seed: 55 }),
+          ${snow(55, 40)}`, { seed: 55, sky: 'snow' }),
       },
       {
         en: 'Soon their noses were cold. "Let us go home," said Luna. "Good night, Bunny." "Good night, Luna."',
@@ -270,7 +267,7 @@ STORIES.push(
           ${snowman(45, 270, 1)}
           ${bunny(225, 275, 1)}
           ${fox(135, 275, 1)}
-          ${snow(56, 40)}`, { seed: 56 }),
+          ${snow(56, 40)}`, { seed: 56, sky: 'dusk' }),
       },
       {
         en: 'Bunny lay in his warm bed. He watched the snow fall outside. "Good night, snowman," he whispered, and fell asleep.',

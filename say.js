@@ -24,6 +24,9 @@ const SAY_ZH_WORDS = {
   還給: '孩給',
   上都: '上兜',
   那只: '那止',
+  傳來: '船來',
+  磨坊: '末房',
+  待人: '代人',
 };
 
 // text: a piece of `page` (the full Chinese text of the page) starting at `start`.

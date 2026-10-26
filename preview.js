@@ -24,6 +24,11 @@ if (which === 'parts') {
     scene(snow(6) + ground(250, '#dfe7f5') + snowman(120, 262) + bed(270, 262), { seed: 6 }),
     scene(ground(250) + bear(80, 262, 1, { eyes: 'closed' }) + bunny(170, 262, 1, { eyes: 'closed', flip: true }) + cat(250, 262, 1, { eyes: 'closed' }) + whale(340, 262, 0.6, { eyes: 'closed', spout: false }), { seed: 7 }),
   ]`, ctx);
+} else if (which === 'skies') {
+  tiles = vm.runInContext(`['night', 'day', 'dusk', 'indoor', 'underwater', 'snow'].map((sky, k) =>
+    scene((sky === 'indoor' || sky === 'underwater' ? '' : ground(250, sky === 'snow' ? '#f4f7ff' : C.grass)) +
+      (sky === 'underwater' ? whale(200, 200, 1, { spout: false }) : person(200, 262, 1, { hood: C.red, top: '#f4ecd8' })),
+      { seed: 20 + k, sky }))`, ctx);
 } else if (which === 'people') {
   tiles = vm.runInContext(`[
     scene(ground(250) + person(50, 262, 1, { hood: C.red, hair: C.hairBrown, top: '#f4ecd8', arms: 'out' }) + person(120, 262, 1, { adult: true, hair: C.hairGray, hairStyle: 'bun', glasses: true, top: '#9a7fc4' }) + person(190, 262, 1, { adult: true, hat: 'hunter', beard: '#6a4a32', dress: false, top: '#5a7a4a', legs: '#5a4a3a' }) + person(260, 262, 1, { hat: 'crown', hairStyle: 'long', hair: C.hairGold, top: '#f4a7c2' }) + person(330, 262, 1, { adult: true, hat: 'crown', dress: false, top: '#7c8fd1', arms: 'up' }), { seed: 8 }),

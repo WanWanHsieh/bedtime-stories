@@ -22,12 +22,12 @@ function jWindow(x, y, w, h, night = true) {
     ${night ? `<circle cx="${x + w * 0.7}" cy="${y + h * 0.3}" r="6" fill="${C.moon}"/><circle cx="${x + w * 0.25}" cy="${y + h * 0.55}" r="1.6" fill="#fff"/>` : ''}
     <path d="M${x + w / 2},${y} V${y + h} M${x},${y + h / 2} H${x + w}" stroke="#d9b98f" stroke-width="4"/>`;
 }
-function jHall() {
-  return `<rect width="400" height="300" fill="#6e5e84"/>
+function jHall(night = true) {
+  return `<rect width="400" height="300" fill="${night ? '#6e5e84' : '#d8c4a0'}"/>
     <path d="M0,60H400 M0,120H400 M0,180H400" stroke="#5c4d72" stroke-width="2" opacity=".6"/>
-    <path d="M40,238 V110 Q70,70 100,110 V238 Z M300,238 V110 Q330,70 360,110 V238 Z" fill="#3c3052"/>
-    <path d="M52,238 V114 Q70,86 88,114 V238 Z M312,238 V114 Q330,86 348,114 V238 Z" fill="#1d2b53"/>
-    <rect y="238" width="400" height="62" fill="#463652"/><path d="M0,238H400" stroke="#33253d" stroke-width="3"/>`;
+    <path d="M40,238 V110 Q70,70 100,110 V238 Z M300,238 V110 Q330,70 360,110 V238 Z" fill="${night ? '#3c3052' : '#b98b5e'}"/>
+    <path d="M52,238 V114 Q70,86 88,114 V238 Z M312,238 V114 Q330,86 348,114 V238 Z" fill="${night ? '#1d2b53' : '#8fc4ee'}"/>
+    <rect y="238" width="400" height="62" fill="${night ? '#463652' : '#9a7048'}"/><path d="M0,238H400" stroke="#33253d" stroke-width="3"/>`;
 }
 function jChandelier(x, y) {
   return `<path d="M${x},0 V${y}" stroke="#c99a2a" stroke-width="2"/>
@@ -225,20 +225,20 @@ STORIES.push(
         en: 'Long ago, a kind girl named Cinderella lived with her two stepsisters. They were bossy and a little silly. "Cinderella, bring my hat!" they called all day.',
         zh: '很久很久以前，有個善良的女孩叫灰姑娘，和兩個繼姊住在一起。她們愛使喚人，又有點傻氣。她們整天喊著：「灰姑娘，把我的帽子拿來！」',
         art: scene(`
-          ${jRoom()}${jWindow(30, 60, 70, 90, false)}
+          ${jRoom('#e6d2ae', '#b98b5e')}${jWindow(30, 60, 70, 90, false)}
           ${jCinder(140, 276, 1.3)}${jBroom(184, 276, 1.3)}
           ${jSis1(280, 276, 1.2, { flip: true, arms: 'up' })}${jSis2(350, 276, 1.2, { flip: true })}
-          ${jDay}`, { seed: 311, showMoon: false }),
+          `, { seed: 311, showMoon: false, sky: 'indoor' }),
       },
       {
         en: 'One day, a letter came. The prince was having a ball at the castle! The sisters danced around the room, but Cinderella had no dress to wear.',
         zh: '有一天，來了一封信。王子要在城堡裡舉辦舞會！繼姊們在房間裡跳來跳去，但灰姑娘沒有衣服可以穿。',
         art: scene(`
-          ${jRoom('#5e4a70')}${jWindow(300, 60, 70, 90, false)}
+          ${jRoom('#e6d2ae', '#b98b5e')}${jWindow(300, 60, 70, 90, false)}
           ${jSis1(120, 276, 1.2, { arms: 'up' })}${jSis2(220, 276, 1.2, { arms: 'out', flip: true })}
           ${jCinder(330, 276, 1.2, { flip: true })}
           <rect x="146" y="120" width="30" height="20" rx="2" fill="#fff" transform="rotate(-10 160 130)"/><path d="M146,122 l15,10 l15,-10" stroke="#c99a7a" stroke-width="1.5" fill="none" transform="rotate(-10 160 130)"/>
-          ${jDay}`, { seed: 312, showMoon: false }),
+          `, { seed: 312, showMoon: false, sky: 'indoor' }),
       },
       {
         en: 'That night, the sisters went to the ball. Cinderella sat alone by the window and felt sad. Then a soft light filled the room, and a fairy stood there.',
@@ -291,21 +291,21 @@ STORIES.push(
         en: 'The prince found the little slipper. "I will find the girl who wears this," he said. He went from house to house, and every girl tried it on.',
         zh: '王子找到了那隻小鞋子。「我要找到穿這隻鞋的女孩，」他說。他一家一家地走，每個女孩都試穿了。',
         art: scene(`
-          ${ground(245)}${house(70, 252, 1.2)}${house(350, 252, 1)}
+          ${ground(245, C.grassDay)}${house(70, 252, 1.2)}${house(350, 252, 1)}
           ${jPrince(180, 270, 1.2, { arms: 'out' })}
           ${jSlipper(204, 220, 1.3)}
           ${person(290, 270, 1, { hairStyle: 'braids', hair: C.hairBrown, top: '#7ac39a', flip: true })}
-          ${jDay}`, { seed: 318 }),
+          `, { seed: 318, sky: 'day' }),
       },
       {
         en: 'At last he came to Cinderella\'s house. The slipper fit her foot! Her stepsisters said sorry, and Cinderella forgave them with a smile.',
         zh: '最後，他來到灰姑娘的家。鞋子正好合她的腳！繼姊們說了對不起，灰姑娘笑著原諒了她們。',
         art: scene(`
-          ${ground(245)}${house(60, 252, 1.2)}
+          ${ground(245, C.grassDay)}${house(60, 252, 1.2)}
           ${jPrince(150, 272, 1.2, { arms: 'out' })}${jSlipper(176, 222, 1.3)}
           ${jCinder(235, 272, 1.25, { flip: true })}
           ${jSis1(310, 272, 1.05, { flip: true })}${jSis2(366, 272, 1.05, { flip: true })}
-          ${jDay}`, { seed: 319 }),
+          `, { seed: 319, sky: 'day' }),
       },
       {
         en: 'The prince and Cinderella became good friends, and they were very happy. That night, Cinderella lay in bed with a warm heart. Good night, Cinderella.',
@@ -325,99 +325,99 @@ STORIES.push(
     release: '2026-11-02',
     minutes: 5,
     cover: scene(`
-      <path d="M0,200 Q100,150 200,190 T400,175 V300 H0 Z" fill="${C.hillFar}"/>
-      ${ground(248)}
+      <path d="M0,200 Q100,150 200,190 T400,175 V300 H0 Z" fill="${'#8fc97f'}"/>
+      ${ground(248, C.grassDay)}
       ${sheep(80, 268, 1.1)}${sheep(330, 270, 1.2, { flip: true })}${sheep(270, 282, 0.9)}
       ${jTom(185, 272, 1.5, { arms: 'up' })}
       ${speech(130, 70, 110, 'Wolf! Wolf!')}
-      ${jDay}`, { seed: 331 }),
+      `, { seed: 331, sky: 'day' }),
     pages: [
       {
         en: 'Tom was a shepherd boy. Every day, he took his sheep up the hill. The sheep ate grass, and Tom sat under a tree. It was very quiet.',
         zh: '湯姆是一個牧羊的男孩。每天，他都帶著羊群上山丘。羊吃著草，湯姆坐在樹下。四周好安靜。',
         art: scene(`
-          <path d="M0,200 Q100,150 200,190 T400,175 V300 H0 Z" fill="${C.hillFar}"/>
-          ${ground(248)}${tree(60, 252, 1.5)}
+          <path d="M0,200 Q100,150 200,190 T400,175 V300 H0 Z" fill="${'#8fc97f'}"/>
+          ${ground(248, C.grassDay)}${tree(60, 252, 1.5, C.treeDay)}
           ${jTom(125, 272, 1.3)}${jCrook(152, 272, 1.2)}
           ${sheep(230, 268, 1.2)}${sheep(310, 276, 1.1, { flip: true })}${sheep(365, 266, 0.9)}
-          ${jDay}`, { seed: 332 }),
+          `, { seed: 332, sky: 'day' }),
       },
       {
         en: 'Tom was bored. Then he had an idea. "Wolf! Wolf!" he shouted. "A wolf is coming!"',
         zh: '湯姆覺得好無聊。後來他想到一個點子。「狼來了！狼來了！」他大喊。「有一隻狼來了！」',
         art: scene(`
-          ${ground(248)}${house(50, 215, 0.6)}${house(100, 218, 0.5)}
+          ${ground(248, C.grassDay)}${house(50, 215, 0.6)}${house(100, 218, 0.5)}
           ${jTom(240, 272, 1.6, { arms: 'up' })}
           ${speech(150, 60, 110, 'Wolf! Wolf!')}
           ${sheep(110, 276, 1.1)}${sheep(340, 270, 1.1, { flip: true })}
-          ${jDay}`, { seed: 333 }),
+          `, { seed: 333, sky: 'day' }),
       },
       {
         en: 'The people in the village ran up the hill. But there was no wolf. Tom laughed. "It was only a joke!" The people were not happy.',
         zh: '村子裡的人跑上山丘。可是根本沒有狼。湯姆哈哈大笑。「只是開玩笑的！」大家都不開心。',
         art: scene(`
-          ${ground(248)}
+          ${ground(248, C.grassDay)}
           ${jVillager1(80, 270, 1.15)}${jVillager2(160, 270, 1.15)}
           ${jTom(310, 272, 1.3, { flip: true, arms: 'up' })}
           ${sheep(235, 280, 0.9)}${sheep(375, 262, 0.8, { flip: true })}
-          ${jDay}`, { seed: 334 }),
+          `, { seed: 334, sky: 'day' }),
       },
       {
         en: 'Later, Tom was bored again. "Wolf! Wolf!" he shouted. The people ran up the hill again. There was no wolf, and Tom laughed again.',
         zh: '後來，湯姆又覺得無聊了。「狼來了！狼來了！」他大喊。大家又跑上山丘。還是沒有狼，湯姆又笑了。',
         art: scene(`
-          ${ground(248)}
+          ${ground(248, C.grassDay)}
           ${jTom(100, 272, 1.5, { arms: 'up' })}
           ${speech(30, 60, 110, 'Wolf! Wolf!')}
           ${jVillager1(280, 250, 0.7, { flip: true })}${jVillager2(330, 252, 0.7, { flip: true })}
           ${sheep(190, 276, 1.1)}
-          ${jDay}`, { seed: 335 }),
+          `, { seed: 335, sky: 'day' }),
       },
       {
         en: 'That evening, a real wolf came out of the woods! "Wolf! Wolf! Please help!" cried Tom. But nobody came. "It is only Tom and his jokes," they said.',
         zh: '那天傍晚，一隻真的狼從樹林裡走了出來！「狼來了！狼來了！請幫幫我！」湯姆大叫。可是沒有人來。「又是湯姆在開玩笑，」大家說。',
         art: scene(`
-          ${tree(340, 250, 1.6)}${tree(385, 245, 1.3)}${ground(248)}
+          ${tree(340, 250, 1.6, C.treeDay)}${tree(385, 245, 1.3, C.treeDay)}${ground(248, C.grassDay)}
           ${house(40, 225, 0.55)}
           ${jTom(110, 272, 1.5, { arms: 'up' })}
           ${speech(30, 50, 120, 'Wolf! Help!')}
-          ${sheep(210, 276, 1.1)}${wolf(300, 270, 1, { flip: true })}`, { seed: 336 }),
+          ${sheep(210, 276, 1.1)}${wolf(300, 270, 1, { flip: true })}`, { seed: 336, sky: 'dusk' }),
       },
       {
         en: 'The wolf ran at the sheep. The sheep were scared and ran into the woods. Tom was scared too. He ran to get his grandpa.',
         zh: '狼朝著羊群衝過去。羊嚇壞了，跑進了樹林。湯姆也很害怕。他跑去找爺爺。',
         art: scene(`
-          ${tree(310, 250, 1.8)}${tree(365, 248, 1.5)}${ground(248)}
+          ${tree(310, 250, 1.8, C.treeDay)}${tree(365, 248, 1.5, C.treeDay)}${ground(248, C.grassDay)}
           ${jTom(60, 272, 1.4, { flip: true, arms: 'up' })}
           ${wolf(170, 270, 0.95)}
-          ${sheep(260, 274, 0.9)}${sheep(320, 282, 0.9)}`, { seed: 337 }),
+          ${sheep(260, 274, 0.9)}${sheep(320, 282, 0.9)}`, { seed: 337, sky: 'dusk' }),
       },
       {
         en: 'Grandpa heard Tom and came quickly. He shouted loudly, and the wolf ran away. Then Grandpa and Tom went into the woods to look for the sheep.',
         zh: '爺爺聽到湯姆的聲音，很快就趕來了。他大聲吼叫，狼就跑走了。然後爺爺和湯姆走進樹林，去找羊。',
         art: scene(`
-          ${tree(360, 252, 1.7)}${ground(248)}
+          ${tree(360, 252, 1.7, C.treeDay)}${ground(248, C.grassDay)}
           ${jGrandpa(110, 272, 1.4, { arms: 'up' })}
           ${jTom(180, 274, 1.2)}
-          ${wolf(310, 266, 0.8)}`, { seed: 338 }),
+          ${wolf(310, 266, 0.8)}`, { seed: 338, sky: 'dusk' }),
       },
       {
         en: 'They found all the sheep, safe and sound. "I am sorry, Grandpa," said Tom. "I told lies, and nobody believed me." "People believe you when you always tell the truth," said Grandpa.',
         zh: '他們找到了所有的羊，大家都平平安安。「對不起，爺爺，」湯姆說，「我說了謊，結果沒有人相信我。」「你一直說真話，大家才會相信你，」爺爺說。',
         art: scene(`
-          ${tree(40, 250, 1.8)}${tree(100, 246, 1.4)}${tree(360, 250, 1.8)}${ground(248)}
+          ${tree(40, 250, 1.8, C.treeDay)}${tree(100, 246, 1.4, C.treeDay)}${tree(360, 250, 1.8, C.treeDay)}${ground(248, C.grassDay)}
           ${jGrandpa(150, 272, 1.4)}${jTom(225, 274, 1.2, { flip: true })}
           ${sheep(75, 278, 0.9)}${sheep(300, 270, 1)}${sheep(345, 282, 0.9, { flip: true })}${sheep(30, 264, 0.8)}
-          ${jDay}`, { seed: 339 }),
+          `, { seed: 339, sky: 'day' }),
       },
       {
         en: 'Tom said sorry to the people in the village, too. After that, he always told the truth. The people smiled and said, "We believe you, Tom."',
         zh: '湯姆也向村子裡的人道歉。從那以後，他總是說真話。大家笑著說：「湯姆，我們相信你。」',
         art: scene(`
-          ${ground(248)}${house(60, 228, 0.8)}${house(350, 230, 0.7)}
+          ${ground(248, C.grassDay)}${house(60, 228, 0.8)}${house(350, 230, 0.7)}
           ${jTom(140, 272, 1.3)}
           ${jVillager1(235, 270, 1.2, { flip: true })}${jVillager2(305, 270, 1.2, { flip: true })}
-          ${jDay}`, { seed: 340 }),
+          `, { seed: 340, sky: 'day' }),
       },
       {
         en: 'That night, the sheep were safe and warm. Tom lay in his bed and closed his eyes. Good night, Tom. Good night, sheep.',
@@ -440,35 +440,35 @@ STORIES.push(
       ${jBeanstalk(215, 275, 70, 16)}
       ${cloud(90, 90, 1.4)}${cloud(330, 70, 1.2)}
       ${castle(300, 78, 0.45)}${cloud(305, 84, 1.1)}
-      ${ground(250)}
+      ${ground(250, C.grassDay)}
       ${jJack(110, 272, 1.5, { arms: 'up' })}
-      ${jDay}`, { seed: 351 }),
+      `, { seed: 351, sky: 'day' }),
     pages: [
       {
         en: 'Jack and his mother were poor. They had only one cow. One day, Mother said, "Jack, please take our cow to the market and sell her."',
         zh: '傑克和媽媽很窮。他們只有一頭乳牛。有一天，媽媽說：「傑克，請你把我們的牛牽到市場去賣掉。」',
         art: scene(`
-          ${ground(245)}${house(70, 252, 1.4)}
+          ${ground(245, C.grassDay)}${house(70, 252, 1.4)}
           ${jMother(185, 270, 1.3)}${jJack(250, 272, 1.2, { flip: true })}${jCow(335, 270, 1.2, { flip: true })}
-          ${jDay}`, { seed: 352 }),
+          `, { seed: 352, sky: 'day' }),
       },
       {
         en: 'On the road, Jack met an old man. "I will give you five magic beans for your cow," said the old man. Jack said yes.',
         zh: '在路上，傑克遇到一位老先生。「我用五顆魔豆跟你換你的牛，」老先生說。傑克答應了。',
         art: scene(`
-          <path d="M-20,300 Q150,230 420,262 L420,300 Z" fill="#7a6a4a"/>${ground(245)}
+          <path d="M-20,300 Q150,230 420,262 L420,300 Z" fill="#7a6a4a"/>${ground(245, C.grassDay)}
           ${jJack(110, 272, 1.3)}${jCow(55, 280, 0.9)}
           ${jOldMan(280, 272, 1.3, { flip: true, arms: 'out' })}${jBeans(250, 218, 1.3)}
-          ${jDay}`, { seed: 353 }),
+          `, { seed: 353, sky: 'day' }),
       },
       {
         en: 'Mother was surprised. "Only beans?" she said. She put the beans outside the window and sighed. Jack went to bed.',
         zh: '媽媽嚇了一跳。「只有豆子？」她說。她把豆子丟到窗外，嘆了一口氣。傑克去睡覺了。',
         art: scene(`
-          ${jRoom('#6a5478', '#3a2c4a')}${jWindow(250, 60, 110, 100, false)}
+          ${jRoom('#e6d2ae', '#b98b5e')}${jWindow(250, 60, 110, 100, false)}
           ${jMother(200, 276, 1.3, { arms: 'out' })}${jBeans(375, 190, 1)}
           ${jJack(80, 276, 1.2)}
-          ${jDay}`, { seed: 354, showMoon: false }),
+          `, { seed: 354, showMoon: false, sky: 'indoor' }),
       },
       {
         en: 'In the morning, a huge beanstalk stood in the garden. It went up, up, up into the clouds! Jack began to climb.',
@@ -476,9 +476,9 @@ STORIES.push(
         art: scene(`
           ${cloud(300, 40, 1.2)}${cloud(100, 55, 1)}
           ${jBeanstalk(290, 275, -10, 16)}
-          ${ground(245)}${house(50, 252, 1.1)}
+          ${ground(245, C.grassDay)}${house(50, 252, 1.1)}
           ${jJack(190, 272, 1.3, { arms: 'up' })}
-          ${jDay}`, { seed: 355 }),
+          `, { seed: 355, sky: 'day' }),
       },
       {
         en: 'At the top, Jack saw a big castle in the clouds. The door was very, very big. Jack walked in and said, "Hello?"',
@@ -487,44 +487,44 @@ STORIES.push(
           ${castle(270, 262, 1.4)}
           ${jCloudFloor()}
           ${jJack(120, 268, 1.3, { arms: 'up' })}
-          ${jDay}`, { seed: 356, showMoon: false }),
+          `, { seed: 356, showMoon: false, sky: 'day' }),
       },
       {
         en: 'Then the floor shook. Boom! Boom! A giant came in. "Fee-fi-fo-fum," he said in a grumpy voice. "Who is in my castle?"',
         zh: '這時，地板搖了起來。碰！碰！一個巨人走了進來。「菲－菲－佛－發姆，」他用生氣的聲音說。「誰在我的城堡裡？」',
         art: scene(`
-          ${jHall()}
+          ${jHall(false)}
           ${jJack(90, 274, 1.1)}
           ${jGiant(285, 280, 2.1, { flip: true })}
-          ${speech(210, 14, 160, 'Fee-fi-fo-fum!')}`, { seed: 357, showMoon: false }),
+          ${speech(210, 14, 160, 'Fee-fi-fo-fum!')}`, { seed: 357, showMoon: false, sky: 'indoor' }),
       },
       {
         en: 'Jack was not afraid for long. The giant looked sad. "I am lonely," said the giant. "Nobody comes to visit me." "I will be your friend," said Jack.',
         zh: '傑克沒有害怕多久。巨人看起來很難過。「我好孤單，」巨人說，「沒有人來找我玩。」「我來當你的朋友，」傑克說。',
         art: scene(`
-          ${jHall()}
+          ${jHall(false)}
           ${jJack(110, 276, 1.2, { arms: 'up' })}
-          ${jGiant(280, 282, 2.1, { flip: true })}`, { seed: 358, showMoon: false }),
+          ${jGiant(280, 282, 2.1, { flip: true })}`, { seed: 358, showMoon: false, sky: 'indoor' }),
       },
       {
         en: 'Jack and the giant had tea and played games. Then the giant showed Jack his hen. It laid a golden egg! "This is a gift for my new friend," said the giant.',
         zh: '傑克和巨人一起喝茶、玩遊戲。接著，巨人給傑克看他的母雞。牠生了一顆金蛋！「這是送給我新朋友的禮物，」巨人說。',
         art: scene(`
-          ${jHall()}
+          ${jHall(false)}
           ${jJack(80, 276, 1.2)}
           ${jGiant(335, 284, 1.9, { flip: true })}
           ${jHen(200, 198, 1.2)}${jGoldenEgg(236, 198, 1.2)}
-          ${jTable(195, 262, 1.7)}${teacup(135, 198, 0.5)}`, { seed: 359, showMoon: false }),
+          ${jTable(195, 262, 1.7)}${teacup(135, 198, 0.5)}`, { seed: 359, showMoon: false, sky: 'indoor' }),
       },
       {
         en: 'Jack said thank you and climbed down the beanstalk with the hen. Mother was so happy! Now they had food and money. Jack visited his friend the giant again and again.',
         zh: '傑克說了謝謝，帶著母雞爬下豆莖。媽媽好開心！現在他們有食物，也有錢了。傑克一次又一次地去拜訪他的朋友巨人。',
         art: scene(`
           ${jBeanstalk(365, 275, 0, 14)}${cloud(300, 30, 0.9)}
-          ${ground(248)}${house(50, 255, 1.2)}
+          ${ground(248, C.grassDay)}${house(50, 255, 1.2)}
           ${jMother(150, 272, 1.25)}${jHen(215, 272, 1.2, { flip: true })}${jGoldenEgg(250, 272, 1.2)}
           ${jJack(285, 272, 1.2, { flip: true, arms: 'up' })}
-          ${jDay}`, { seed: 360 }),
+          `, { seed: 360, sky: 'day' }),
       },
       {
         en: 'That night, Jack looked at the stars and thought of his friend in the clouds. Then he fell asleep with a smile. Good night, Jack.',
@@ -544,95 +544,95 @@ STORIES.push(
     release: '2026-11-04',
     minutes: 6,
     cover: scene(`
-      ${castle(300, 250, 0.9)}${ground(245)}
+      ${castle(300, 250, 0.9)}${ground(245, C.grassDay)}
       ${jPuss(150, 272, 2.2)}
-      ${jSparkles(371, 5, [30, 30, 150, 110])}`, { seed: 371 }),
+      ${jSparkles(371, 5, [30, 30, 150, 110])}`, { seed: 371, sky: 'day' }),
     pages: [
       {
         en: 'A young man had no money and no home. All he had was a cat. "What can I do with a cat?" he said sadly.',
         zh: '有一個年輕人沒有錢，也沒有家。他只有一隻貓。「我拿一隻貓能做什麼呢？」他難過地說。',
         art: scene(`
-          ${ground(245)}${cottage(310, 252, 1, { material: 'sticks' })}
+          ${ground(245, C.grassDay)}${cottage(310, 252, 1, { material: 'sticks' })}
           ${person(120, 270, 1.3, { dress: false, top: '#b89a6a', legs: '#6a5a4a' })}
           ${cat(210, 270, 1.3, { flip: true })}
-          ${jDay}`, { seed: 372 }),
+          `, { seed: 372, sky: 'day' }),
       },
       {
         en: 'The cat said, "Do not worry, master. Please give me a pair of boots and a bag, and I will help you." The young man was surprised, but he said yes.',
         zh: '貓說：「別擔心，主人。請給我一雙靴子和一個袋子，我來幫你。」年輕人很驚訝，但他答應了。',
         art: scene(`
-          ${ground(245)}
+          ${ground(245, C.grassDay)}
           ${person(110, 270, 1.3, { dress: false, top: '#b89a6a', legs: '#6a5a4a', arms: 'out' })}
           ${jBoots(200, 272, 1.2)}${jBag(250, 272, 1.2)}
           ${cat(320, 270, 1.4, { flip: true })}
-          ${jDay}`, { seed: 373 }),
+          `, { seed: 373, sky: 'day' }),
       },
       {
         en: 'Puss put on the boots and walked tall. He caught a rabbit and took it to the king. "This is a gift from my master," he said.',
         zh: '貓穿上靴子，抬頭挺胸地走著。他抓到一隻兔子，帶去給國王。「這是我主人送您的禮物，」他說。',
         art: scene(`
-          ${castle(32, 236, 0.5)}${ground(245)}
+          ${castle(32, 236, 0.5)}${ground(245, C.grassDay)}
           ${jPuss(170, 270, 1.4)}${jBag(120, 272, 1)}${bunny(235, 270, 0.9)}
           ${jKing(310, 270, 1.3, { flip: true })}
-          ${jDay}`, { seed: 374 }),
+          `, { seed: 374, sky: 'day' }),
       },
       {
         en: 'One day, Puss said, "Master, take a swim in the river today." Soon the king\'s coach came by. "Help!" cried Puss. The king gave the young man fine new clothes.',
         zh: '有一天，貓說：「主人，今天去河裡游泳吧。」不久，國王的馬車經過。「救命啊！」貓大叫。國王送給年輕人一套漂亮的新衣服。',
         art: scene(`
-          ${ground(245)}
+          ${ground(245, C.grassDay)}
           ${jPumpkinCoach(310, 252, 1, { pumpkin: false })}
           ${jPuss(80, 266, 1.3)}
           ${person(190, 262, 1.2, { dress: false, top: '#b89a6a', legs: '#6a5a4a', arms: 'up' })}
           ${jRiverBand()}
-          ${jDay}`, { seed: 375 }),
+          `, { seed: 375, sky: 'day' }),
       },
       {
         en: 'The young man looked very nice in his new clothes. The princess smiled at him. "Come with us," said the king. Puss ran ahead on the road.',
         zh: '年輕人穿上新衣服，看起來很帥。公主對他微笑。「跟我們一起來吧，」國王說。貓在前面的路上跑著。',
         art: scene(`
-          ${ground(245)}
+          ${ground(245, C.grassDay)}
           ${jPumpkinCoach(75, 262, 0.95, { pumpkin: false })}
           ${person(180, 270, 1.3, { dress: false, top: '#5a6fd1', legs: '#3a3a6a' })}
           ${jPrincess(245, 270, 1.2, { flip: true })}
           ${jPuss(340, 268, 1, {})}
-          ${jDay}`, { seed: 376 }),
+          `, { seed: 376, sky: 'day' }),
       },
       {
         en: 'Puss ran to a big castle. An ogre lived there. "I hear you can change into any animal," said Puss. "Can you become a lion?" Roar! The ogre became a lion.',
         zh: '貓跑到一座大城堡。城堡裡住著一個食人魔。「我聽說你可以變成任何動物，」貓說，「你可以變成獅子嗎？」吼！食人魔變成了獅子。',
         art: scene(`
-          ${castle(85, 250, 1.1)}${ground(245)}
+          ${castle(85, 250, 1.1)}${ground(245, C.grassDay)}
           ${jPuss(120, 270, 1.2)}
           ${lion(300, 268, 1.7, { flip: true })}
-          ${jPoof(230, 215, 1)}`, { seed: 377 }),
+          ${jPoof(230, 215, 1)}`, { seed: 377, sky: 'day' }),
       },
       {
         en: '"Can you become a tiny mouse?" asked Puss. Pop! The ogre became a mouse. The mouse was scared. It ran out of the castle into the woods and never came back.',
         zh: '「你可以變成一隻小老鼠嗎？」貓問。啪！食人魔變成了老鼠。老鼠嚇壞了。牠跑出城堡，跑進樹林裡，再也沒有回來。',
         art: scene(`
-          ${castle(70, 250, 1)}${tree(350, 252, 1.7)}${tree(390, 248, 1.3)}${ground(245)}
+          ${castle(70, 250, 1)}${tree(350, 252, 1.7, C.treeDay)}${tree(390, 248, 1.3, C.treeDay)}${ground(245, C.grassDay)}
           ${jPuss(135, 270, 1.3)}
-          ${mouse(285, 268, 1.2)}${jPoof(250, 262, 0.6)}`, { seed: 378 }),
+          ${mouse(285, 268, 1.2)}${jPoof(250, 262, 0.6)}`, { seed: 378, sky: 'day' }),
       },
       {
         en: 'Now the castle was empty. The king\'s coach came, and Puss said, "Welcome to my master\'s castle!" They all sat down to a nice dinner together.',
         zh: '現在城堡空了。國王的馬車來了，貓說：「歡迎來到我主人的城堡！」大家一起坐下來吃了一頓豐盛的晚餐。',
         art: scene(`
-          ${jHall()}${jChandelier(200, 50)}
+          ${jHall(false)}${jChandelier(200, 50)}
           ${jKing(120, 262, 1.2)}${person(195, 262, 1.2, { dress: false, top: '#5a6fd1', legs: '#3a3a6a' })}${jPrincess(262, 262, 1.2, { flip: true })}
           ${jTable(190, 285, 1.9)}${bowl(130, 217, 1, '#e85d75')}${bowl(190, 217, 1, '#7c8fd1')}${teacup(255, 217, 0.5)}
-          ${jPuss(350, 272, 1.2, { flip: true })}`, { seed: 379, showMoon: false }),
+          ${jPuss(350, 272, 1.2, { flip: true })}`, { seed: 379, showMoon: false, sky: 'indoor' }),
       },
       {
         en: 'The young man and the princess talked and laughed. They became good friends. Puss was happy to see his master smile.',
         zh: '年輕人和公主一邊聊天，一邊笑。他們成了好朋友。貓看到主人在笑，也很開心。',
         art: scene(`
-          ${castle(320, 240, 0.8)}${ground(245)}${flowers(7)}
+          ${castle(320, 240, 0.8)}${ground(245, C.grassDay)}${flowers(7)}
           ${person(110, 270, 1.3, { dress: false, top: '#5a6fd1', legs: '#3a3a6a', arms: 'up' })}
           ${jPrincess(180, 270, 1.3, { flip: true })}
           ${jPuss(270, 272, 1.1, { flip: true })}
-          ${jDay}`, { seed: 380 }),
+          `, { seed: 380, sky: 'day' }),
       },
       {
         en: 'That night, the young man gave Puss a soft bed and warm milk. Puss put his boots by the bed. He curled up and went to sleep. Good night, Puss.',

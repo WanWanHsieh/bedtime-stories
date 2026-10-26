@@ -1,12 +1,12 @@
 // Classic stories batch e. Appends to STORIES from stories.js.
 // Helpers (prefixed with e to avoid clashing with other batches).
 const eDay = '<rect width="400" height="300" fill="#ffc87a" opacity=".2"/>';
-function eRoom(wx = 190) {
+function eRoom(wx = 190, day = false) {
   return `<rect width="400" height="300" fill="#7a5640"/><rect y="238" width="400" height="62" fill="#4d3427"/>
     <path d="M0,238H400" stroke="#3a281d" stroke-width="3"/>
-    <rect x="${wx - 40}" y="50" width="80" height="80" rx="4" fill="#1d2b53" stroke="#d9b98f" stroke-width="6"/>
+    <rect x="${wx - 40}" y="50" width="80" height="80" rx="4" fill="${day ? '#8fd3ff' : '#1d2b53'}" stroke="#d9b98f" stroke-width="6"/>
     <path d="M${wx} 50V130M${wx - 40} 90H${wx + 40}" stroke="#d9b98f" stroke-width="4"/>
-    <circle cx="${wx - 20}" cy="72" r="6" fill="${C.moon}"/>`;
+    <circle cx="${wx - 20}" cy="72" r="6" fill="${day ? '#ffe27a' : C.moon}"/>`;
 }
 function eWardrobe(x, y, s = 1, open = false) {
   return wrap(x, y, s, false, `
@@ -66,92 +66,92 @@ STORIES.push(
     category: 'grimm',
     minutes: 5,
     cover: scene(`
-      ${tree(40, 255, 1.2)}${tree(360, 250, 1.3)}${tree(320, 262, 0.9)}
-      ${ground(240)}${flowers(3)}
+      ${tree(40, 255, 1.2, C.treeDay)}${tree(360, 250, 1.3, C.treeDay)}${tree(320, 262, 0.9, C.treeDay)}
+      ${ground(240, C.grassDay)}${flowers(3)}
       ${eKid(170, 265, 1.5, { arms: 'out' })}${eBasket(207, 268, 1.2)}
-      ${wolf(300, 262, 0.9, { flip: true })}`, { seed: 61 }),
+      ${wolf(300, 262, 0.9, { flip: true })}`, { seed: 61, sky: 'day' }),
     pages: [
       {
         en: 'Once there was a little girl who always wore a red hood. Everyone called her Little Red Riding Hood.',
         zh: '從前有一個小女孩，她總是戴著一頂紅色的斗篷帽。大家都叫她小紅帽。',
         art: scene(`
-          ${house(90, 250, 1.2)}${tree(360, 250, 1.1)}
-          ${ground(245)}${flowers(4)}
-          ${eKid(250, 268, 1.5)}${eDay}`, { seed: 62 }),
+          ${house(90, 250, 1.2)}${tree(360, 250, 1.1, C.treeDay)}
+          ${ground(245, C.grassDay)}${flowers(4)}
+          ${eKid(250, 268, 1.5)}`, { seed: 62, sky: 'day' }),
       },
       {
         en: 'One morning, Mother gave her a basket of cake and tea. "Please take this to Grandma," she said. "Do not stop on the way."',
         zh: '有一天早上，媽媽給她一籃蛋糕和茶。「請把這個送去給奶奶，」媽媽說，「路上不要停下來玩。」',
         art: scene(`
           ${house(300, 250, 1.1)}
-          ${ground(245)}
+          ${ground(245, C.grassDay)}
           ${person(110, 268, 1.5, { adult: true, hairStyle: 'long', top: '#7aa6d9' })}
-          ${eKid(190, 268, 1.3, { flip: true, arms: 'out' })}${eBasket(172, 270, 1.1)}${eDay}`, { seed: 63 }),
+          ${eKid(190, 268, 1.3, { flip: true, arms: 'out' })}${eBasket(172, 270, 1.1)}`, { seed: 63, sky: 'day' }),
       },
       {
         en: 'Red walked into the forest. The birds sang, and the flowers smelled sweet. Soon she met a wolf under a big tree.',
         zh: '小紅走進森林裡。小鳥在唱歌，花兒聞起來好香。不久，她在一棵大樹下遇到了一隻狼。',
         art: scene(`
-          ${tree(40, 255, 1.4)}${tree(110, 250, 1)}${tree(340, 300, 2.4)}
-          ${ground(245)}${flowers(6)}
+          ${tree(40, 255, 1.4, C.treeDay)}${tree(110, 250, 1, C.treeDay)}${tree(340, 300, 2.4, C.treeDay)}
+          ${ground(245, C.grassDay)}${flowers(6)}
           ${eKid(120, 268, 1.4)}${eBasket(150, 270, 1)}
-          ${wolf(280, 266, 1, { flip: true })}${eDay}`, { seed: 64 }),
+          ${wolf(280, 266, 1, { flip: true })}`, { seed: 64, sky: 'day' }),
       },
       {
         en: '"Where are you going, little girl?" asked the wolf. "I am going to see my grandma," said Red. "She lives in a cottage on the hill."',
         zh: '「小女孩，你要去哪裡呀？」狼問。「我要去看我奶奶，」小紅說，「她住在山丘上的小屋裡。」',
         art: scene(`
-          ${tree(360, 255, 1.3)}${tree(30, 250, 1.2)}
-          ${ground(245)}${flowers(7)}
+          ${tree(360, 255, 1.3, C.treeDay)}${tree(30, 250, 1.2, C.treeDay)}
+          ${ground(245, C.grassDay)}${flowers(7)}
           ${eKid(120, 268, 1.5, { arms: 'out' })}${eBasket(155, 270, 1.1)}
           ${wolf(270, 266, 1.1, { flip: true })}
-          ${eDay}`, { seed: 65, showMoon: false }),
+          `, { seed: 65, sky: 'day', showMoon: false }),
       },
       {
         en: 'The wolf ran ahead on a short path. Grandma heard him come in. Quick as a mouse, she hid in the wardrobe.',
         zh: '狼沿著一條近路跑到前面去。奶奶聽到他進來了。她動作快得像隻老鼠，趕緊躲進衣櫃裡。',
         art: scene(`
-          ${eRoom(130)}
+          ${eRoom(130, true)}
           ${eWardrobe(290, 262, 1.3, true)}
           ${eGrandma(210, 262, 1.1)}
-          ${wolf(70, 262, 1)}`, { seed: 66 }),
+          ${wolf(70, 262, 1)}`, { seed: 66, sky: 'indoor' }),
       },
       {
         en: 'The wolf put on the nightcap and jumped into the bed. Red came in. "Grandma, what big ears you have!" she said. "All the better to hear you with," said the wolf.',
         zh: '狼戴上睡帽，跳到床上。小紅走進來。「奶奶，你的耳朵好大喔！」她說。「這樣才聽得更清楚你呀，」狼說。',
         art: scene(`
-          ${eRoom(310)}
+          ${eRoom(310, true)}
           ${eWardrobe(60, 262, 1.2)}
           ${eKid(135, 268, 1.4)}${eBasket(165, 270, 1)}
-          ${eWolfBed(285, 262)}`, { seed: 67 }),
+          ${eWolfBed(285, 262)}`, { seed: 67, sky: 'indoor' }),
       },
       {
         en: '"Grandma, what big eyes you have!" "All the better to see you with." "And what big teeth you have!" "All the better to... to... smile at you!" said the wolf.',
         zh: '「奶奶，你的眼睛好大喔！」「這樣才看得更清楚你呀。」「還有，你的牙齒好大喔！」「這樣才能……才能對你微笑呀！」狼說。',
         art: scene(`
-          ${eRoom(310)}
+          ${eRoom(310, true)}
           ${eWardrobe(60, 262, 1.2)}
           ${eKid(145, 268, 1.5)}${eBasket(110, 270, 1)}
           ${eWolfBed(285, 262)}
-          <path d="M268,200 q8,10 16,0" stroke="#fff" stroke-width="0"/>`, { seed: 68 }),
+          <path d="M268,200 q8,10 16,0" stroke="#fff" stroke-width="0"/>`, { seed: 68, sky: 'indoor' }),
       },
       {
         en: 'Just then, a woodcutter came in at the door. "Hello, wolf!" he said. The wolf jumped out of bed and ran far away into the forest. He never came back.',
         zh: '就在這時候，一位樵夫從門口走進來。「哈囉，大野狼！」他說。狼從床上跳起來，跑得遠遠的，躲進森林裡。他再也沒有回來。',
         art: scene(`
-          ${tree(60, 255, 1.4)}${tree(130, 250, 1.1)}${tree(25, 262, 0.9)}
-          ${ground(245)}
+          ${tree(60, 255, 1.4, C.treeDay)}${tree(130, 250, 1.1, C.treeDay)}${tree(25, 262, 0.9, C.treeDay)}
+          ${ground(245, C.grassDay)}
           ${eWoodcutter(310, 270, 1.2, { flip: true, arms: 'up' })}
-          ${wolf(150, 266, 1, { flip: true })}${eDay}`, { seed: 69 }),
+          ${wolf(150, 266, 1, { flip: true })}`, { seed: 69, sky: 'day' }),
       },
       {
         en: 'Grandma came out of the wardrobe and hugged Red. Then they all sat down for tea and cake, and the woodcutter told a funny story.',
         zh: '奶奶從衣櫃裡走出來，抱了抱小紅。然後大家坐下來喝茶、吃蛋糕，樵夫還說了一個好笑的故事。',
         art: scene(`
-          ${eRoom(330)}
+          ${eRoom(330, true)}
           ${eTable(210, 262, 1.5)}${teacup(190, 205, 0.4)}${teacup(235, 205, 0.4)}
           ${eGrandma(110, 262, 1.1, { arms: 'out' })}${eKid(150, 268, 1.0)}
-          ${eWoodcutter(310, 262, 1.1, { flip: true })}`, { seed: 70 }),
+          ${eWoodcutter(310, 262, 1.1, { flip: true })}`, { seed: 70, sky: 'indoor' }),
       },
       {
         en: 'It was late, so the woodcutter walked Red home through the quiet forest. She went to bed and closed her eyes. "Good night, Red," said Mother.',
@@ -160,7 +160,7 @@ STORIES.push(
           ${eRoom(300)}
           ${bed(150, 262, 1.8, '#e58fa3')}
           <g transform="translate(176 203) rotate(-90)">${eKid(0, 0, 1.2, { eyes: 'closed' })}</g><rect x="112" y="206" width="96" height="30" rx="8" fill="#e58fa3"/>
-          ${person(320, 262, 1.2, { adult: true, hairStyle: 'long', top: '#7aa6d9', flip: true })}`, { seed: 71 }),
+          ${person(320, 262, 1.2, { adult: true, hairStyle: 'long', top: '#7aa6d9', flip: true })}`, { seed: 71, sky: 'indoor' }),
       },
     ],
   },
@@ -171,72 +171,72 @@ STORIES.push(
     category: 'grimm',
     minutes: 6,
     cover: scene(`
-      ${tree(40, 255, 1.3)}${tree(370, 255, 1.2)}
-      ${ground(245)}
+      ${tree(40, 255, 1.3, C.treeDay)}${tree(370, 255, 1.2, C.treeDay)}
+      ${ground(245, C.grassDay)}
       ${candyHouse(270, 262, 1.3)}
-      ${eHansel(110, 268, 1.2)}${eGretel(160, 268, 1.1)}`, { seed: 81 }),
+      ${eHansel(110, 268, 1.2)}${eGretel(160, 268, 1.1)}`, { seed: 81, sky: 'day' }),
     pages: [
       {
         en: 'Hansel and Gretel were a brother and a sister. They lived with their mother and father in a little house near a big forest.',
         zh: '漢賽爾和葛蕾特是哥哥和妹妹。他們和爸爸媽媽住在一間靠近大森林的小房子裡。',
         art: scene(`
-          ${tree(40, 255, 1.3)}${tree(365, 255, 1.2)}
-          ${ground(245)}${house(170, 262, 1.3)}
-          ${eHansel(290, 268, 1.1)}${eGretel(335, 268, 1)}${eDay}`, { seed: 82 }),
+          ${tree(40, 255, 1.3, C.treeDay)}${tree(365, 255, 1.2, C.treeDay)}
+          ${ground(245, C.grassDay)}${house(170, 262, 1.3)}
+          ${eHansel(290, 268, 1.1)}${eGretel(335, 268, 1)}`, { seed: 82, sky: 'day' }),
       },
       {
         en: 'One sunny day, the two children went to pick berries in the forest. Hansel dropped white pebbles on the path to mark the way.',
         zh: '有一個晴朗的日子，兩個孩子到森林裡去摘莓果。漢賽爾在小路上放下白色的小石頭，做為記號。',
         art: scene(`
-          ${tree(40, 255, 1.4)}${tree(350, 255, 1.3)}${tree(310, 262, 0.9)}
-          ${ground(245)}
+          ${tree(40, 255, 1.4, C.treeDay)}${tree(350, 255, 1.3, C.treeDay)}${tree(310, 262, 0.9, C.treeDay)}
+          ${ground(245, C.grassDay)}
           ${ePebbles([[40, 275], [70, 270], [100, 276], [130, 271], [160, 277]])}
-          ${eHansel(220, 268, 1.3, { flip: true })}${eGretel(270, 268, 1.2, { flip: true })}${eDay}`, { seed: 83 }),
+          ${eHansel(220, 268, 1.3, { flip: true })}${eGretel(270, 268, 1.2, { flip: true })}`, { seed: 83, sky: 'day' }),
       },
       {
         en: 'They played and sang and picked many berries. When the sun went down, they looked around. The forest was dark, and they were lost.',
         zh: '他們玩耍、唱歌，摘了好多莓果。太陽下山時，他們看看四周。森林黑黑的，他們迷路了。',
         art: scene(`
-          ${tree(50, 260, 1.6)}${tree(120, 250, 1.1)}${tree(340, 260, 1.8)}${tree(280, 250, 1.1)}
-          ${ground(250)}
-          ${eHansel(170, 270, 1.2)}${eGretel(225, 270, 1.1)}`, { seed: 84 }),
+          ${tree(50, 260, 1.6, C.treeDay)}${tree(120, 250, 1.1, C.treeDay)}${tree(340, 260, 1.8, C.treeDay)}${tree(280, 250, 1.1, C.treeDay)}
+          ${ground(250, C.grassDay)}
+          ${eHansel(170, 270, 1.2)}${eGretel(225, 270, 1.1)}`, { seed: 84, sky: 'dusk' }),
       },
       {
         en: 'They walked on and on. Then Gretel pointed. "Look!" she said. "A house made of candy!"',
         zh: '他們走啊走。然後葛蕾特用手指著前面。「看！」她說，「一間糖果做的房子！」',
         art: scene(`
-          ${tree(35, 255, 1.4)}${tree(380, 255, 1.2)}
-          ${ground(245)}
+          ${tree(35, 255, 1.4, C.treeDay)}${tree(380, 255, 1.2, C.treeDay)}
+          ${ground(245, C.grassDay)}
           ${candyHouse(300, 262, 1.1)}
-          ${eHansel(110, 268, 1.2, { arms: 'up' })}${eGretel(165, 268, 1.1, { arms: 'up' })}`, { seed: 85 }),
+          ${eHansel(110, 268, 1.2, { arms: 'up' })}${eGretel(165, 268, 1.1, { arms: 'up' })}`, { seed: 85, sky: 'dusk' }),
       },
       {
         en: 'The roof was made of cake, and the windows were made of sugar. The children were hungry, so they each broke off a small, sweet piece.',
         zh: '屋頂是蛋糕做的，窗戶是糖做的。孩子們肚子餓了，所以他們各自掰下一小塊甜甜的糖果。',
         art: scene(`
-          ${tree(35, 255, 1.4)}${tree(380, 255, 1.2)}
-          ${ground(245)}
+          ${tree(35, 255, 1.4, C.treeDay)}${tree(380, 255, 1.2, C.treeDay)}
+          ${ground(245, C.grassDay)}
           ${candyHouse(250, 270, 1.8)}
-          ${eHansel(90, 270, 1.2, { arms: 'out' })}${eGretel(145, 270, 1.1, { arms: 'out' })}`, { seed: 86 }),
+          ${eHansel(90, 270, 1.2, { arms: 'out' })}${eGretel(145, 270, 1.1, { arms: 'out' })}`, { seed: 86, sky: 'dusk' }),
       },
       {
         en: 'The door opened, and an old woman came out. "Who is eating my house?" she said in a grumpy voice. "I am sorry," said Hansel. "We were hungry."',
         zh: '門開了，一位老婆婆走出來。「是誰在吃我的房子？」她用不高興的聲音說。「對不起，」漢賽爾說，「我們肚子餓了。」',
         art: scene(`
-          ${tree(35, 255, 1.4)}${tree(385, 255, 1.2)}
-          ${ground(245)}
+          ${tree(35, 255, 1.4, C.treeDay)}${tree(385, 255, 1.2, C.treeDay)}
+          ${ground(245, C.grassDay)}
           ${candyHouse(110, 270, 1.4)}
           ${eWitch(215, 270, 1.2, { flip: true, arms: 'up' })}
-          ${eHansel(290, 270, 1.1, { flip: true })}${eGretel(340, 270, 1.0, { flip: true })}`, { seed: 87 }),
+          ${eHansel(290, 270, 1.1, { flip: true })}${eGretel(340, 270, 1.0, { flip: true })}`, { seed: 87, sky: 'dusk' }),
       },
       {
         en: '"You may stay," said the old woman, "but you must help me. Sweep the floor, wash the dishes, and water my flowers." The children worked hard all day.',
         zh: '「你們可以留下來，」老婆婆說，「不過你們要幫我的忙。掃地、洗碗，還要幫我的花澆水。」孩子們整天都很努力地工作。',
         art: scene(`
-          ${eRoom(300)}
+          ${eRoom(300, true)}
           ${eWitch(90, 265, 1.3, { arms: 'up' })}
           ${eHansel(200, 268, 1.2, { arms: 'out' })}${eGretel(255, 268, 1.1, { arms: 'out' })}
-          ${bowl(335, 268, 1.3)}${bowl(368, 268, 1)}`, { seed: 88 }),
+          ${bowl(335, 268, 1.3)}${bowl(368, 268, 1)}`, { seed: 88, sky: 'indoor' }),
       },
       {
         en: 'That night, the old woman fell asleep in her chair and snored loudly. "Now!" whispered Gretel. The children tiptoed out of the door.',
@@ -246,7 +246,7 @@ STORIES.push(
           ${chair(100, 262, 1.7, '#9a6b3f')}
           ${eWitch(115, 262, 1.1, { eyes: 'closed' })}
           <text x="150" y="150" font-size="18" fill="${C.cream}" opacity=".85" font-family="Andika, sans-serif">z z z</text>
-          ${eHansel(250, 268, 1.2, { arms: 'up' })}${eGretel(310, 268, 1.1)}`, { seed: 89 }),
+          ${eHansel(250, 268, 1.2, { arms: 'up' })}${eGretel(310, 268, 1.1)}`, { seed: 89, sky: 'indoor' }),
       },
       {
         en: 'The white pebbles shone in the moonlight like little stars. Hansel and Gretel followed them all the way home.',
@@ -276,44 +276,44 @@ STORIES.push(
     category: 'grimm',
     minutes: 6,
     cover: scene(`
-      ${tree(35, 255, 1.3)}${tree(375, 255, 1.3)}
-      ${ground(250)}
+      ${tree(35, 255, 1.3, C.treeDay)}${tree(375, 255, 1.3, C.treeDay)}
+      ${ground(250, C.grassDay)}
       ${eStack(200, 268)}
-      ${eNotes([[110, 120, -10], [290, 110, 12]])}`, { seed: 101 }),
+      ${eNotes([[110, 120, -10], [290, 110, 12]])}`, { seed: 101, sky: 'day' }),
     pages: [
       {
         en: 'Old Donkey worked on a farm for many years. Now he was tired. "I will go to the town of Bremen and be a musician," he said.',
         zh: '老驢子在農場工作了很多年。現在他累了。「我要去不來梅城當音樂家，」他說。',
         art: scene(`
-          ${tree(360, 255, 1.2)}
-          ${ground(245)}${house(80, 255, 1.1)}
-          ${donkey(230, 268, 1.2)}${eDay}`, { seed: 102 }),
+          ${tree(360, 255, 1.2, C.treeDay)}
+          ${ground(245, C.grassDay)}${house(80, 255, 1.1)}
+          ${donkey(230, 268, 1.2)}`, { seed: 102, sky: 'day' }),
       },
       {
         en: 'On the road, Donkey met Old Dog. Dog was too slow to run and play. "Come with me," said Donkey. "We can make music together."',
         zh: '在路上，驢子遇到了老狗。狗跑不動也玩不動了。「跟我來吧，」驢子說，「我們可以一起做音樂。」',
         art: scene(`
-          ${tree(40, 255, 1.2)}${tree(370, 255, 1.2)}
-          ${ground(245)}
-          ${donkey(120, 268, 1.1)}${dog(280, 268, 1.2, { flip: true })}${eDay}`, { seed: 103 }),
+          ${tree(40, 255, 1.2, C.treeDay)}${tree(370, 255, 1.2, C.treeDay)}
+          ${ground(245, C.grassDay)}
+          ${donkey(120, 268, 1.1)}${dog(280, 268, 1.2, { flip: true })}`, { seed: 103, sky: 'day' }),
       },
       {
         en: 'Next they met Cat, who was too sleepy to catch mice. "Come with us," said Dog. "We will be a band." Cat said yes.',
         zh: '接著他們遇到了貓，她睏得抓不了老鼠。「跟我們來吧，」狗說，「我們要組一個樂隊。」貓說好。',
         art: scene(`
-          ${tree(370, 255, 1.2)}
-          ${ground(245)}
-          ${donkey(70, 268, 1)}${dog(145, 268, 1)}${cat(280, 268, 1.2, { flip: true })}${eDay}`, { seed: 104 }),
+          ${tree(370, 255, 1.2, C.treeDay)}
+          ${ground(245, C.grassDay)}
+          ${donkey(70, 268, 1)}${dog(145, 268, 1)}${cat(280, 268, 1.2, { flip: true })}`, { seed: 104, sky: 'day' }),
       },
       {
         en: 'Then they met Rooster, who sat on a fence. "Come with us, Rooster!" said Cat. "You have a loud voice." Rooster said yes.',
         zh: '然後他們遇到了公雞，他坐在籬笆上。「公雞，跟我們來吧！」貓說，「你的聲音很大。」公雞說好。',
         art: scene(`
-          ${tree(35, 255, 1.2)}
-          ${ground(245)}
+          ${tree(35, 255, 1.2, C.treeDay)}
+          ${ground(245, C.grassDay)}
           <rect x="250" y="215" width="130" height="8" fill="#9a6b3f"/><rect x="262" y="215" width="7" height="45" fill="#9a6b3f"/><rect x="360" y="215" width="7" height="45" fill="#9a6b3f"/>
           ${rooster(310, 215, 1.4, { flip: true })}
-          ${donkey(55, 268, 0.9)}${dog(115, 268, 0.9)}${cat(170, 268, 0.9)}${eDay}`, { seed: 105 }),
+          ${donkey(55, 268, 0.9)}${dog(115, 268, 0.9)}${cat(170, 268, 0.9)}`, { seed: 105, sky: 'day' }),
       },
       {
         en: 'Night came. The four friends were tired and hungry. In the woods, they saw a house with a light in the window.',
@@ -360,7 +360,7 @@ STORIES.push(
         art: scene(`
           ${eRoom(300)}
           ${donkey(80, 268, 0.9, { eyes: 'closed' })}${dog(175, 268, 0.9, { eyes: 'closed' })}${cat(255, 268, 0.9, { eyes: 'closed' })}
-          <rect x="300" y="190" width="90" height="6" fill="#9a6b3f"/>${rooster(350, 190, 0.9, { eyes: 'closed' })}`, { seed: 110 }),
+          <rect x="300" y="190" width="90" height="6" fill="#9a6b3f"/>${rooster(350, 190, 0.9, { eyes: 'closed' })}`, { seed: 110, sky: 'indoor' }),
       },
     ],
   },
@@ -373,7 +373,7 @@ STORIES.push(
     cover: scene(`
       ${eRoom(310)}
       ${eTable(190, 262, 1.8)}${shoe(165, 193, 1.6)}${shoe(200, 193, 1.6, '#7c8fd1')}
-      ${eElf(110, 262, 0.7)}${eElf(280, 262, 0.7, { flip: true, top: '#c4688a' })}`, { seed: 121 }),
+      ${eElf(110, 262, 0.7)}${eElf(280, 262, 0.7, { flip: true, top: '#c4688a' })}`, { seed: 121, sky: 'indoor' }),
     pages: [
       {
         en: 'A kind shoemaker and his wife were very poor. One evening, the shoemaker had leather for only one pair of shoes.',
@@ -382,7 +382,7 @@ STORIES.push(
           ${eRoom(300)}
           ${eTable(200, 262, 1.5)}
           <rect x="175" y="198" width="50" height="6" rx="2" fill="#a0693a"/>
-          ${eShoemaker(90, 268, 1.2)}${eWife(320, 268, 1.2, { flip: true })}`, { seed: 122 }),
+          ${eShoemaker(90, 268, 1.2)}${eWife(320, 268, 1.2, { flip: true })}`, { seed: 122, sky: 'indoor' }),
       },
       {
         en: 'He cut the leather and left it on his table. "I will finish the shoes in the morning," he said. Then he went to bed.',
@@ -390,32 +390,32 @@ STORIES.push(
         art: scene(`
           ${eRoom(300)}
           ${eTable(120, 262, 1.5)}<rect x="95" y="198" width="50" height="6" rx="2" fill="#a0693a"/>
-          ${bed(290, 262, 1.5, '#7c8fd1')}`, { seed: 123 }),
+          ${bed(290, 262, 1.5, '#7c8fd1')}`, { seed: 123, sky: 'indoor' }),
       },
       {
         en: 'In the morning, a pair of beautiful shoes sat on the table. Every stitch was perfect. "Who made these?" asked the shoemaker.',
         zh: '早上，桌上放著一雙漂亮的鞋子。每一針都縫得好完美。「這是誰做的呢？」鞋匠問。',
         art: scene(`
-          ${eRoom(300)}
+          ${eRoom(300, true)}
           ${eTable(230, 262, 1.6)}${shoe(205, 203, 1.8)}${shoe(250, 203, 1.8)}
-          ${eShoemaker(110, 268, 1.2, { arms: 'up' })}${eDay}`, { seed: 124, showMoon: false }),
+          ${eShoemaker(110, 268, 1.2, { arms: 'up' })}`, { seed: 124, sky: 'indoor', showMoon: false }),
       },
       {
         en: 'That day, a kind man bought the shoes and paid well. Now the shoemaker could buy leather for two pairs of shoes.',
         zh: '那天，一位好心的先生買了這雙鞋，還給了很多錢。現在鞋匠可以買做兩雙鞋的皮革了。',
         art: scene(`
-          ${eRoom(300)}
+          ${eRoom(300, true)}
           ${eShoemaker(110, 268, 1.2, { arms: 'out' })}
           ${person(250, 268, 1.2, { adult: true, dress: false, hat: 'crown', top: '#7c8fd1', flip: true, arms: 'out' })}
-          <circle cx="180" cy="218" r="8" fill="${C.gold}"/>${eDay}`, { seed: 125 }),
+          <circle cx="180" cy="218" r="8" fill="${C.gold}"/>`, { seed: 125, sky: 'indoor' }),
       },
       {
         en: 'Again he cut the leather at night. Again, in the morning, the shoes were finished! This happened day after day, and the shop became busy and happy.',
         zh: '他又在晚上裁好皮革。到了早上，鞋子又做好了！一天又一天都是這樣，鞋店變得忙碌又快樂。',
         art: scene(`
-          ${eRoom(300)}
+          ${eRoom(300, true)}
           ${eTable(120, 262, 1.5)}${shoe(100, 203, 1.6)}${shoe(140, 203, 1.6, '#7c8fd1')}
-          ${eTable(280, 262, 1.5)}${shoe(260, 203, 1.6, '#8fd18f')}${shoe(300, 203, 1.6, '#f2c14e')}${shoe(335, 203, 1.4)}${eDay}`, { seed: 126, showMoon: false }),
+          ${eTable(280, 262, 1.5)}${shoe(260, 203, 1.6, '#8fd18f')}${shoe(300, 203, 1.6, '#f2c14e')}${shoe(335, 203, 1.4)}`, { seed: 126, sky: 'indoor', showMoon: false }),
       },
       {
         en: 'One night, the wife said, "Let us stay up and see who is helping us." They hid behind a curtain and waited quietly.',
@@ -424,7 +424,7 @@ STORIES.push(
           ${eRoom(310)}
           ${eTable(120, 262, 1.5)}<rect x="95" y="198" width="50" height="6" rx="2" fill="#a0693a"/>
           <rect x="250" y="40" width="150" height="230" fill="#9a4a5a"/><path d="M250,40 Q290,150 250,270" stroke="#7a3a48" stroke-width="3" fill="none"/>
-          ${eShoemaker(290, 268, 1.1, { flip: true })}${eWife(340, 268, 1.1, { flip: true })}`, { seed: 127 }),
+          ${eShoemaker(290, 268, 1.1, { flip: true })}${eWife(340, 268, 1.1, { flip: true })}`, { seed: 127, sky: 'indoor' }),
       },
       {
         en: 'At midnight, two tiny elves came in. Their clothes were old and torn. They sat on the table and sewed, tap, tap, tap, very fast.',
@@ -433,17 +433,17 @@ STORIES.push(
           ${eRoom(310)}
           ${eTable(200, 262, 1.8)}
           ${eElf(170, 194, 0.55)}${eElf(240, 194, 0.55, { flip: true, top: '#c4688a' })}
-          ${shoe(205, 194, 1.2)}`, { seed: 128 }),
+          ${shoe(205, 194, 1.2)}`, { seed: 128, sky: 'indoor' }),
       },
       {
         en: 'In the morning, the wife said, "The elves helped us. Let us thank them." She made tiny coats and hats, and the shoemaker made tiny shoes.',
         zh: '早上，太太說：「是小精靈幫了我們。我們來謝謝他們吧。」她做了小小的外套和帽子，鞋匠做了小小的鞋子。',
         art: scene(`
-          ${eRoom(310)}
+          ${eRoom(310, true)}
           ${eTable(200, 262, 1.8)}
           <path d="M165,200 l8,-14 l8,14 Z" fill="#c4688a"/><path d="M195,200 l8,-14 l8,14 Z" fill="#5a9a5a"/>${shoe(235, 200, 0.7)}${shoe(250, 200, 0.7, '#7c8fd1')}
           ${eWife(90, 268, 1.2, { arms: 'out' })}
-          ${eShoemaker(320, 268, 1.2, { flip: true, arms: 'out' })}${eDay}`, { seed: 129, showMoon: false }),
+          ${eShoemaker(320, 268, 1.2, { flip: true, arms: 'out' })}`, { seed: 129, sky: 'indoor', showMoon: false }),
       },
       {
         en: 'That night, the elves found the little clothes. They put them on and laughed with joy. Then they danced out of the door and never came back.',
@@ -452,7 +452,7 @@ STORIES.push(
           ${eRoom(310)}
           ${eTable(110, 262, 1.5)}
           ${eElf(220, 262, 0.8, { arms: 'up', top: '#c4688a' })}${eElf(290, 262, 0.8, { arms: 'up', flip: true })}
-          <text x="240" y="130" font-size="22" fill="${C.star}" font-family="sans-serif">&#9733;</text><text x="300" y="150" font-size="18" fill="${C.star}" font-family="sans-serif">&#9733;</text>`, { seed: 130 }),
+          <text x="240" y="130" font-size="22" fill="${C.star}" font-family="sans-serif">&#9733;</text><text x="300" y="150" font-size="18" fill="${C.star}" font-family="sans-serif">&#9733;</text>`, { seed: 130, sky: 'indoor' }),
       },
       {
         en: 'The shoemaker and his wife were never poor again. They smiled and snuggled into their warm bed. Good night.',
@@ -462,7 +462,7 @@ STORIES.push(
           ${bed(200, 262, 2.0, '#e58fa3')}
           <g transform="translate(195 200) rotate(-90)">${eShoemaker(0, 0, 0.8, { eyes: 'closed' })}</g>
           <g transform="translate(265 200) rotate(-90)">${eWife(0, 0, 0.8, { eyes: 'closed' })}</g>
-          <rect x="150" y="199" width="158" height="42" rx="10" fill="#e58fa3"/>`, { seed: 131 }),
+          <rect x="150" y="199" width="158" height="42" rx="10" fill="#e58fa3"/>`, { seed: 131, sky: 'indoor' }),
       },
     ],
   },
