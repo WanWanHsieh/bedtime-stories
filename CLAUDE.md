@@ -36,6 +36,7 @@
 - 背景依故事情節設計，不要每篇都是夜空：`scene(content, { sky })` 可選 day / dusk / night / indoor / underwater / snow（`node preview.js out.png skies` 可看樣子）
 - 白天用亮色：`ground(y, C.grassDay)`、`tree(x, y, s, C.treeDay)`；只有故事真的發生在晚上才用 night
 - 故事結尾不一定要睡覺或晚安，照故事自然的結局收尾
+- 改了插畫後，除了 `preview.js` 總覽圖，也要在網站閱讀頁實際截圖確認（3.4 版曾因漸層 id 重複，封面正常但故事頁天空變透明成夜色）。SVG 裡的 id 每張圖都要不同
 
 ## 每日新故事（使用者選的方案：一次寫好一批、每天自動解鎖，不每天花 token）
 - 故事加 `release: 'YYYY-MM-DD'`，到那天（裝置當地日期）才出現在書架；最近 7 天上架的會出現在書架最上面的「最新故事」，3 天內的有 NEW 標籤
