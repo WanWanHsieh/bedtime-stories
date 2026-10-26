@@ -187,6 +187,40 @@ function highlight(charIndex) {
   });
 }
 
+// 整句 mode: the whole sentence is lit, everything before it on the page keeps the read color.
+function highlightSentence(c) {
+  const end = c.start + [...c.text].length;
+  if (c.lang === 'zh') {
+    for (const el of $('zh-text').querySelectorAll('.c')) {
+      const i = +el.dataset.i;
+      el.classList.toggle('on', i >= c.start && i < end);
+      el.classList.toggle('read', i < c.start);
+    }
+  } else {
+    for (const w of $('en').querySelectorAll('.w')) {
+      const s = +w.dataset.s;
+      w.classList.toggle('on', s >= c.start && s < c.start + c.text.length);
+      w.classList.toggle('read', s < c.start);
+    }
+  }
+}
+
+// ?debug=1 shows what the voice reports (start, word positions, end) at the bottom of the
+// page, to diagnose read-along drift on a particular phone.
+const DEBUG = new URLSearchParams(location.search).get('debug') === '1';
+function dlog(msg) {
+  if (!DEBUG) return;
+  let box = document.getElementById('debug-log');
+  if (!box) {
+    box = document.createElement('pre');
+    box.id = 'debug-log';
+    box.className = 'debug-log';
+    document.body.appendChild(box);
+  }
+  box.textContent = (box.textContent + msg + '\n').split('\n').slice(-40).join('\n');
+  box.scrollTop = box.scrollHeight;
+}
+
 function highlightZh(start, len, readFrom = start) {
   for (const c of $('zh-text').querySelectorAll('.c')) {
     const i = +c.dataset.i;
@@ -286,8 +320,14 @@ function speakChunks(list, i, token) {
   // Characters speak a little higher and livelier than the calm narrator.
   const u = c.quoted ? makeUtterance(sayText(c), rate * 1.05, 1.2, c.lang) : makeUtterance(sayText(c), rate, 0.95, c.lang);
   clearHighlight();
-  if (zh) highlightZh(c.start, 1, 0);
+  // 整句 mode lights the whole sentence being read: its start and end are exact, so it never
+  // drifts on voices whose word positions are off (as on some phones).
+  const byWord = $('hl').value !== 'sentence';
+  if (!byWord) highlightSentence(c);
+  else if (zh) highlightZh(c.start, 1, 0);
   else highlight(c.start);
+  dlog(`▶ ${c.lang} ${u.voice ? u.voice.name : '(default)'} rate ${rate.toFixed(2)} 「${c.text.slice(0, 24)}」`);
+  const t0 = performance.now();
   // Many voices (Edge online voices, Google voices) never report word boundaries, so the
   // highlight moves on an estimated schedule until the voice reports real positions.
   // The schedule starts when the voice actually starts talking, not when it is asked to.
@@ -299,12 +339,14 @@ function speakChunks(list, i, token) {
   const startEstimate = () => {
     if (started || token !== state.token) return;
     started = performance.now();
-    if (!reported) timers = estimateHighlight(c, rate, token);
+    if (!reported && byWord) timers = estimateHighlight(c, rate, token);
   };
-  u.onstart = startEstimate;
+  u.onstart = () => { dlog(`  start +${Math.round(performance.now() - t0)}ms`); startEstimate(); };
   const noStartEvent = setTimeout(startEstimate, 600);
   u.onboundary = (e) => {
+    dlog(`  +${Math.round(performance.now() - t0)}ms ${e.name} ${e.charIndex}/${e.charLength ?? '-'} 「${c.text.substr(e.charIndex, e.charLength || 2)}」`);
     if (token !== state.token || e.name === 'sentence') return;
+    if (!byWord) { if (!reported) { reported = true; markPrecise($(zh ? 'zh-voice' : 'voice').value); } return; }
     const now = performance.now();
     if (!started) started = now;
     if (!reported) {
@@ -352,9 +394,9 @@ function speakChunks(list, i, token) {
     const pause = next && next.lang !== c.lang ? 800 : !c.quoted && SPLIT[c.lang].end.test(c.text) ? 450 : 180;
     setTimeout(() => speakChunks(list, i + 1, token), pause);
   };
-  u.onend = () => finish(false);
+  u.onend = () => { dlog(`  end +${Math.round(performance.now() - t0)}ms`); finish(false); };
   // Online voices sometimes fail mid-story (network); carry on with the next sentence.
-  u.onerror = () => finish(true);
+  u.onerror = (e) => { dlog(`  error ${e && e.error}`); finish(true); };
   // Chrome can garbage-collect an utterance that nothing refers to while it is speaking, and
   // then its events (word positions, end) never arrive.
   state.utterance = u;
@@ -616,7 +658,7 @@ $('sync-close').onclick = () => {
   save('syncTipClosed', '1');
 };
 
-for (const id of ['rate', 'auto', 'lang', 'bpmf']) {
+for (const id of ['rate', 'auto', 'lang', 'bpmf', 'hl']) {
   const el = $(id);
   const saved = load(id, null);
   if (el.type === 'checkbox') {
