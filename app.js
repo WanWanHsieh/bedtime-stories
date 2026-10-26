@@ -335,7 +335,33 @@ function speakChunks(list, i, token) {
   const steps = [];
   let reported = false;
   let started = 0;
-  let lastWord = null;
+  // iPhone voices report positions in bursts (several words within a few ms, then nothing for
+  // half a second), so reported words wait in a queue and are shown one after another, each
+  // held for about as long as it takes to say; a report that comes later than that is shown
+  // right away.
+  const queue = [];
+  let shownUntil = 0;
+  let pumpTimer = null;
+  let lastReport = -1e9;
+  let catchUp = false;
+  const hanCount = (s) => [...s].filter((ch) => /\p{Script=Han}/u.test(ch)).length;
+  const wordTime = (w) => zh
+    ? hanCount(w.text) * pace.zhChar / rate
+    : (90 + 62 * w.text.replace(/[^A-Za-z]/g, '').length) * pace.en / rate;
+  const pump = () => {
+    pumpTimer = null;
+    if (token !== state.token || !queue.length) return;
+    const now = performance.now();
+    if (now < shownUntil) { pumpTimer = setTimeout(pump, shownUntil - now); return; }
+    const w = queue.shift();
+    if (zh) stepZh(c, w.i, w.len, rate, token, steps);
+    else highlight(c.start + w.i);
+    // Slightly shorter than the estimate, so the highlight never lags behind the voice; when
+    // catching up on a backlog, move on quickly.
+    shownUntil = now + (catchUp ? 120 : wordTime(w) * 0.85);
+    if (!queue.length) catchUp = false;
+    if (queue.length) pumpTimer = setTimeout(pump, shownUntil - now);
+  };
   const startEstimate = () => {
     if (started || token !== state.token) return;
     started = performance.now();
@@ -354,29 +380,47 @@ function speakChunks(list, i, token) {
       timers.forEach(clearTimeout);
       markPrecise($(zh ? 'zh-voice' : 'voice').value);
     }
-    if (zh) {
-      // Learn this voice's speed from the gap since the previous word (gaps with punctuation
-      // include a pause, so they are skipped).
-      if (lastWord) {
-        const between = c.text.slice(lastWord.i, e.charIndex);
-        const n = [...between].length;
-        if (n > 0 && !/[，。！？、；：「」]/.test(between)) {
-          pace.zhChar = clamp(0.5 * pace.zhChar + 0.5 * ((now - lastWord.t) / n) * rate, 90, 420);
-          savePace();
-        }
-      }
-      lastWord = { t: now, i: e.charIndex };
-      stepZh(c, e.charIndex, e.charLength || 1, rate, token, steps);
-    } else highlight(c.start + e.charIndex);
+    const len = e.charLength || (zh ? 1 : (c.text.slice(e.charIndex).match(/^\S+/) || [''])[0].length);
+    const text = c.text.substr(e.charIndex, len);
+    // Some voices report punctuation (「，」「。」) as words; there is nothing to light up.
+    if (!/[\p{Script=Han}A-Za-z0-9]/u.test(text)) return;
+    // A report that comes on its own is shown at once (voices with good timing stay exact);
+    // only reports arriving in the same burst are spread out.
+    const inBurst = now - lastReport < 80;
+    lastReport = now;
+    // If words from the last burst are still waiting, the voice is already past them: show them
+    // quickly instead of skipping, then this one.
+    if (!inBurst) {
+      catchUp = queue.length > 0;
+      shownUntil = 0;
+      clearTimeout(pumpTimer);
+      pumpTimer = null;
+    }
+    queue.push({ i: e.charIndex, len, text });
+    if (!pumpTimer) pump();
   };
   let finished = false;
   const finish = (failed) => {
     if (finished) return;
     finished = true;
     clearTimeout(noStartEvent);
+    clearTimeout(pumpTimer);
     timers.forEach(clearTimeout);
     steps.forEach(clearTimeout);
     if (token !== state.token) return;
+    // With word reports, learn this voice's speed from how long the whole sentence took (the
+    // report times themselves are too bunched up on phones to measure from).
+    if (reported && started && !failed && byWord) {
+      const took = performance.now() - started;
+      if (zh) {
+        const units = hanCount(c.text) + 0.9 * (c.text.match(/[，、；：]/g) || []).length;
+        if (units >= 4) pace.zhChar = clamp(0.6 * pace.zhChar + 0.4 * (took * rate / units), 90, 420);
+      } else {
+        const est = schedule(c, rate).total;
+        if (est > 300) pace.en = clamp(pace.en * (0.6 + 0.4 * (took / est)), 0.4, 3);
+      }
+      savePace();
+    }
     // Without word reports, compare how long the sentence really took with the estimate and
     // adjust, so the estimated highlight keeps in step with this voice from now on.
     if (!reported && started && !failed) {
