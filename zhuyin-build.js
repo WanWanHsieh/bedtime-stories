@@ -49,6 +49,8 @@ const TW = {
   著: 'zhe0', 得: 'de0', 還: 'hai2', 和: 'he2',
   // Noun suffix 子 (兔子, 襪子...) is neutral. Add a FIX for words where 子 is not a suffix (王子 → zi3).
   子: 'zi0', 熟: 'shou2', 間: 'jian1', 幾: 'ji3', 喔: 'o1', 髮: 'fa3', 嚇: 'xia4', 為: 'wei4', 莖: 'jing1', 誼: 'yi2', 車: 'che1', 嘎: 'ga1', 姊: 'jie3', 蘋: 'ping2',
+  // Measure word 個 (一個、這個、每個) is neutral in Taiwan textbooks. Add a FIX for 個子／個性 (ge4).
+  個: 'ge0',
 };
 
 const INITIALS = { b: 'ㄅ', p: 'ㄆ', m: 'ㄇ', f: 'ㄈ', d: 'ㄉ', t: 'ㄊ', n: 'ㄋ', l: 'ㄌ', g: 'ㄍ', k: 'ㄎ', h: 'ㄏ', j: 'ㄐ', q: 'ㄑ', x: 'ㄒ', zh: 'ㄓ', ch: 'ㄔ', sh: 'ㄕ', r: 'ㄖ', z: 'ㄗ', c: 'ㄘ', s: 'ㄙ' };
