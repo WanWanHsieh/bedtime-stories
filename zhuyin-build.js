@@ -6,6 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const { pinyin } = require('pinyin-pro');
+// (一/不 tone changes are applied by sandhi() below, not by pinyin-pro.)
 
 const FIX = {
   睡著: 'shui4 zhao2', 著急: 'zhao2 ji2', 看著: 'kan4 zhe0', 抱著: 'bao4 zhe0', 想著: 'xiang3 zhe0',
@@ -86,6 +87,33 @@ function toZhuyin(py) {
   return t === 0 || t === 5 ? '˙' + body : body + TONES[t];
 }
 
+// Taiwan school books mark 一 and 不 with the tone actually spoken (變調), e.g. 一個 ㄧˊ˙ㄍㄜ,
+// 一天 ㄧˋ, 不要 ㄅㄨˊ. A neutral-tone syllable counts by its own tone (個 is fourth).
+const NUMERALS = new Set([...'一二三四五六七八九十百千萬零兩第']);
+const isHan = (ch) => ch && /\p{Script=Han}/u.test(ch);
+
+function sandhi(chars, syl) {
+  const toneOf = (j) => {
+    const t = +syl[j].slice(-1);
+    return t === 0 || t === 5 ? +pinyin(chars[j], { toneType: 'num', type: 'array' })[0].slice(-1) : t;
+  };
+  chars.forEach((ch, i) => {
+    if (ch !== '一' && ch !== '不') return;
+    const prev = chars[i - 1];
+    const next = chars[i + 1];
+    // 看一看、好不好: the middle syllable is neutral. Not in 一步一步 / 一個一個, which repeat
+    // "一 + word" and change tone as usual.
+    if (isHan(prev) && prev === next && chars[i - 2] !== '一') { syl[i] = ch === '一' ? 'yi0' : 'bu0'; return; }
+    if (ch === '一') {
+      // Alone, last, before punctuation, or in a number (第一、十一): first tone.
+      if (!isHan(next) || NUMERALS.has(prev)) { syl[i] = 'yi1'; return; }
+      syl[i] = toneOf(i + 1) === 4 ? 'yi2' : 'yi4';
+    } else {
+      syl[i] = isHan(next) && toneOf(i + 1) === 4 ? 'bu2' : 'bu4';
+    }
+  });
+}
+
 function annotate(text) {
   const syl = pinyin(text, { toneType: 'num', type: 'array', toneSandhi: false });
   const chars = [...text];
@@ -98,6 +126,7 @@ function annotate(text) {
       if (p.every((c, k) => chars[i + k] === c)) f.forEach((x, k) => (syl[i + k] = x));
     }
   }
+  sandhi(chars, syl);
   return chars.map((ch, i) => {
     if (!/\p{Script=Han}/u.test(ch)) return '';
     return toZhuyin(syl[i]);
