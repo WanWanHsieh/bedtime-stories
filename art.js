@@ -180,9 +180,14 @@ function backdrop(sky, seed, showMoon) {
   return '';
 }
 
+// Every scene gets its own gradient id. Shared ids broke the reader: the shelf (hidden while
+// reading) holds covers with the same id, the page's url(#id) resolved to the hidden one,
+// and a gradient inside display:none is not painted, so the sky showed the dark page behind.
+let sceneCount = 0;
+
 function scene(content, { seed = 1, showMoon = true, sky = 'night' } = {}) {
   const [top, bottom] = SKIES[sky] || SKIES.night;
-  const id = `sky-${SKIES[sky] ? sky : 'night'}`;
+  const id = `sky-${SKIES[sky] ? sky : 'night'}-${++sceneCount}`;
   return `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" role="img" preserveAspectRatio="xMidYMid slice">
     <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient></defs>
