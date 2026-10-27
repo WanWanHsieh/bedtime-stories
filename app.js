@@ -10,6 +10,41 @@ function save(key, value) {
   try { localStorage.setItem(key, value); } catch {}
 }
 
+// ---------- Reader count ----------
+// Each open page sends an anonymous random id to bedtime_ping() (stats.js): once as a visit,
+// then every minute as "still here". Shown under the shelf as online now / readers so far.
+// Nothing personal is sent, and the page works the same if the counter is unreachable.
+function visitorId() {
+  let id = load('visitor', '');
+  if (!/^[0-9a-f-]{36}$/.test(id)) {
+    id = crypto.randomUUID ? crypto.randomUUID()
+      : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, (d) => (d ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (d / 4)))).toString(16));
+    save('visitor', id);
+  }
+  return id;
+}
+
+let firstPing = true;
+async function ping() {
+  if (typeof STATS === 'undefined' || document.hidden) return;
+  try {
+    const res = await fetch(`${STATS.url}/rest/v1/rpc/bedtime_ping`, {
+      method: 'POST',
+      headers: { apikey: STATS.key, Authorization: `Bearer ${STATS.key}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ v: visitorId(), new_visit: firstPing }),
+    });
+    if (!res.ok) return;
+    firstPing = false;
+    const s = await res.json();
+    $('reader-stats').innerHTML =
+      `<span class="dot"></span>目前 <b>${s.online}</b> 人在看故事　·　累積 <b>${s.visitors}</b> 位小讀者`;
+    $('reader-stats').hidden = false;
+  } catch {}
+}
+ping();
+setInterval(ping, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) ping(); });
+
 // ---------- Daily release ----------
 // Stories with a `release` date ('YYYY-MM-DD') appear on that day (the device's local date).
 // ?preview=all shows them early, for checking before they go live.

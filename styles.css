@@ -108,6 +108,15 @@ button { font: inherit; cursor: pointer; }
 .settings select { font: inherit; padding: 4px 6px; border-radius: 8px; max-width: 200px; }
 .chk input { width: 18px; height: 18px; }
 .voice-tip { flex-basis: 100%; font-family: 'Noto Sans TC', sans-serif; font-size: 14px; color: var(--muted); }
+.reader-stats {
+  margin: 8px 0 24px; text-align: center; color: var(--muted);
+  font-family: 'Noto Sans TC', sans-serif; font-size: 14px; font-variant-numeric: tabular-nums;
+}
+.reader-stats .dot {
+  display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px;
+  background: #5fd38a; box-shadow: 0 0 0 3px rgba(95,211,138,.2); vertical-align: 1px;
+}
+.reader-stats b { color: var(--text); font-weight: 500; }
 .debug-log {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 9; max-height: 38vh; overflow: auto; margin: 0;
   padding: 8px max(10px, env(safe-area-inset-right, 0px)) max(8px, env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px));
