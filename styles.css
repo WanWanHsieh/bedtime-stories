@@ -227,7 +227,7 @@ button { font: inherit; cursor: pointer; }
 .all-zh { font-family: 'Noto Sans TC', sans-serif; color: var(--muted); font-size: 15px; line-height: 1.6; min-width: 0; }
 
 .the-end { position: fixed; inset: 0; background: rgba(10,14,30,.75); display: grid; place-items: center; padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
-.end-card { background: var(--panel); border-radius: 24px; padding: 32px 28px; text-align: center; max-width: 340px; width: 100%; }
+.end-card { background: var(--panel); border-radius: 24px; padding: 32px 28px; text-align: center; max-width: 340px; width: 100%; max-height: 100%; overflow-y: auto; }
 .end-moon { font-size: 56px; }
 .end-card h2 { margin: 8px 0 4px; color: var(--accent); font-size: 32px; }
 .end-card p { color: var(--muted); margin: 0 0 20px; font-family: 'Noto Sans TC', sans-serif; }
@@ -235,6 +235,55 @@ button { font: inherit; cursor: pointer; }
 .pill { border: 0; border-radius: 999px; padding: 10px 20px; background: var(--accent); color: var(--accent-ink); font-weight: 700; }
 .pill.ghost { background: transparent; color: var(--text); box-shadow: inset 0 0 0 2px var(--muted); }
 
+/* Sticker book */
+.stk-btn {
+  margin-top: 14px; border: 0; border-radius: 999px; padding: 8px 16px; background: var(--panel); color: var(--text);
+  font-family: 'Noto Sans TC', sans-serif; font-size: 15px; display: inline-flex; align-items: center; gap: 6px;
+}
+.stk-btn-icon { color: var(--accent); font-size: 17px; }
+#stk-btn-n { color: var(--muted); font-variant-numeric: tabular-nums; }
+.stk-tip { color: var(--muted); font-family: 'Noto Sans TC', sans-serif; font-size: 14px; line-height: 1.6; margin: 12px 0; }
+.badges { display: flex; gap: 10px; overflow-x: auto; padding: 4px 0 8px; scrollbar-width: none; }
+.badges::-webkit-scrollbar { display: none; }
+.badge {
+  flex: none; width: 76px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px;
+  border-radius: 16px; background: var(--panel); text-align: center;
+  font-family: 'Noto Sans TC', sans-serif; font-size: 12px; color: var(--muted); line-height: 1.3;
+}
+.badge-icon { font-size: 26px; filter: grayscale(1); opacity: .35; }
+.badge.on { color: var(--text); box-shadow: inset 0 0 0 2px var(--accent); }
+.badge.on .badge-icon { filter: none; opacity: 1; }
+.stk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 12px; padding: 12px 0 8px; }
+.stk {
+  border: 0; background: none; color: var(--text); padding: 0; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  font-family: 'Noto Sans TC', sans-serif; text-align: center;
+}
+.stk-name { font-size: 14px; line-height: 1.3; }
+.stk-need { font-size: 12px; color: var(--muted); line-height: 1.3; }
+.stk-pic { position: relative; width: 100%; max-width: 110px; aspect-ratio: 1; border-radius: 50%; background: var(--panel); }
+.stk-pic.big { max-width: 150px; width: 150px; margin: 0 auto 12px; }
+.stk-pic svg, .stk-cover svg { position: absolute; inset: 8%; width: 84%; height: 84%; }
+.stk-cover { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; }
+.stk-cover svg { inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* Not yet heard: a faint outline to guess from. Half: grey with the left half in colour. */
+.stk-pic.locked svg { filter: brightness(0) invert(1); opacity: .14; }
+.stk-pic.half > svg, .stk-pic.half > .stk-cover { filter: grayscale(1); opacity: .45; }
+.stk-color { position: absolute; inset: 0; clip-path: inset(0 50% 0 0); }
+.stk-pic.full { background: radial-gradient(circle at 50% 35%, #dbe8ff, #8fb0ea); box-shadow: 0 0 0 3px #fff, 0 6px 16px rgba(0,0,0,.35); }
+.stk-pic.full svg { filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff); }
+.stk-star {
+  position: absolute; right: -2px; top: -2px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--accent); color: var(--accent-ink); font-size: 15px; box-shadow: 0 2px 6px rgba(0,0,0,.3);
+}
+.end-sticker p { margin: 0 0 18px; line-height: 1.6; }
+.end-sticker p.stk-new { color: var(--accent); font-weight: 500; }
+.end-sticker .stk-pic.full, .stk-pop .stk-pic.full { animation: stk-in .7s cubic-bezier(.3,1.6,.5,1); }
+@keyframes stk-in { from { transform: scale(.2) rotate(-25deg); opacity: 0; } }
+.stk-pop { position: fixed; inset: 0; z-index: 8; background: rgba(10,14,30,.75); display: grid; place-items: center; padding: 16px; }
+.stk-pop-card { background: var(--panel); border-radius: 24px; padding: 28px 24px; text-align: center; max-width: 340px; width: 100%; max-height: 100%; overflow-y: auto; }
+.end-card .stk-pic:not(.full), .stk-pop-card .stk-pic:not(.full) { background: var(--bg); }
+.stk-pop-card p { font-family: 'Noto Sans TC', sans-serif; line-height: 1.6; margin: 0 0 18px; }
+
 @media (prefers-reduced-motion: reduce) {
-  .twinkle, .glow, .art svg { animation: none; }
+  .twinkle, .glow, .art svg, .stk-pic { animation: none !important; }
 }

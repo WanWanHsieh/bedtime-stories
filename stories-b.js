@@ -22,6 +22,8 @@ STORIES.push(...(() => {
     <circle cx="12" cy="-2" r="5" fill="#3a4a3a"/>
     <circle cx="14" cy="-3" r="1.4" fill="${C.cream}"/>
     <path d="M13,-6 q4,-8 9,-8" stroke="#3a4a3a" stroke-width="1.5" fill="none"/></g>`;
+  // The sticker book (stickers.js) draws these two as well.
+  Object.assign(globalThis, { bSock: sock, bLitFly: litFly });
   const frog = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})">
     <ellipse cx="0" cy="-10" rx="16" ry="11" fill="#5fae5a"/>
     <circle cx="-8" cy="-22" r="6" fill="#5fae5a"/><circle cx="8" cy="-22" r="6" fill="#5fae5a"/>

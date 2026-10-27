@@ -22,6 +22,7 @@
     <header class="shelf-head">
       <h1>Bedtime Stories</h1>
       <p class="sub">睡前英文故事 · 點一本書開始</p>
+      <button id="stk-btn" class="stk-btn"><span class="stk-btn-icon" aria-hidden="true">★</span>我的貼紙簿 <span id="stk-btn-n"></span></button>
     </header>
     <div id="cats-sentinel"></div>
     <div id="cats-bar" class="cats-bar">
@@ -29,6 +30,19 @@
     </div>
     <div id="books"></div>
     <p id="reader-stats" class="reader-stats" hidden></p>
+  </main>
+
+  <main id="stickers" class="view" hidden>
+    <div class="topbar">
+      <button id="stk-home" class="icon-btn" aria-label="回書架"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12 H6 M11 6 L5 12 L11 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div class="title-wrap">
+        <div class="r-title">我的貼紙簿</div>
+        <div id="stk-count" class="r-progress"></div>
+      </div>
+    </div>
+    <p class="stk-tip">每個故事用英文和中文各聽完一次，就能收集故事主角的全彩貼紙。只聽完一種語言，貼紙會先亮一半。選「中英文」模式聽一次就兩種都算。</p>
+    <div id="badges" class="badges"></div>
+    <div id="stk-list"></div>
   </main>
 
   <main id="reader" class="view" hidden>
@@ -74,7 +88,7 @@
         <p>電腦用 Edge 瀏覽器開，選名稱有「Natural」的聲音最自然。</p>
         <p>聲音名稱後面有 ✓ 的，會告訴網頁唸到哪個字，跟讀最準（用過一次後才會標上）。標「跟讀較不準」的聲音（例如 Chrome 的 Google 聲音）不會回報位置，跟讀只能估算。</p>
       </details>
-      <div class="version">版本 3.10（2026-10-27）</div>
+      <div class="version">版本 4.0（2026-10-27）</div>
     </div>
 
     <figure id="art" class="art"></figure>
@@ -132,13 +146,26 @@
         <div class="end-moon">🌙</div>
         <h2>The End</h2>
         <p>晚安，做個好夢</p>
+        <div id="end-sticker" class="end-sticker"></div>
         <div class="end-actions">
           <button id="again" class="pill">再聽一次</button>
           <button id="back-shelf" class="pill ghost">回書架</button>
+          <button id="end-book" class="pill ghost">貼紙簿</button>
         </div>
       </div>
     </div>
   </main>
+
+  <div id="stk-pop" class="stk-pop" hidden>
+    <div class="stk-pop-card">
+      <div id="stk-pop-pic"></div>
+      <p id="stk-pop-text"></p>
+      <div class="end-actions">
+        <button id="stk-pop-book" class="pill">看貼紙簿</button>
+        <button id="stk-pop-ok" class="pill ghost">好</button>
+      </div>
+    </div>
+  </div>
 
   <script src="art.js"></script>
   <script src="art-people.js"></script>
@@ -157,6 +184,7 @@
   <script src="stories-l.js"></script>
   <script src="stories-m.js"></script>
   <script src="categories.js"></script>
+  <script src="stickers.js"></script>
   <script src="dict.js"></script>
   <script src="dict-a.js"></script>
   <script src="dict-b.js"></script>

@@ -47,6 +47,14 @@
 ## 新增故事
 在 `stories.js` 的 `STORIES` 陣列加一筆；插畫優先重用 `art.js` 元件。
 故事裡出現的新單字都要補進 `dict.js`（含過去式、複數等變化形）。
+每個新故事都要在 `stickers.js` 加一張貼紙（主角＋中文名稱），`node check.js` 會檢查漏掉的。
+
+## 貼紙簿（使用者要求的收集活動）
+- 每個故事一張主角貼紙：每一頁都用英文聽完 → 亮一半；中文也聽完 → 全彩＋星星（「中英文」模式一次算兩種）。要真的播放朗讀聽完那一頁才算，手動翻頁不算
+- 紀錄只存在裝置瀏覽器（localStorage `heard`），不用登入，換裝置不會同步
+- 書架上方「我的貼紙簿 n / N」按鈕，網址 `#stickers`；依書架分類排列，還沒聽的是剪影＋「？？？」；每日解鎖的新故事自動多一格（只列已上架的）
+- 徽章：集滿 5/10/20/30/50 張（`STICKER_BADGES`），以及某分類全收集
+- 貼紙畫在任何位置都可以，畫面會自動裁切置中；畫完用 `?preview=all#stickers` 檢查（可在 console 把 `heard` 設成全部聽完再 `renderStickers()`）
 
 ## 發布
 - 正式網址：https://bedtime-stories-6qhd.onrender.com （Render Static Site，Blueprint `render.yaml`；push 到 GitHub `WanWanHsieh/bedtime-stories` main 就自動部署，push 前先問使用者）

@@ -126,12 +126,148 @@ window.addEventListener('scroll', updateStuck, { passive: true });
 // A reload or returning from a story can restore the scroll position without a scroll event.
 window.addEventListener('pageshow', updateStuck);
 
+// ---------- Sticker book ----------
+// Pages heard all the way through, per story and language, kept on this device:
+// { storyId: { en: [page numbers], zh: [...] } }. Every page in English → half a sticker,
+// every page in Chinese as well → the full-colour sticker.
+let heard = {};
+try { heard = JSON.parse(load('heard', '{}')) || {}; } catch {}
+
+function stickerState(story) {
+  const h = heard[story.id] || {};
+  const n = story.pages.length;
+  // Count only pages the story still has, in case a story is ever shortened.
+  const all = (lang) => (h[lang] || []).filter((i) => i < n).length >= n;
+  const en = all('en');
+  const zh = all('zh');
+  return { en, zh, full: en && zh, level: en + zh };
+}
+
+function markHeard(story, page, mode) {
+  const h = (heard[story.id] ||= {});
+  for (const lang of mode === 'both' ? ['en', 'zh'] : [mode]) {
+    if (!(h[lang] ||= []).includes(page)) h[lang].push(page);
+  }
+  save('heard', JSON.stringify(heard));
+}
+
+const fullCount = () => available().filter((s) => stickerState(s).full).length;
+
+// Stickers are drawn at any size and position; once on screen, each is cropped to its drawing.
+const stickerBoxes = {};
+function stickerSvg(story) {
+  const k = STICKERS[story.id];
+  if (!k) return `<div class="stk-cover">${story.cover}</div>`;
+  return `<svg class="stk-art" data-fit="${story.id}" viewBox="-150 -200 300 300" aria-hidden="true"><g>${k.art()}</g></svg>`;
+}
+function fitStickers(root) {
+  root.querySelectorAll('svg[data-fit]').forEach((svg) => {
+    const id = svg.dataset.fit;
+    let b = stickerBoxes[id];
+    if (!b) {
+      try { b = svg.firstElementChild.getBBox(); } catch { return; }
+      if (!b.width) return;
+      stickerBoxes[id] = b;
+    }
+    const side = Math.max(b.width, b.height) * 1.12;
+    svg.setAttribute('viewBox', `${b.x + b.width / 2 - side / 2} ${b.y + b.height / 2 - side / 2} ${side} ${side}`);
+  });
+}
+
+// A half sticker is a grey copy with the colour copy showing on its left half.
+function stickerPic(story, big = false) {
+  const st = stickerState(story);
+  const cls = st.full ? 'full' : st.level ? 'half' : 'locked';
+  const art = stickerSvg(story);
+  return `<div class="stk-pic ${cls}${big ? ' big' : ''}">${art}${cls === 'half' ? `<div class="stk-color">${art}</div>` : ''}${st.full ? '<span class="stk-star">★</span>' : ''}</div>`;
+}
+
+const stickerName = (story) => STICKERS[story.id]?.name || story.zhTitle;
+
+function updateStickerBtn() {
+  $('stk-btn-n').textContent = `${fullCount()} / ${available().length}`;
+}
+
+function renderStickers() {
+  const stories = available();
+  const n = fullCount();
+  $('stk-count').textContent = `全彩貼紙 ${n} / ${stories.length}`;
+  const groups = CATEGORIES
+    .map((c) => ({ ...c, stories: stories.filter((s) => s.category === c.id) }))
+    .filter((g) => g.stories.length);
+  const done = groups.filter((g) => g.stories.every((s) => stickerState(s).full));
+  $('badges').innerHTML =
+    STICKER_BADGES.map((b) => `
+      <div class="badge${n >= b.n ? ' on' : ''}">
+        <span class="badge-icon">${b.icon}</span>
+        <span class="badge-name">${n >= b.n ? b.name : `集滿 ${b.n} 張`}</span>
+      </div>`).join('') +
+    done.map((g) => `
+      <div class="badge on">
+        <span class="badge-icon">🏅</span>
+        <span class="badge-name">${g.name}全收集</span>
+      </div>`).join('');
+  $('stk-list').innerHTML = groups.map((g) => {
+    const got = g.stories.filter((s) => stickerState(s).full).length;
+    return `
+      <section class="cat-section">
+        <h2 class="cat-title">${g.name}<span>${got} / ${g.stories.length}</span></h2>
+        <div class="stk-grid">${g.stories.map((s) => {
+          const st = stickerState(s);
+          const need = st.full ? '' : st.en ? '還差中文' : st.zh ? '還差英文' : s.zhTitle;
+          return `
+            <button class="stk" data-id="${s.id}">
+              ${stickerPic(s)}
+              <span class="stk-name">${st.level ? stickerName(s) : '？？？'}</span>
+              ${need ? `<span class="stk-need">${need}</span>` : ''}
+            </button>`;
+        }).join('')}</div>
+      </section>`;
+  }).join('');
+  fitStickers($('stk-list'));
+}
+
+$('stk-btn').onclick = () => (location.hash = '#stickers');
+$('stk-home').onclick = () => (location.hash = '');
+$('stk-list').onclick = (e) => {
+  const b = e.target.closest('.stk');
+  if (b) location.hash = `#${b.dataset.id}`;
+};
+
+// What the sticker means after a page was heard; `before` is the state from before that page.
+function stickerNews(story, before) {
+  const st = stickerState(story);
+  const name = `「${stickerName(story)}」`;
+  let text;
+  if (st.full) text = before.full ? `${name}貼紙已經在貼紙簿裡了` : `🎉 得到${name}全彩貼紙！`;
+  else if (st.en) text = `英文聽完了！${name}貼紙亮了一半。把模式換成「中文」再聽一次，就會變全彩`;
+  else if (st.zh) text = `中文聽完了！${name}貼紙亮了一半。把模式換成「英文」再聽一次，就會變全彩`;
+  else text = '每一頁都聽完，就能收集這個故事主角的貼紙';
+  if (st.full && !before.full) {
+    const badge = STICKER_BADGES.find((b) => b.n === fullCount());
+    if (badge) text += `<br>還得到徽章 ${badge.icon}「${badge.name}」！`;
+  }
+  return text;
+}
+
+function showStickerPop(story, before) {
+  $('stk-pop-pic').innerHTML = stickerPic(story, true);
+  $('stk-pop-text').innerHTML = stickerNews(story, before);
+  $('stk-pop').hidden = false;
+  fitStickers($('stk-pop'));
+}
+$('stk-pop-ok').onclick = () => ($('stk-pop').hidden = true);
+$('stk-pop-book').onclick = () => { $('stk-pop').hidden = true; location.hash = '#stickers'; };
+
 function route() {
   stop();
   const m = location.hash.match(/^#([\w-]+)$/);
   const story = m && available().find((s) => s.id === m[1]);
   $('the-end').hidden = true;
   $('all').hidden = true;
+  $('stk-pop').hidden = true;
+  const book = location.hash === '#stickers';
+  $('stickers').hidden = !book;
   if (story) {
     state.story = story;
     state.page = 0;
@@ -139,9 +275,14 @@ function route() {
     $('reader').hidden = false;
     $('r-title').textContent = story.title;
     renderPage();
+  } else if (book) {
+    $('reader').hidden = true;
+    $('shelf').hidden = true;
+    renderStickers();
   } else {
     $('reader').hidden = true;
     $('shelf').hidden = false;
+    updateStickerBtn();
   }
   window.scrollTo(0, 0);
   updateStuck();
@@ -334,6 +475,7 @@ function play() {
   setPlayIcon();
   const p = state.story.pages[state.page];
   const mode = $('lang').value;
+  state.playMode = mode;
   const list = [];
   if (mode !== 'zh') list.push(...chunks(p.en, 'en'));
   if (mode !== 'en' && p.zh) list.push(...chunks(p.zh, 'zh'));
@@ -535,12 +677,25 @@ function estimateHighlight(c, rate, token) {
 
 function pageDone(token) {
   clearHighlight();
-  const last = state.page === state.story.pages.length - 1;
+  const story = state.story;
+  const before = stickerState(story);
+  markHeard(story, state.page, state.playMode);
+  const gained = stickerState(story).level > before.level;
+  const last = state.page === story.pages.length - 1;
   if (last) {
     state.playing = false;
     setPlayIcon();
-    setTimeout(() => { if (token === state.token) $('the-end').hidden = false; }, 800);
-  } else if ($('auto').checked) {
+    setTimeout(() => {
+      if (token !== state.token) return;
+      $('end-sticker').innerHTML = `${stickerPic(story, true)}<p class="${gained ? 'stk-new' : ''}">${stickerNews(story, before)}</p>`;
+      $('the-end').hidden = false;
+      fitStickers($('end-sticker'));
+    }, 800);
+    return;
+  }
+  // Finishing the last page still missing (heard out of order) earns the sticker mid-story.
+  if (gained) showStickerPop(story, before);
+  if ($('auto').checked) {
     // A short pause between pages feels calmer at bedtime.
     setTimeout(() => {
       if (token !== state.token) return;
@@ -692,6 +847,7 @@ $('prev').onclick = () => go(-1);
 $('next').onclick = () => go(1);
 $('home').onclick = () => (location.hash = '');
 $('back-shelf').onclick = () => (location.hash = '');
+$('end-book').onclick = () => (location.hash = '#stickers');
 $('again').onclick = () => {
   $('the-end').hidden = true;
   state.page = 0;
