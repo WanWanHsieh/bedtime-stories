@@ -54,6 +54,7 @@ const STICKERS = {
   'town-and-country-mouse': { name: '城市老鼠與鄉下老鼠', art: () => `${mouse(0, 0, 1.5)}${lTownMouse(80, 0, 1.6, { flip: true })}` },
   'little-red-hen': { name: '小紅母雞', art: () => mHen(0, 0, 1.9) },
   'rumpelstiltskin': { name: '侏儒怪', art: () => mLittleMan(0, 0, 1.7, { arms: 'up' }) },
+  'fox-and-grapes': { name: '想吃葡萄的狐狸', art: () => `${fox(0, 0, 1.4, { pose: 'lookup' })}${nGrapes(55, -95, 1.2)}` },
 };
 
 // Milestone badges for the number of full-colour stickers.
