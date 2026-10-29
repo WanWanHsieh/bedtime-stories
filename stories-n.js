@@ -113,3 +113,64 @@ STORIES.push(
     ],
   },
 );
+
+// A bone, drawn across the dog's mouth when `held`.
+function nBone(x, y, s = 1, tilt = 0) {
+  return `<g transform="translate(${x} ${y}) rotate(${tilt}) scale(${s})" fill="#f6efe0" stroke="#d8ccb2" stroke-width="1">
+    <rect x="-11" y="-3" width="22" height="6" rx="3"/>
+    <circle cx="-12" cy="-3.5" r="4"/><circle cx="-12" cy="3.5" r="4"/><circle cx="12" cy="-3.5" r="4"/><circle cx="12" cy="3.5" r="4"/></g>`;
+}
+function nDogBone(x, y, s = 1, o = {}) {
+  return `${dog(x, y, s, o)}${wrap(x, y, s, o.flip, nBone(28, -21, 0.9))}`;
+}
+// The bridge scene: river, banks, bridge, and the dog's upside-down reflection under it.
+function nBridge(inner, reflect = '') {
+  return `${kRiver(236)}${reflect ? fReflect(reflect, 236) : ''}${kBanks()}${kBridge()}${inner}`;
+}
+
+STORIES.push(
+  {
+    id: 'dog-and-reflection',
+    title: 'The Dog and His Reflection',
+    zhTitle: '貪心的狗',
+    category: 'aesop',
+    release: '2026-11-14',
+    minutes: 4,
+    cover: scene(nBridge(nDogBone(200, 231, 1.4), nDogBone(200, 231, 1.4)), { seed: 921, sky: 'day' }),
+    pages: [
+      {
+        en: 'A dog found a big bone in the town. "This bone is all mine!" he said. He held it in his mouth and ran home.',
+        zh: '一隻狗在鎮上找到一根大骨頭。「這根骨頭全部都是我的！」他說。他把骨頭咬在嘴裡，往家裡跑。',
+        art: scene(`
+          ${ground(245, C.grassDay)}
+          ${cottage(70, 250, 1.1)}${cottage(330, 250, 1.2)}
+          ${nDogBone(200, 266, 1.6)}`, { seed: 922, sky: 'day' }),
+      },
+      {
+        en: 'On the way, he had to cross a little bridge over a river. The water below was clear and still, like a mirror.',
+        zh: '回家的路上，他要走過一座小河上的橋。橋下的河水又清又平靜，像一面鏡子。',
+        art: scene(nBridge(nDogBone(60, 222, 1.2)), { seed: 923, sky: 'day' }),
+      },
+      {
+        en: 'The dog looked down into the water. There he saw another dog with another big bone!',
+        zh: '狗往水裡一看，竟然看到另一隻狗，嘴裡也咬著一根大骨頭！',
+        art: scene(nBridge(nDogBone(200, 231, 1.4), nDogBone(200, 231, 1.4)), { seed: 924, sky: 'day' }),
+      },
+      {
+        en: '"That bone looks even bigger than mine," he thought. "I want that bone too!"',
+        zh: '「那根骨頭看起來比我的還大，」他心裡想，「我也要那根骨頭！」',
+        art: scene(`${nBridge(nDogBone(200, 231, 1.4), nDogBone(200, 231, 1.4))}${speech(240, 140, 120, 'I want it!')}`, { seed: 925, sky: 'day' }),
+      },
+      {
+        en: 'So he opened his mouth to bark at the other dog. "Woof!" Splash! His own bone fell into the river and sank to the bottom.',
+        zh: '於是他張開嘴，對另一隻狗大叫：「汪！」撲通！他自己的骨頭掉進河裡，沉到河底去了。',
+        art: scene(`${nBridge(dog(200, 231, 1.4), dog(200, 231, 1.4))}${kSplash(240, 250, 1)}${nBone(240, 272, 1.1, 30)}${speech(240, 140, 80, 'Woof!')}`, { seed: 926, sky: 'day' }),
+      },
+      {
+        en: 'The other dog was only his own reflection. Now he had no bone at all. Being greedy can make you lose what you have.',
+        zh: '原來另一隻狗只是他自己的倒影。現在他一根骨頭也沒有了。太貪心，反而會失去自己原本擁有的東西。',
+        art: scene(nBridge(dog(345, 226, 1.2, { eyes: 'closed' })), { seed: 927, sky: 'dusk' }),
+      },
+    ],
+  },
+);

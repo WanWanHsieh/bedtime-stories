@@ -11,7 +11,7 @@ const { pinyin } = require('pinyin-pro');
 const FIX = {
   睡著: 'shui4 zhao2', 著急: 'zhao2 ji2', 看著: 'kan4 zhe0', 抱著: 'bao4 zhe0', 想著: 'xiang3 zhe0',
   長大: 'zhang3 da4', 還是: 'hai2 shi4', 還有: 'hai2 you3', 還在: 'hai2 zai4', 睡覺: 'shui4 jiao4',
-  覺得: 'jue2 de0', 得到: 'de2 dao4', 得不到: 'de2 bu4 dao4', 的東西: 'de0 dong1 xi0', 好奇: 'hao4 qi2', 只有: 'zhi3 you3', 一隻: 'yi1 zhi1',
+  覺得: 'jue2 de0', 得到: 'de2 dao4', 得不到: 'de2 bu4 dao4', 的東西: 'de0 dong1 xi0', 骨頭: 'gu3 tou0', 倒影: 'dao4 ying3', 擁有: 'yong3 you3', 好奇: 'hao4 qi2', 只有: 'zhi3 you3', 一隻: 'yi1 zhi1',
   地上: 'di4 shang4', 草地: 'cao3 di4', 慢慢地: 'man4 man4 de0', 輕輕地: 'qing1 qing1 de0',
   了解: 'liao3 jie3', 數星星: 'shu3 xing1 xing1', 數到: 'shu3 dao4', 一起: 'yi1 qi3',
   為了: 'wei4 le0', 因為: 'yin1 wei4', 成為: 'cheng2 wei2', 空中: 'kong1 zhong1', 天空: 'tian1 kong1',
