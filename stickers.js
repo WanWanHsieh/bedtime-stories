@@ -56,6 +56,7 @@ const STICKERS = {
   'rumpelstiltskin': { name: '侏儒怪', art: () => mLittleMan(0, 0, 1.7, { arms: 'up' }) },
   'fox-and-grapes': { name: '想吃葡萄的狐狸', art: () => `${fox(0, 0, 1.4, { pose: 'lookup' })}${nGrapes(55, -95, 1.2)}` },
   'dog-and-reflection': { name: '貪心的狗', art: () => nDogBone(0, 0, 1.6) },
+  'fisherman-and-wife': { name: '魔法金魚', art: () => nFish(0, 0, 3) },
 };
 
 // Milestone badges for the number of full-colour stickers.

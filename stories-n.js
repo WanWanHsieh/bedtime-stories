@@ -174,3 +174,84 @@ STORIES.push(
     ],
   },
 );
+
+// The fisherman and his wife: a sandy shore, the magic fish, and the sea getting rougher.
+function nShore() {
+  return `<path d="M0,226 Q90,218 170,244 L170,300 H0 Z" fill="#e8d4a2"/><path d="M0,226 Q90,218 170,244" stroke="#f4e6c0" stroke-width="4" fill="none"/>`;
+}
+function nFish(x, y, s = 1, flip = false) {
+  return wrap(x, y, s, flip, `
+    <circle r="22" fill="#ffd76a" opacity=".25"/>
+    <polygon points="-14,0 -28,-11 -28,11" fill="#e9a93a"/>
+    <ellipse cx="0" cy="0" rx="17" ry="11" fill="#f5b942"/>
+    <path d="M-3,-10 Q2,-17 8,-10" fill="#e9a93a"/>
+    <circle cx="8" cy="-2" r="2.2" fill="${C.ink}"/>
+    <path d="M10,4 q3,2 5,0" stroke="${C.ink}" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+    <path d="M1,-12 l2,-6 l3,4 l3,-5 l3,5 l2,-4 l1,7 Z" fill="${C.gold}"/>`);
+}
+// Darker sky and choppier water as the wishes grow; level 0 is calm.
+function nStorm(level) {
+  if (!level) return '';
+  const lines = Array.from({ length: 6 * level }, (_, i) =>
+    `<path d="M${(i * 67) % 400},${226 + ((i * 23) % 60)} q10,-8 20,0 t20,0" stroke="#e9eef5" stroke-width="2" fill="none" opacity=".6"/>`).join('');
+  return `<rect width="400" height="300" fill="#2a3346" opacity="${0.18 * level}"/>${lines}`;
+}
+const nFisher = (x, y, s, o = {}) => person(x, y, s, { adult: true, dress: false, top: '#5a7a9a', legs: '#4a4a5a', hat: 'cap', hatColor: '#3f6a8a', beard: '#cfcfcf', hair: '#cfcfcf', ...o });
+const nWife = (x, y, s, o = {}) => person(x, y, s, { adult: true, hairStyle: 'bun', hair: C.hairBrown, top: '#c4688a', ...o });
+function nSea(inner, level = 0, seed = 1) {
+  return `${sea(215, seed)}${nStorm(level)}${nShore()}${inner}`;
+}
+
+STORIES.push(
+  {
+    id: 'fisherman-and-wife',
+    title: 'The Fisherman and His Wife',
+    zhTitle: '漁夫和他的太太',
+    category: 'grimm',
+    release: '2026-11-15',
+    minutes: 6,
+    cover: scene(nSea(`${nFisher(80, 262, 1.1)}${nFish(270, 232, 1.6)}`, 0, 931), { seed: 931, sky: 'day' }),
+    pages: [
+      {
+        en: 'A poor fisherman lived with his wife in a small, old hut by the sea. Every day, he went out fishing.',
+        zh: '一個窮漁夫和他的太太住在海邊一間又小又舊的小屋裡。他每天都出去釣魚。',
+        art: scene(nSea(`${cottage(80, 246, 0.9, { material: 'sticks' })}${nWife(140, 262, 0.9)}${boat(280, 230, 1.1)}`, 0, 932), { seed: 932, sky: 'day' }),
+      },
+      {
+        en: 'One day, he caught a big golden fish. "Please let me go," said the fish. "I am really a magic prince."',
+        zh: '有一天，他釣到一條金色的大魚。「請放了我吧，」魚說，「我其實是一位有魔法的王子。」',
+        art: scene(nSea(`${nFisher(90, 262, 1.2, { arms: 'out' })}${nFish(220, 226, 1.8, true)}${speech(230, 150, 120, 'Let me go!')}`, 0, 933), { seed: 933, sky: 'day' }),
+      },
+      {
+        en: 'The kind fisherman let the fish go. At home, his wife said, "You should have asked for a wish! Go back and ask for a nice cottage."',
+        zh: '好心的漁夫把魚放走了。回到家，太太說：「你應該向他許個願才對！快回去，跟他要一間漂亮的房子。」',
+        art: scene(nSea(`${cottage(70, 246, 0.9, { material: 'sticks' })}${nFisher(130, 262, 1)}${nWife(185, 262, 1, { flip: true, arms: 'up' })}`, 0, 934), { seed: 934, sky: 'day' }),
+      },
+      {
+        en: 'The fisherman called to the fish, and the wish came true. His wife was happy, but only for a little while.',
+        zh: '漁夫對著大海呼喚那條魚，願望就實現了。太太很開心，可是只開心了一下子。',
+        art: scene(nSea(`${cottage(90, 248, 1.3)}${nWife(160, 262, 1, { arms: 'up' })}${nFish(300, 240, 1.2, true)}`, 1, 935), { seed: 935, sky: 'day' }),
+      },
+      {
+        en: '"I want a big stone castle," she said. The fisherman went back. The sea was dark and gray, but the fish gave her a castle.',
+        zh: '「我想要一座大石頭城堡。」她說。漁夫又回到海邊。海水又暗又灰，可是魚還是給了她一座城堡。',
+        art: scene(nSea(`${castle(85, 238, 0.8)}${nFisher(150, 262, 1)}${nFish(290, 240, 1.2, true)}`, 2, 936), { seed: 936, sky: 'dusk' }),
+      },
+      {
+        en: '"Now I want to be queen," she said. Then she wanted to rule the sun and the moon! The sea grew wild, and the wind roared.',
+        zh: '「現在我要當女王。」她說。後來，她還想要管太陽和月亮！大海變得好兇猛，風呼呼地吹。',
+        art: scene(nSea(`${castle(85, 238, 0.8)}${nWife(150, 262, 1.1, { hat: 'crown', top: '#8a5ac4', arms: 'up' })}${nFish(300, 245, 1.1, true)}`, 3, 937), { seed: 937, sky: 'dusk' }),
+      },
+      {
+        en: 'The fish said, "Go home. She will find what she had at first." And there was the little old hut again.',
+        zh: '魚說：「回家去吧，她會看到她原本有的東西。」漁夫回到家，看到的又是那間小小的舊屋子。',
+        art: scene(nSea(`${cottage(80, 246, 0.9, { material: 'sticks' })}${nWife(140, 262, 0.9, { eyes: 'closed' })}${nFisher(190, 262, 1, { flip: true })}`, 1, 938), { seed: 938, sky: 'dusk' }),
+      },
+      {
+        en: 'So the fisherman and his wife lived in their little hut once more. Wanting too much can leave you with nothing at all.',
+        zh: '於是漁夫和太太又住回了那間小屋。想要的太多，最後可能什麼都沒有。',
+        art: scene(nSea(`${cottage(90, 246, 1, { material: 'sticks' })}${nWife(150, 262, 0.9)}${nFisher(195, 262, 1, { flip: true })}`, 0, 939), { seed: 939 }),
+      },
+    ],
+  },
+);
