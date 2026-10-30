@@ -262,6 +262,162 @@ function showStickerPop(story, before) {
 $('stk-pop-ok').onclick = () => ($('stk-pop').hidden = true);
 $('stk-pop-book').onclick = () => { $('stk-pop').hidden = true; location.hash = '#stickers'; };
 
+// ---------- Key word warm-up ----------
+// Before a story starts for the first time: its five key words (keywords.js) as cards, then a
+// listen-and-choose quiz. Stories already warmed up on this device open straight to page 1;
+// the Aa button reopens the warm-up any time.
+let warmed = [];
+try { warmed = JSON.parse(load('warmed', '[]')) || []; } catch {}
+const warm = { story: null, step: 0, quiz: [], firstTry: 0 };
+const WORDS = 5;
+
+const wordRe = (w) => new RegExp(`\\b${w}\\b`, 'i');
+// The sentence of the story the word first appears in.
+function exampleOf(story, w) {
+  const p = story.pages.find((pg) => wordRe(w).test(pg.en));
+  if (!p) return '';
+  return ((p.en.match(/[^.!?]+[.!?]+["']?/g) || [p.en]).find((x) => wordRe(w).test(x)) || p.en).trim();
+}
+
+function shuffle(list) {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function openWarm(story) {
+  const words = KEYWORDS[story.id];
+  if (!words) return;
+  warm.story = story;
+  warm.step = 0;
+  warm.firstTry = 0;
+  // Each question: the word, its meaning and two other key words' meanings, in random order.
+  warm.quiz = shuffle(words).map((w) => ({
+    word: w,
+    options: shuffle([w, ...shuffle(words.filter((x) => x !== w)).slice(0, 2)]),
+    missed: false,
+  }));
+  $('warm').hidden = false;
+  renderWarm();
+}
+
+function closeWarm() {
+  if ($('warm').hidden) return;
+  $('warm').hidden = true;
+  stop();
+  if (warm.story && !warmed.includes(warm.story.id)) {
+    warmed.push(warm.story.id);
+    save('warmed', JSON.stringify(warmed));
+  }
+}
+
+function sayLine(text) {
+  if (!synth) return;
+  stop();
+  synth.speak(makeUtterance(text, Number($('rate').value)));
+}
+
+const speakerIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+// A word's meaning without its grammar note (「跳（jump 的過去式）」→「跳」), which would give
+// quiz answers away; the card shows the note separately.
+function meaning(w, withNote = false) {
+  const zh = (DICT[w] || [])[1] || '';
+  const main = zh.split('（')[0];
+  const note = withNote && main !== zh ? `<span class="warm-note">${escapeHtml(zh.slice(main.length))}</span>` : '';
+  return `<span class="${$('bpmf').checked ? 'bpmf' : ''}">${zhHtml(main, zh)}</span>${note}`;
+}
+
+function renderWarm() {
+  const { story, step } = warm;
+  const words = KEYWORDS[story.id];
+  const body = $('warm-body');
+  const cards = step >= 1 && step <= WORDS;
+  const quiz = step > WORDS && step <= WORDS * 2;
+  $('warm-step').textContent = cards ? `單字 ${step} / ${WORDS}` : quiz ? `小測驗 ${step - WORDS} / ${WORDS}` : '';
+  $('warm-skip').hidden = step > WORDS * 2;
+
+  if (step === 0) {
+    body.innerHTML = `
+      <h2 class="warm-title">暖身：認識 ${WORDS} 個重點單字</h2>
+      <p class="warm-sub">先認識故事裡的重要單字，聽故事的時候就更容易懂囉！</p>
+      <div class="warm-chips">${words.map((w) => `<span class="warm-chip">${w}</span>`).join('')}</div>
+      <div class="warm-actions"><button class="pill" data-go="1">開始</button></div>`;
+  } else if (cards) {
+    const w = words[step - 1];
+    const [kk] = DICT[w] || [];
+    const ex = exampleOf(story, w);
+    body.innerHTML = `
+      <div class="warm-word">${w}</div>
+      <div class="warm-kk">${kk ? `[${kk}]` : ''}</div>
+      <div class="warm-zh">${meaning(w, true)}</div>
+      <button class="warm-say" data-say="${w}" aria-label="聽發音">${speakerIcon}</button>
+      ${ex ? `<button class="warm-ex" data-line="${escapeHtml(ex)}">
+        <span class="warm-ex-label">${speakerIcon}故事裡的句子</span>
+        <span>${escapeHtml(ex).replace(wordRe(w), (m) => `<b>${m}</b>`)}</span>
+      </button>` : ''}
+      <div class="warm-actions">
+        ${step > 1 ? `<button class="pill ghost" data-go="${step - 1}">上一個</button>` : ''}
+        <button class="pill" data-go="${step + 1}">${step === WORDS ? '開始小測驗' : '下一個'}</button>
+      </div>`;
+    sayWord(w);
+  } else if (quiz) {
+    const q = warm.quiz[step - WORDS - 1];
+    body.innerHTML = `
+      <h2 class="warm-title">聽聽看，這是哪個意思？</h2>
+      <button class="warm-say big" data-say="${q.word}" aria-label="再聽一次">${speakerIcon}</button>
+      <div class="warm-options">${q.options.map((o) => `<button class="warm-opt" data-opt="${o}">${meaning(o)}</button>`).join('')}</div>
+      <p id="warm-feedback" class="warm-feedback"></p>`;
+    sayWord(q.word);
+  } else {
+    const n = warm.firstTry;
+    body.innerHTML = `
+      <div class="warm-done">${n === WORDS ? '🏆' : n >= 3 ? '🌟' : '👍'}</div>
+      <h2 class="warm-title">暖身完成！</h2>
+      <p class="warm-sub">第一次就答對 ${n} / ${WORDS} 題。${n === WORDS ? '全部答對，好厲害！' : '聽故事的時候，注意聽這些單字喔！'}</p>
+      <div class="warm-actions"><button class="pill" data-start>開始聽故事</button></div>`;
+  }
+}
+
+$('warm-body').onclick = (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.go) {
+    warm.step = Number(b.dataset.go);
+    renderWarm();
+  } else if (b.dataset.say) {
+    sayWord(b.dataset.say);
+  } else if (b.dataset.line) {
+    sayLine(b.dataset.line);
+  } else if (b.dataset.opt) {
+    const q = warm.quiz[warm.step - WORDS - 1];
+    if (b.dataset.opt === q.word) {
+      if (!q.missed) warm.firstTry++;
+      b.classList.add('right');
+      $('warm-body').querySelectorAll('.warm-opt').forEach((o) => (o.disabled = true));
+      $('warm-feedback').textContent = q.missed ? '對了！' : '答對了！🎉';
+      setTimeout(() => {
+        if ($('warm').hidden || warm.quiz[warm.step - WORDS - 1] !== q) return;
+        warm.step++;
+        renderWarm();
+      }, 1100);
+    } else {
+      q.missed = true;
+      b.classList.add('wrong');
+      b.disabled = true;
+      $('warm-feedback').textContent = '再聽一次，試試別的答案';
+      sayWord(q.word);
+    }
+  } else if ('start' in b.dataset) {
+    closeWarm();
+    play();
+  }
+};
+$('warm-skip').onclick = closeWarm;
+$('warm-btn').onclick = () => openWarm(state.story);
+
 function route() {
   stop();
   const m = location.hash.match(/^#([\w-]+)$/);
@@ -269,6 +425,7 @@ function route() {
   $('the-end').hidden = true;
   $('all').hidden = true;
   $('stk-pop').hidden = true;
+  $('warm').hidden = true;
   const book = location.hash === '#stickers';
   $('stickers').hidden = !book;
   if (story) {
@@ -278,6 +435,7 @@ function route() {
     $('reader').hidden = false;
     $('r-title').textContent = story.title;
     renderPage();
+    if (!warmed.includes(story.id)) openWarm(story);
   } else if (book) {
     $('reader').hidden = true;
     $('shelf').hidden = true;
@@ -338,8 +496,9 @@ function bpmfHtml(zy) {
   return `<span class="b">${light ? '<span class="lt">˙</span>' : ''}${syms.map((s) => `<span>${s}</span>`).join('')}${tone ? `<span class="t">${tone}</span>` : ''}</span>`;
 }
 
-function zhHtml(text) {
-  const zy = $('bpmf').checked && ZHUYIN[text] ? ZHUYIN[text].split(' ') : [];
+// `source` is the full text that `text` starts with, when only its beginning is shown.
+function zhHtml(text, source = text) {
+  const zy = $('bpmf').checked && ZHUYIN[source] ? ZHUYIN[source].split(' ') : [];
   const cells = [...text].map((ch, i) => zy[i]
     ? `<span class="c" data-i="${i}"><span class="h">${escapeHtml(ch)}</span>${bpmfHtml(zy[i])}</span>`
     : `<span class="c" data-i="${i}">${escapeHtml(ch)}</span>`);
@@ -730,7 +889,7 @@ function setPlayIcon() {
   $('play').setAttribute('aria-label', state.playing ? '暫停' : '朗讀');
 }
 
-function sayWord(word, span) {
+function sayWord(word, span = null) {
   if (!synth) return;
   stop();
   if (span) span.classList.add('on');
@@ -922,7 +1081,7 @@ $('voice').onchange = () => { save('voice', $('voice').value); loadPace(); };
 $('zh-voice').onchange = () => { save('zhVoice', $('zh-voice').value); loadPace(); };
 
 document.addEventListener('keydown', (e) => {
-  if ($('reader').hidden || e.target.tagName === 'SELECT') return;
+  if ($('reader').hidden || !$('warm').hidden || e.target.tagName === 'SELECT') return;
   if (e.key === 'ArrowRight') go(1);
   else if (e.key === 'ArrowLeft') go(-1);
   else if (e.key === ' ') { e.preventDefault(); state.playing ? stop() : play(); }

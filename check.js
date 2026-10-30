@@ -7,7 +7,7 @@ const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
 const files = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map((m) => m[1]).filter((f) => f !== 'app.js');
 const ctx = {};
 vm.createContext(ctx);
-vm.runInContext(files.map((f) => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n') + '\n;this.S = STORIES; this.D = DICT; this.Z = ZHUYIN; this.CATS = CATEGORIES; this.K = STICKERS;', ctx);
+vm.runInContext(files.map((f) => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n') + '\n;this.S = STORIES; this.D = DICT; this.Z = ZHUYIN; this.CATS = CATEGORIES; this.K = STICKERS; this.KW = KEYWORDS;', ctx);
 
 let problems = 0;
 const ids = new Set();
@@ -17,6 +17,12 @@ for (const s of ctx.S) {
   const k = ctx.K[s.id];
   if (!k) { console.log(`${s.id}: no sticker (add one to stickers.js)`); problems++; }
   else { try { k.art(); } catch (e) { console.log(`${s.id}: sticker drawing fails: ${e.message}`); problems++; } }
+  const kw = ctx.KW[s.id];
+  if (!kw || kw.length !== 5) { console.log(`${s.id}: needs 5 key words in keywords.js`); problems++; }
+  for (const w of kw || []) {
+    if (!ctx.D[w]) { console.log(`${s.id}: key word "${w}" missing in DICT`); problems++; }
+    if (!s.pages.some((p) => new RegExp(`\\b${w}\\b`, 'i').test(p.en))) { console.log(`${s.id}: key word "${w}" not in the story`); problems++; }
+  }
   if (s.release !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(s.release)) { console.log(`${s.id}: release must be YYYY-MM-DD`); problems++; }
   ids.add(s.id);
   const missing = new Set();
