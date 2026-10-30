@@ -143,9 +143,12 @@ function stickerState(story) {
   return { en, zh, full: en && zh, level: en + zh };
 }
 
+// Modes: en, zh, both (English above Chinese), zhen (Chinese above English).
+const bilingual = (mode) => mode === 'both' || mode === 'zhen';
+
 function markHeard(story, page, mode) {
   const h = (heard[story.id] ||= {});
-  for (const lang of mode === 'both' ? ['en', 'zh'] : [mode]) {
+  for (const lang of bilingual(mode) ? ['en', 'zh'] : [mode]) {
     if (!(h[lang] ||= []).includes(page)) h[lang].push(page);
   }
   save('heard', JSON.stringify(heard));
@@ -311,7 +314,11 @@ function renderPage() {
   $('en').hidden = mode === 'zh';
   $('hint').hidden = mode === 'zh';
   $('zh-text').hidden = mode === 'en';
-  $('reader').classList.toggle('zh-first', mode === 'zh');
+  // Chinese leads in 中文 and 中英 mode: it is shown first and larger.
+  const zhFirst = mode === 'zh' || mode === 'zhen';
+  $('reader').classList.toggle('zh-first', zhFirst);
+  if (zhFirst) $('en').before($('zh-text'));
+  else $('zh-text').before($('en'));
   hideWord();
 
   $('prev').disabled = page === 0;
@@ -477,8 +484,9 @@ function play() {
   const mode = $('lang').value;
   state.playMode = mode;
   const list = [];
-  if (mode !== 'zh') list.push(...chunks(p.en, 'en'));
-  if (mode !== 'en' && p.zh) list.push(...chunks(p.zh, 'zh'));
+  const en = mode === 'zh' ? [] : chunks(p.en, 'en');
+  const zh = mode === 'en' || !p.zh ? [] : chunks(p.zh, 'zh');
+  list.push(...(mode === 'zhen' ? [...zh, ...en] : [...en, ...zh]));
   speakChunks(list, 0, token);
 }
 
