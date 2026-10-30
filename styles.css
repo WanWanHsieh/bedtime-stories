@@ -160,7 +160,7 @@ button { font: inherit; cursor: pointer; }
 .bpmf .c.on .b { color: var(--accent-ink); }
 .zh.bpmf, .all-zh.bpmf { line-height: 1.9; }
 .zh-first .zh { font-size: clamp(21px, 5vw, 25px); color: var(--text); }
-.zh-first .en { font-size: clamp(16px, 4vw, 19px); color: var(--muted); }
+.zh-first .en { margin-top: 12px; }
 .hint { color: var(--muted); font-size: 13px; opacity: .7; margin: 12px 0 0; }
 
 .sync-tip {
