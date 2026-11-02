@@ -147,7 +147,8 @@ const texts = new Set();
 for (const s of ctx.S) { texts.add(s.zhTitle); s.pages.forEach((p) => texts.add(p.zh)); }
 // Word-card meanings (dict*.js) get 注音 too.
 const dictTexts = new Set();
-for (const [, zh] of Object.values(ctx.D)) if (/\p{Script=Han}/u.test(zh)) { texts.add(zh); dictTexts.add(zh); }
+const meanings = [...Object.values(ctx.D).map(([, zh]) => zh), ...ctx.S.flatMap((s) => Object.values(s.senses || {}))];
+for (const zh of meanings) if (/\p{Script=Han}/u.test(zh)) { texts.add(zh); dictTexts.add(zh); }
 
 // --review lists polyphones in everything; --review-dict only in word-card meanings.
 const review = process.argv.includes('--review') ? texts : process.argv.includes('--review-dict') ? dictTexts : null;

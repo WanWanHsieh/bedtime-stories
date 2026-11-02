@@ -324,7 +324,7 @@ const speakerIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5
 // A word's meaning without its grammar note (「跳（jump 的過去式）」→「跳」), which would give
 // quiz answers away; the card shows the note separately.
 function meaning(w, withNote = false) {
-  const zh = (DICT[w] || [])[1] || '';
+  const zh = wordInfo(w, warm.story)[1] || '';
   const main = zh.split('（')[0];
   const note = withNote && main !== zh ? `<span class="warm-note">${escapeHtml(zh.slice(main.length))}</span>` : '';
   return `<span class="${$('bpmf').checked ? 'bpmf' : ''}">${zhHtml(main, zh)}</span>${note}`;
@@ -899,10 +899,15 @@ function sayWord(word, span = null) {
   synth.speak(u);
 }
 
+// KK and meaning of a word; a story can give a word its own meaning (`senses`, e.g. ball = 舞會).
+function wordInfo(w, story = state.story) {
+  const [kk, zh] = DICT[w] || [];
+  return [kk, story?.senses?.[w] || zh];
+}
 function showWord(span) {
   const word = span.textContent.replace(/[^A-Za-z']/g, '').replace(/^'+|'+$/g, '');
   if (!word) return;
-  const [kk, zh] = DICT[word.toLowerCase()] || [];
+  const [kk, zh] = wordInfo(word.toLowerCase());
   $('wc-word').textContent = word;
   $('wc-kk').textContent = kk ? `[${kk}]` : '';
   $('wc-zh').innerHTML = zhHtml(zh || '');

@@ -17,6 +17,7 @@ for (const s of ctx.S) {
   const k = ctx.K[s.id];
   if (!k) { console.log(`${s.id}: no sticker (add one to stickers.js)`); problems++; }
   else { try { k.art(); } catch (e) { console.log(`${s.id}: sticker drawing fails: ${e.message}`); problems++; } }
+  for (const w of Object.keys(s.senses || {})) if (!ctx.D[w]) { console.log(`${s.id}: sense "${w}" missing in DICT`); problems++; }
   const kw = ctx.KW[s.id];
   if (!kw || kw.length !== 5) { console.log(`${s.id}: needs 5 key words in keywords.js`); problems++; }
   for (const w of kw || []) {

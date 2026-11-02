@@ -214,6 +214,8 @@ STORIES.push(
     zhTitle: '灰姑娘',
     category: 'perrault',
     release: '2026-11-01',
+    // Word-card meanings that differ from DICT in this story.
+    senses: { ball: '舞會' },
     minutes: 6,
     cover: scene(`
       ${castle(90, 246, 0.8)}${ground(245)}

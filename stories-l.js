@@ -266,6 +266,8 @@ STORIES.push(
     zhTitle: '狼與七隻小羊',
     category: 'grimm',
     release: '2026-11-09',
+    // Word-card meanings that differ from DICT in this story.
+    senses: { kids: '小羊（kid 的複數）' },
     minutes: 6,
     cover: scene(`
       ${tree(40, 252, 1.2, C.treeDay)}
