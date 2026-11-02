@@ -140,6 +140,32 @@ button { font: inherit; cursor: pointer; }
 .en { font-size: clamp(22px, 5.2vw, 28px); line-height: 1.6; margin: 0; }
 .w { border-radius: 6px; padding: 0 2px; transition: background .15s, color .15s; cursor: pointer; }
 .w.on { background: var(--hl); color: var(--accent-ink); }
+/* Treasure hunt: key words glow until tapped, then keep a small star. */
+.w.treasure { color: var(--accent); text-shadow: 0 0 10px rgba(255,217,90,.75); animation: shimmer 1.8s ease-in-out infinite; }
+.w.found { color: var(--accent); }
+.w.found::after { content: '★'; font-size: .5em; vertical-align: super; margin-left: 1px; }
+.w.pop { animation: pop .5s ease; }
+@keyframes shimmer { 50% { text-shadow: 0 0 2px rgba(255,217,90,.3); } }
+@keyframes pop { 40% { transform: scale(1.35); display: inline-block; } }
+.w.treasure.on, .w.found.on { color: var(--accent-ink); text-shadow: none; }
+.treasure-row { display: flex; justify-content: flex-end; margin: 10px 4px -6px; min-height: 0; }
+.treasure-box {
+  border: 0; border-radius: 999px; padding: 6px 14px; background: var(--panel); color: var(--text);
+  font-family: 'Noto Sans TC', sans-serif; font-size: 14px; font-variant-numeric: tabular-nums;
+}
+.treasure-box.done { background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.treasure-box.bump { animation: bump .45s ease; }
+@keyframes bump { 40% { transform: scale(1.2); } }
+.treasure-list { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; margin: 12px 4px 0; }
+.treasure-list span { padding: 4px 12px; border-radius: 999px; background: var(--panel); color: var(--muted); font-size: 15px; }
+.treasure-list span.got { color: var(--accent); }
+.treasure-toast { position: fixed; inset: 0; z-index: 6; display: grid; place-items: center; pointer-events: auto; }
+.treasure-toast-card {
+  background: var(--accent); color: var(--accent-ink); border-radius: 24px; padding: 20px 28px; text-align: center;
+  font-family: 'Noto Sans TC', sans-serif; font-size: 22px; font-weight: 700; line-height: 1.5;
+  box-shadow: 0 12px 40px rgba(0,0,0,.45); animation: stk-in .6s cubic-bezier(.3,1.6,.5,1);
+}
+.treasure-toast-card small { font-size: 15px; font-weight: 500; }
 .w.read { color: var(--accent); }
 .zh { font-family: 'Noto Sans TC', sans-serif; color: var(--muted); font-size: 17px; line-height: 1.7; margin: 12px 0 0; }
 .zh .c { border-radius: 4px; transition: background .15s, color .15s; }
@@ -318,5 +344,5 @@ button { font: inherit; cursor: pointer; }
 .warm-done { font-size: 56px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .twinkle, .glow, .art svg, .stk-pic { animation: none !important; }
+  .twinkle, .glow, .art svg, .stk-pic, .w.treasure, .w.pop, .treasure-box, .treasure-toast-card { animation: none !important; }
 }

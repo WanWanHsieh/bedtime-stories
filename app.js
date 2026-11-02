@@ -1,7 +1,7 @@
 const $ = (id) => document.getElementById(id);
 const synth = window.speechSynthesis;
 
-const state = { story: null, page: 0, playing: false, token: 0, voices: [], zhVoices: [], word: null };
+const state = { story: null, page: 0, playing: false, token: 0, voices: [], zhVoices: [], word: null, found: new Set() };
 
 function load(key, fallback) {
   try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; }
@@ -342,7 +342,7 @@ function renderWarm() {
   if (step === 0) {
     body.innerHTML = `
       <h2 class="warm-title">暖身：認識 ${WORDS} 個重點單字</h2>
-      <p class="warm-sub">先認識故事裡的重要單字，聽故事的時候就更容易懂囉！</p>
+      <p class="warm-sub">先認識故事裡的重要單字。聽故事的時候，這些字會在故事裡發亮，找到就點一下，收進寶箱！</p>
       <div class="warm-chips">${words.map((w) => `<span class="warm-chip">${w}</span>`).join('')}</div>
       <div class="warm-actions"><button class="pill" data-go="1">開始</button></div>`;
   } else if (cards) {
@@ -376,7 +376,7 @@ function renderWarm() {
     body.innerHTML = `
       <div class="warm-done">${n === WORDS ? '🏆' : n >= 3 ? '🌟' : '👍'}</div>
       <h2 class="warm-title">暖身完成！</h2>
-      <p class="warm-sub">第一次就答對 ${n} / ${WORDS} 題。${n === WORDS ? '全部答對，好厲害！' : '聽故事的時候，注意聽這些單字喔！'}</p>
+      <p class="warm-sub">第一次就答對 ${n} / ${WORDS} 題。${n === WORDS ? '全部答對，好厲害！' : ''}聽故事的時候，找找看發亮的單字寶物喔！</p>
       <div class="warm-actions"><button class="pill" data-start>開始聽故事</button></div>`;
   }
 }
@@ -418,6 +418,48 @@ $('warm-body').onclick = (e) => {
 $('warm-skip').onclick = closeWarm;
 $('warm-btn').onclick = () => openWarm(state.story);
 
+// ---------- Treasure hunt ----------
+// The story's five key words glow in the English text; tapping one puts it in the treasure box.
+// Each time a story is opened the hunt starts over, so it can be played again.
+const keyOf = (text) => text.replace(/[^A-Za-z']/g, '').replace(/^'+|'+$/g, '').toLowerCase();
+
+function updateTreasure() {
+  const words = KEYWORDS[state.story.id] || [];
+  const box = $('treasure');
+  box.hidden = !words.length || $('lang').value === 'zh';
+  const n = words.filter((w) => state.found.has(w)).length;
+  box.classList.toggle('done', n === words.length);
+  $('treasure-n').textContent = n === words.length ? '全部找到了！' : `${n} / ${words.length}`;
+}
+
+function collect(span) {
+  const key = keyOf(span.textContent);
+  if (state.found.has(key)) return;
+  state.found.add(key);
+  $('en').querySelectorAll('.w.treasure').forEach((w) => {
+    if (keyOf(w.textContent) !== key) return;
+    w.classList.replace('treasure', 'found');
+    w.classList.add('pop');
+  });
+  $('treasure').classList.remove('bump');
+  void $('treasure').offsetWidth; // restart the bump animation
+  $('treasure').classList.add('bump');
+  updateTreasure();
+  const words = KEYWORDS[state.story.id] || [];
+  if (words.every((w) => state.found.has(w))) {
+    $('treasure-toast').hidden = false;
+    clearTimeout(collect.timer);
+    collect.timer = setTimeout(() => ($('treasure-toast').hidden = true), 2800);
+  }
+}
+$('treasure-toast').onclick = () => ($('treasure-toast').hidden = true);
+$('treasure').onclick = () => {
+  const words = KEYWORDS[state.story.id] || [];
+  $('treasure-list').innerHTML = words.map((w) =>
+    `<span class="${state.found.has(w) ? 'got' : ''}">${state.found.has(w) ? w : '？'}</span>`).join('');
+  $('treasure-list').hidden = !$('treasure-list').hidden;
+};
+
 function route() {
   stop();
   const m = location.hash.match(/^#([\w-]+)$/);
@@ -431,6 +473,8 @@ function route() {
   if (story) {
     state.story = story;
     state.page = 0;
+    state.found = new Set();
+    $('treasure-list').hidden = true;
     $('shelf').hidden = true;
     $('reader').hidden = false;
     $('r-title').textContent = story.title;
@@ -457,11 +501,15 @@ function renderPage() {
   $('r-progress').textContent = `${page + 1} / ${story.pages.length}`;
 
   // Wrap each word in a span that remembers its character range for boundary highlighting.
+  // Key words still to be found glow (treasure hunt); found ones keep a small star.
+  const words = KEYWORDS[story.id] || [];
   let html = '';
   let last = 0;
   for (const m of p.en.matchAll(/\S+/g)) {
     html += escapeHtml(p.en.slice(last, m.index));
-    html += `<span class="w" data-s="${m.index}" data-e="${m.index + m[0].length}">${escapeHtml(m[0])}</span>`;
+    const key = keyOf(m[0]);
+    const t = words.includes(key) ? (state.found.has(key) ? ' found' : ' treasure') : '';
+    html += `<span class="w${t}" data-s="${m.index}" data-e="${m.index + m[0].length}">${escapeHtml(m[0])}</span>`;
     last = m.index + m[0].length;
   }
   $('en').innerHTML = html;
@@ -475,6 +523,7 @@ function renderPage() {
   // Chinese leads in 中文 and 中英 mode: it is shown first and larger.
   const zhFirst = mode === 'zh' || mode === 'zhen';
   $('reader').classList.toggle('zh-first', zhFirst);
+  updateTreasure();
   if (zhFirst) $('en').before($('zh-text'));
   else $('zh-text').before($('en'));
   hideWord();
@@ -1049,7 +1098,13 @@ $('all').onclick = (e) => { if (e.target === $('all')) $('all').hidden = true; }
 $('settings-btn').onclick =() => ($('settings').hidden = !$('settings').hidden);
 $('en').onclick = (e) => {
   const w = e.target.closest('.w');
-  if (w) showWord(w);
+  if (!w) return;
+  // Catching a treasure while the story is being read keeps the reading going.
+  if (w.classList.contains('treasure')) {
+    collect(w);
+    if (state.playing) return;
+  }
+  showWord(w);
 };
 $('wc-say').onclick = () => state.word && sayWord(state.word.word, state.word.span);
 $('wc-close').onclick = hideWord;
