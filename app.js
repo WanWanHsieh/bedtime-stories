@@ -372,6 +372,7 @@ function renderWarm() {
       <p id="warm-feedback" class="warm-feedback"></p>`;
     sayWord(q.word);
   } else {
+    words.forEach((w) => learnWord(w, story));
     const n = warm.firstTry;
     body.innerHTML = `
       <div class="warm-done">${n === WORDS ? '🏆' : n >= 3 ? '🌟' : '👍'}</div>
@@ -436,6 +437,7 @@ function collect(span) {
   const key = keyOf(span.textContent);
   if (state.found.has(key)) return;
   state.found.add(key);
+  learnWord(key, state.story);
   $('en').querySelectorAll('.w.treasure').forEach((w) => {
     if (keyOf(w.textContent) !== key) return;
     w.classList.replace('treasure', 'found');
@@ -460,6 +462,158 @@ $('treasure').onclick = () => {
   $('treasure-list').hidden = !$('treasure-list').hidden;
 };
 
+// ---------- Daily review ----------
+// Words learned in a warm-up or caught in the treasure hunt come back for review 1, 3 and 7 days
+// later (spaced repetition). Kept on this device: { word: { story, stage, due } }; stage counts
+// the reviews passed, and a word is mastered after the third.
+const REVIEW_GAPS = [1, 3, 7];
+const REVIEW_MAX = 5;
+let learned = {};
+try { learned = JSON.parse(load('learned', '{}')) || {}; } catch {}
+let streak = { days: 0, last: '' };
+try { streak = JSON.parse(load('streak', 'null')) || streak; } catch {}
+
+function addDays(date, n) {
+  const d = new Date(`${date}T12:00:00`);
+  d.setDate(d.getDate() + n);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function learnWord(w, story) {
+  if (learned[w]) return;
+  learned[w] = { story: story.id, stage: 0, due: addDays(today(), REVIEW_GAPS[0]) };
+  save('learned', JSON.stringify(learned));
+}
+
+const dueWords = () => Object.keys(learned)
+  .filter((w) => learned[w].stage < REVIEW_GAPS.length && learned[w].due <= today() && STORIES.some((s) => s.id === learned[w].story))
+  .sort((a, b) => learned[a].due.localeCompare(learned[b].due))
+  .slice(0, REVIEW_MAX);
+
+// A streak counts days in a row with the review done; a missed day starts it again.
+function streakDays() {
+  return streak.last === today() || streak.last === addDays(today(), -1) ? streak.days : 0;
+}
+
+function updateReviewBtn() {
+  const due = dueWords().length;
+  const any = Object.keys(learned).length;
+  const btn = $('review-btn');
+  btn.hidden = !any;
+  const fire = streakDays() ? ` · 🔥 連續 ${streakDays()} 天` : '';
+  btn.classList.toggle('done', !due);
+  btn.innerHTML = due
+    ? `<span aria-hidden="true">📅</span> 今日複習：${due} 個單字${fire}`
+    : `<span aria-hidden="true">✅</span> 今天的複習完成了${fire}`;
+  btn.disabled = !due;
+}
+
+const review = { list: [], i: 0, right: 0 };
+
+function openReview() {
+  const words = dueWords();
+  if (!words.length) return;
+  const pool = [...new Set(Object.values(KEYWORDS).flat())];
+  const mainOf = (w) => (wordInfo(w, STORIES.find((s) => s.id === learned[w]?.story))[1] || '').split('（')[0];
+  // Alternate: hear the word and pick its meaning, or see the meaning and pick the word.
+  review.list = shuffle(words).map((w, i) => {
+    const others = shuffle(pool.filter((x) => x !== w && mainOf(x) !== mainOf(w))).slice(0, 2);
+    return { word: w, type: i % 2 ? 'word' : 'meaning', options: shuffle([w, ...others]), missed: false };
+  });
+  review.i = 0;
+  review.right = 0;
+  $('review').hidden = false;
+  renderReview();
+}
+
+function closeReview() {
+  $('review').hidden = true;
+  stop();
+  updateReviewBtn();
+}
+
+function renderReview() {
+  const body = $('review-body');
+  const q = review.list[review.i];
+  $('review-step').textContent = q ? `複習 ${review.i + 1} / ${review.list.length}` : '';
+  if (!q) {
+    const n = review.right;
+    const days = streakDays();
+    body.innerHTML = `
+      <div class="warm-done">${days >= 3 ? '🔥' : '🌟'}</div>
+      <h2 class="warm-title">今天的複習完成了！</h2>
+      <p class="warm-sub">第一次就答對 ${n} / ${review.list.length} 題。${days ? `已經連續 ${days} 天複習，` : ''}明天再來喔！</p>
+      <div class="warm-actions"><button class="pill" data-close>好</button></div>`;
+    return;
+  }
+  const story = STORIES.find((s) => s.id === learned[q.word].story);
+  const pic = `<div class="review-pic">${stickerSvg(story)}</div><div class="review-from">〈${story.zhTitle}〉</div>`;
+  if (q.type === 'meaning') {
+    body.innerHTML = `
+      ${pic}
+      <h2 class="warm-title">聽聽看，這是哪個意思？</h2>
+      <button class="warm-say big" data-say="${q.word}" aria-label="再聽一次">${speakerIcon}</button>
+      <div class="warm-options">${q.options.map((o) => `<button class="warm-opt" data-opt="${o}">${meaningIn(o, story)}</button>`).join('')}</div>
+      <p class="warm-feedback review-feedback"></p>`;
+    sayWord(q.word);
+  } else {
+    body.innerHTML = `
+      ${pic}
+      <h2 class="warm-title">「${escapeHtml(meaningText(q.word, story))}」的英文是哪一個？</h2>
+      <div class="warm-options">${q.options.map((o) => `<button class="warm-opt en-opt" data-opt="${o}">${o}</button>`).join('')}</div>
+      <p class="warm-feedback review-feedback"></p>`;
+  }
+  fitStickers(body);
+}
+
+const meaningText = (w, story) => (wordInfo(w, story)[1] || '').split('（')[0];
+function meaningIn(w, story) {
+  const zh = wordInfo(w, story)[1] || '';
+  return `<span class="${$('bpmf').checked ? 'bpmf' : ''}">${zhHtml(zh.split('（')[0], zh)}</span>`;
+}
+
+$('review-body').onclick = (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.say) return sayWord(b.dataset.say);
+  if ('close' in b.dataset) return closeReview();
+  if (!b.dataset.opt) return;
+  const q = review.list[review.i];
+  const feedback = $('review-body').querySelector('.review-feedback');
+  if (b.dataset.opt === q.word) {
+    b.classList.add('right');
+    $('review-body').querySelectorAll('.warm-opt').forEach((o) => (o.disabled = true));
+    feedback.textContent = q.missed ? '對了！' : '答對了！🎉';
+    sayWord(q.word);
+    // Right the first time: move on to the next gap. Missed: see it again tomorrow.
+    const item = learned[q.word];
+    if (q.missed) item.due = addDays(today(), 1);
+    else {
+      review.right++;
+      item.stage++;
+      if (item.stage < REVIEW_GAPS.length) item.due = addDays(today(), REVIEW_GAPS[item.stage]);
+    }
+    save('learned', JSON.stringify(learned));
+    setTimeout(() => {
+      if ($('review').hidden || review.list[review.i] !== q) return;
+      review.i++;
+      if (review.i === review.list.length && streak.last !== today()) {
+        streak = { days: streakDays() + 1, last: today() };
+        save('streak', JSON.stringify(streak));
+      }
+      renderReview();
+    }, 1200);
+  } else {
+    q.missed = true;
+    b.classList.add('wrong');
+    b.disabled = true;
+    feedback.textContent = '再想想看，試試別的答案';
+    if (q.type === 'meaning') sayWord(q.word);
+  }
+};
+$('review-btn').onclick = openReview;
+$('review-close').onclick = closeReview;
+
 function route() {
   stop();
   const m = location.hash.match(/^#([\w-]+)$/);
@@ -468,6 +622,7 @@ function route() {
   $('all').hidden = true;
   $('stk-pop').hidden = true;
   $('warm').hidden = true;
+  $('review').hidden = true;
   const book = location.hash === '#stickers';
   $('stickers').hidden = !book;
   if (story) {
@@ -488,6 +643,7 @@ function route() {
     $('reader').hidden = true;
     $('shelf').hidden = false;
     updateStickerBtn();
+    updateReviewBtn();
   }
   window.scrollTo(0, 0);
   updateStuck();
@@ -1141,7 +1297,7 @@ $('voice').onchange = () => { save('voice', $('voice').value); loadPace(); };
 $('zh-voice').onchange = () => { save('zhVoice', $('zh-voice').value); loadPace(); };
 
 document.addEventListener('keydown', (e) => {
-  if ($('reader').hidden || !$('warm').hidden || e.target.tagName === 'SELECT') return;
+  if ($('reader').hidden || !$('warm').hidden || !$('review').hidden || e.target.tagName === 'SELECT') return;
   if (e.key === 'ArrowRight') go(1);
   else if (e.key === 'ArrowLeft') go(-1);
   else if (e.key === ' ') { e.preventDefault(); state.playing ? stop() : play(); }
