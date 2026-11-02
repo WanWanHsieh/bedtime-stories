@@ -433,25 +433,73 @@ function updateTreasure() {
   $('treasure-n').textContent = n === words.length ? '全部找到了！' : `${n} / ${words.length}`;
 }
 
+// Little sounds made in the browser (no audio files): a ding for each treasure, a short tune
+// when all five are found. Played alongside the narration without interrupting it.
+let audioCtx = null;
+function tone(freq, start, length, volume = 0.18) {
+  try {
+    audioCtx ||= new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const t = audioCtx.currentTime + start;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0, t);
+    gain.gain.linearRampToValueAtTime(volume, t + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + length);
+    osc.connect(gain).connect(audioCtx.destination);
+    osc.start(t);
+    osc.stop(t + length + 0.05);
+  } catch {}
+}
+const ding = () => { tone(1318, 0, 0.35); tone(1976, 0.08, 0.5, 0.12); };
+const fanfare = () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.13, i === 3 ? 0.8 : 0.3, 0.16));
+
+// A gem flies from the word into the treasure box.
+function flyGem(span) {
+  const from = span.getBoundingClientRect();
+  const to = $('treasure').getBoundingClientRect();
+  const gem = document.createElement('span');
+  gem.className = 'fly-gem';
+  gem.textContent = '💎';
+  gem.style.left = `${from.left + from.width / 2}px`;
+  gem.style.top = `${from.top + from.height / 2}px`;
+  document.body.append(gem);
+  requestAnimationFrame(() => {
+    gem.style.transform = `translate(${to.left + 18 - (from.left + from.width / 2)}px, ${to.top + to.height / 2 - (from.top + from.height / 2)}px) scale(.6)`;
+    gem.style.opacity = '0.4';
+  });
+  setTimeout(() => gem.remove(), 750);
+}
+
 function collect(span) {
   const key = keyOf(span.textContent);
   if (state.found.has(key)) return;
   state.found.add(key);
   learnWord(key, state.story);
+  ding();
+  if (!$('treasure').hidden) flyGem(span);
   $('en').querySelectorAll('.w.treasure').forEach((w) => {
     if (keyOf(w.textContent) !== key) return;
     w.classList.replace('treasure', 'found');
     w.classList.add('pop');
   });
-  $('treasure').classList.remove('bump');
-  void $('treasure').offsetWidth; // restart the bump animation
-  $('treasure').classList.add('bump');
-  updateTreasure();
+  // The box bumps when the gem lands.
+  setTimeout(() => {
+    $('treasure').classList.remove('bump');
+    void $('treasure').offsetWidth; // restart the bump animation
+    $('treasure').classList.add('bump');
+    updateTreasure();
+  }, 650);
   const words = KEYWORDS[state.story.id] || [];
   if (words.every((w) => state.found.has(w))) {
-    $('treasure-toast').hidden = false;
-    clearTimeout(collect.timer);
-    collect.timer = setTimeout(() => ($('treasure-toast').hidden = true), 2800);
+    setTimeout(() => {
+      fanfare();
+      $('treasure-toast').hidden = false;
+      clearTimeout(collect.timer);
+      collect.timer = setTimeout(() => ($('treasure-toast').hidden = true), 2800);
+    }, 650);
   }
 }
 $('treasure-toast').onclick = () => ($('treasure-toast').hidden = true);

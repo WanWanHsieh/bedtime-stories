@@ -155,6 +155,7 @@ button { font: inherit; cursor: pointer; }
 }
 .treasure-box.done { background: var(--accent); color: var(--accent-ink); font-weight: 700; }
 .treasure-box.bump { animation: bump .45s ease; }
+.fly-gem { position: fixed; z-index: 9; font-size: 28px; margin: -18px 0 0 -18px; pointer-events: none; transition: transform .65s cubic-bezier(.5,-0.4,.6,1), opacity .65s; filter: drop-shadow(0 0 8px rgba(120,200,255,.9)); }
 @keyframes bump { 40% { transform: scale(1.2); } }
 .treasure-list { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; margin: 12px 4px 0; }
 .treasure-list span { padding: 4px 12px; border-radius: 999px; background: var(--panel); color: var(--muted); font-size: 15px; }
