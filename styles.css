@@ -303,6 +303,14 @@ button { font: inherit; cursor: pointer; }
   background: var(--accent); color: var(--accent-ink); font-size: 15px; box-shadow: 0 2px 6px rgba(0,0,0,.3);
 }
 .end-sticker p { margin: 0 0 18px; line-height: 1.6; }
+/* Shiny gold sticker: all five treasures of the story found. */
+.stk-pic.shiny { background: radial-gradient(circle at 50% 35%, #fff6cf, #f1c44e) !important; box-shadow: 0 0 0 3px #ffe7a0, 0 0 18px 3px rgba(255,205,70,.7) !important; }
+.stk-sparkle { position: absolute; color: #fff3b0; text-shadow: 0 0 6px #ffd24a; font-size: 16px; animation: sparkle 1.6s ease-in-out infinite; pointer-events: none; }
+.stk-sparkle.s1 { left: 2%; top: 10%; }
+.stk-sparkle.s2 { right: 6%; bottom: 8%; font-size: 12px; animation-delay: .5s; }
+.stk-sparkle.s3 { left: 14%; bottom: 2%; font-size: 10px; animation-delay: 1s; }
+@keyframes sparkle { 0%, 100% { opacity: .2; transform: scale(.6); } 50% { opacity: 1; transform: scale(1.15); } }
+#treasure-toast-pic .stk-pic { width: 110px; margin: 0 auto 10px; }
 .end-sticker p.stk-new { color: var(--accent); font-weight: 500; }
 .end-sticker .stk-pic.full, .stk-pop .stk-pic.full { animation: stk-in .7s cubic-bezier(.3,1.6,.5,1); }
 @keyframes stk-in { from { transform: scale(.2) rotate(-25deg); opacity: 0; } }
@@ -356,5 +364,5 @@ button { font: inherit; cursor: pointer; }
 .warm-opt.en-opt { font-family: 'Andika', sans-serif; font-size: 24px; line-height: 1.4; }
 
 @media (prefers-reduced-motion: reduce) {
-  .twinkle, .glow, .art svg, .stk-pic, .w.treasure, .w.pop, .treasure-box, .treasure-toast-card { animation: none !important; }
+  .twinkle, .glow, .art svg, .stk-pic, .stk-sparkle, .w.treasure, .w.pop, .treasure-box, .treasure-toast-card { animation: none !important; }
 }

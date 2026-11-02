@@ -154,6 +154,10 @@ function markHeard(story, page, mode) {
   save('heard', JSON.stringify(heard));
 }
 
+// Stories whose five treasures were all found: their sticker gets a shiny gold frame.
+let shiny = [];
+try { shiny = JSON.parse(load('shiny', '[]')) || []; } catch {}
+
 const fullCount = () => available().filter((s) => stickerState(s).full).length;
 
 // Stickers are drawn at any size and position; once on screen, each is cropped to its drawing.
@@ -182,7 +186,9 @@ function stickerPic(story, big = false) {
   const st = stickerState(story);
   const cls = st.full ? 'full' : st.level ? 'half' : 'locked';
   const art = stickerSvg(story);
-  return `<div class="stk-pic ${cls}${big ? ' big' : ''}">${art}${cls === 'half' ? `<div class="stk-color">${art}</div>` : ''}${st.full ? '<span class="stk-star">★</span>' : ''}</div>`;
+  const gold = shiny.includes(story.id);
+  const sparkles = gold ? '<span class="stk-sparkle s1">✦</span><span class="stk-sparkle s2">✦</span><span class="stk-sparkle s3">✦</span>' : '';
+  return `<div class="stk-pic ${cls}${gold ? ' shiny' : ''}${big ? ' big' : ''}">${art}${cls === 'half' ? `<div class="stk-color">${art}</div>` : ''}${st.full ? '<span class="stk-star">★</span>' : ''}${sparkles}</div>`;
 }
 
 const stickerName = (story) => STICKERS[story.id]?.name || story.zhTitle;
@@ -194,7 +200,8 @@ function updateStickerBtn() {
 function renderStickers() {
   const stories = available();
   const n = fullCount();
-  $('stk-count').textContent = `全彩貼紙 ${n} / ${stories.length}`;
+  const gold = stories.filter((s) => shiny.includes(s.id)).length;
+  $('stk-count').textContent = `全彩貼紙 ${n} / ${stories.length}${gold ? ` · 閃亮 ${gold}` : ''}`;
   const groups = CATEGORIES
     .map((c) => ({ ...c, stories: stories.filter((s) => s.category === c.id) }))
     .filter((g) => g.stories.length);
@@ -494,11 +501,20 @@ function collect(span) {
   }, 650);
   const words = KEYWORDS[state.story.id] || [];
   if (words.every((w) => state.found.has(w))) {
+    const story = state.story;
+    const first = !shiny.includes(story.id);
+    if (first) {
+      shiny.push(story.id);
+      save('shiny', JSON.stringify(shiny));
+    }
+    $('treasure-toast-pic').innerHTML = first ? stickerPic(story) : '';
+    $('treasure-toast-sub').textContent = first ? `「${stickerName(story)}」貼紙變成閃亮金色了！` : '你是單字小偵探！';
     setTimeout(() => {
       fanfare();
       $('treasure-toast').hidden = false;
+      fitStickers($('treasure-toast'));
       clearTimeout(collect.timer);
-      collect.timer = setTimeout(() => ($('treasure-toast').hidden = true), 2800);
+      collect.timer = setTimeout(() => ($('treasure-toast').hidden = true), first ? 4500 : 2800);
     }, 650);
   }
 }
