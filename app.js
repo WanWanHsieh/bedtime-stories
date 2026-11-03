@@ -553,7 +553,7 @@ function learnWord(w, story) {
 }
 
 const dueWords = () => Object.keys(learned)
-  .filter((w) => learned[w].stage < REVIEW_GAPS.length && learned[w].due <= today() && STORIES.some((s) => s.id === learned[w].story))
+  .filter((w) => learned[w].stage < REVIEW_GAPS.length && learned[w].due <= today() && storyOf(learned[w].story))
   .sort((a, b) => learned[a].due.localeCompare(learned[b].due))
   .slice(0, REVIEW_MAX);
 
@@ -581,7 +581,7 @@ function openReview() {
   const words = dueWords();
   if (!words.length) return;
   const pool = [...new Set(Object.values(KEYWORDS).flat())];
-  const mainOf = (w) => (wordInfo(w, STORIES.find((s) => s.id === learned[w]?.story))[1] || '').split('（')[0];
+  const mainOf = (w) => (wordInfo(w, storyOf(learned[w]?.story))[1] || '').split('（')[0];
   // Alternate: hear the word and pick its meaning, or see the meaning and pick the word.
   review.list = shuffle(words).map((w, i) => {
     const others = shuffle(pool.filter((x) => x !== w && mainOf(x) !== mainOf(w))).slice(0, 2);
@@ -613,7 +613,7 @@ function renderReview() {
       <div class="warm-actions"><button class="pill" data-close>好</button></div>`;
     return;
   }
-  const story = STORIES.find((s) => s.id === learned[q.word].story);
+  const story = storyOf(learned[q.word].story);
   const pic = `<div class="review-pic">${stickerSvg(story)}</div><div class="review-from">〈${story.zhTitle}〉</div>`;
   if (q.type === 'meaning') {
     body.innerHTML = `
@@ -692,7 +692,8 @@ const LEVELS = [
   { n: 60, icon: '🏅', name: '名偵探' },
   { n: 100, icon: '👑', name: '單字王' },
 ];
-const chestWords = () => Object.keys(learned).filter((w) => STORIES.some((s) => s.id === learned[w].story));
+const storyOf = (id) => (id === 'home' ? HOME_STORY : STORIES.find((s) => s.id === id));
+const chestWords = () => Object.keys(learned).filter((w) => storyOf(learned[w].story));
 const levelOf = (n) => LEVELS.reduce((at, l, i) => (n >= l.n ? i : at), 0);
 const levelLabel = (i) => `Lv${i} ${LEVELS[i].icon} ${LEVELS[i].name}`;
 
@@ -730,7 +731,7 @@ function renderChest() {
   }
   const bpmf = $('bpmf').checked ? 'bpmf' : '';
   $('chest-list').innerHTML = groups.map((g) => {
-    const story = STORIES.find((s) => s.id === g.id);
+    const story = storyOf(g.id);
     return `
       <section class="cat-section">
         <h2 class="cat-title">〈${story.zhTitle}〉<span>${g.words.length}</span></h2>
@@ -765,6 +766,121 @@ $('chest-list').onclick = (e) => {
 $('level-pop-chest').onclick = () => { $('level-pop').hidden = true; location.hash = '#words'; };
 $('level-pop-ok').onclick = () => ($('level-pop').hidden = true);
 
+// ---------- Find it at home ----------
+// One everyday word a day (home.js). The child finds the real thing, says the word, and a grown-up
+// taps "找到了". Words she already met in stories come first. Up to two swaps a day.
+// Saved: homeTask { date, word, swaps, done }, homeFound [words], homeDays (days completed).
+const HOME_STORY = {
+  id: 'home', zhTitle: '在家裡找到的', cover: '<span class="home-cover">🏠</span>',
+  senses: Object.fromEntries(HOME_WORDS.map((h) => [h.w, h.zh])),
+};
+const HOME_SWAPS = 2;
+const HOME_BADGES = [3, 7, 30];
+let homeTask = null;
+try { homeTask = JSON.parse(load('homeTask', 'null')); } catch {}
+let homeFound = [];
+try { homeFound = JSON.parse(load('homeFound', '[]')) || []; } catch {}
+let homeDays = Number(load('homeDays', '0')) || 0;
+const homeOf = (w) => HOME_WORDS.find((h) => h.w === w);
+
+function pickHomeWord(skip = []) {
+  let pool = HOME_WORDS.filter((h) => !homeFound.includes(h.w) && !skip.includes(h.w));
+  if (!pool.length) pool = HOME_WORDS.filter((h) => !skip.includes(h.w));
+  const met = pool.filter((h) => learned[h.w]);
+  const from = met.length ? met : pool;
+  return from[Math.floor(Math.random() * from.length)].w;
+}
+
+function homeToday() {
+  if (homeTask?.date !== today() || !homeOf(homeTask.word)) {
+    homeTask = { date: today(), word: pickHomeWord(), swaps: 0, done: false };
+    save('homeTask', JSON.stringify(homeTask));
+  }
+  return homeTask;
+}
+
+function updateHomeCard() {
+  const t = homeToday();
+  const h = homeOf(t.word);
+  const days = homeDays ? ` · 已經找到 ${homeDays} 天` : '';
+  $('home-btn').classList.toggle('done', t.done);
+  $('home-btn').innerHTML = t.done
+    ? `<span aria-hidden="true">✅</span> 今天找到了 <b class="home-w">${h.w}</b> ${h.icon}<small>明天再來找新的${days}</small>`
+    : `<span aria-hidden="true">🏠</span> 今日任務：找找家裡的 <b class="home-w">${h.w}</b><small>點我開始${days}</small>`;
+}
+
+function openHome() {
+  $('home-task').hidden = false;
+  renderHome();
+}
+
+function renderHome(win = false) {
+  const t = homeToday();
+  const h = homeOf(t.word);
+  const zh = `<span class="${$('bpmf').checked ? 'bpmf' : ''}">${zhHtml(h.zh)}</span>`;
+  const hint = `<span class="${$('bpmf').checked ? 'bpmf' : ''}">${zhHtml(h.hint)}</span>`;
+  if (t.done) {
+    const badge = win && HOME_BADGES.includes(homeDays) ? `<p class="home-badge">🏅 已經找到 ${homeDays} 天，得到「居家小偵探」徽章！</p>` : '';
+    $('home-body').innerHTML = `
+      <div class="home-icon pop">${h.icon}</div>
+      <h2 class="warm-title">${win ? '找到了！好棒！🎉' : '今天的任務完成了！'}</h2>
+      <div class="home-word">${h.w}</div>
+      <p class="warm-sub">「${h.w}」已經收進單字寶箱，明天再來找新的東西喔！</p>
+      ${badge}
+      <div class="warm-actions"><button class="pill" data-close>好</button></div>`;
+    return;
+  }
+  const left = HOME_SWAPS - t.swaps;
+  $('home-body').innerHTML = `
+    <p class="warm-sub home-ask">去家裡找一找……</p>
+    <div class="home-icon">${h.icon}</div>
+    <div class="home-word">${h.w}</div>
+    <button class="warm-say" data-say="${h.w}" aria-label="聽單字">${speakerIcon}</button>
+    <div class="home-zh">${zh}</div>
+    <p class="home-hint">提示：${hint}</p>
+    <p class="warm-sub">找到了就拿著它，大聲念一次「${h.w}」！</p>
+    <div class="warm-actions">
+      <button class="pill" data-found>找到了！</button>
+      ${left > 0 ? `<button class="pill ghost" data-swap>家裡沒有，換一個（還可以換 ${left} 次）</button>` : ''}
+    </div>`;
+  sayWord(h.w);
+}
+
+$('home-body').onclick = (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.say) return sayWord(b.dataset.say);
+  if ('close' in b.dataset) return closeHome();
+  const t = homeToday();
+  if ('swap' in b.dataset && t.swaps < HOME_SWAPS) {
+    t.swaps++;
+    t.word = pickHomeWord([t.word]);
+    save('homeTask', JSON.stringify(t));
+    return renderHome();
+  }
+  if ('found' in b.dataset) {
+    t.done = true;
+    save('homeTask', JSON.stringify(t));
+    if (!homeFound.includes(t.word)) homeFound.push(t.word);
+    save('homeFound', JSON.stringify(homeFound));
+    homeDays++;
+    save('homeDays', String(homeDays));
+    ding();
+    setTimeout(fanfare, 250);
+    renderHome(true);
+    sayWord(t.word);
+    learnWord(t.word, HOME_STORY);
+  }
+};
+function closeHome() {
+  $('home-task').hidden = true;
+  stop();
+  updateHomeCard();
+  updateChestBtn();
+}
+$('home-btn').onclick = openHome;
+$('home-close').onclick = closeHome;
+
 function route() {
   stop();
   const m = location.hash.match(/^#([\w-]+)$/);
@@ -775,6 +891,7 @@ function route() {
   $('warm').hidden = true;
   $('review').hidden = true;
   $('level-pop').hidden = true;
+  $('home-task').hidden = true;
   const book = location.hash === '#stickers';
   const chest = location.hash === '#words';
   $('stickers').hidden = !book;
@@ -800,6 +917,7 @@ function route() {
     updateStickerBtn();
     updateChestBtn();
     updateReviewBtn();
+    updateHomeCard();
   }
   window.scrollTo(0, 0);
   updateStuck();

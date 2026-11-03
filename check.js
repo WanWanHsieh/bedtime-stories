@@ -7,7 +7,7 @@ const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
 const files = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map((m) => m[1]).filter((f) => f !== 'app.js');
 const ctx = {};
 vm.createContext(ctx);
-vm.runInContext(files.map((f) => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n') + '\n;this.S = STORIES; this.D = DICT; this.Z = ZHUYIN; this.CATS = CATEGORIES; this.K = STICKERS; this.KW = KEYWORDS;', ctx);
+vm.runInContext(files.map((f) => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n') + '\n;this.S = STORIES; this.D = DICT; this.Z = ZHUYIN; this.CATS = CATEGORIES; this.K = STICKERS; this.KW = KEYWORDS; this.H = HOME_WORDS;', ctx);
 
 let problems = 0;
 const ids = new Set();
@@ -41,6 +41,11 @@ for (const s of ctx.S) {
   });
   if (missing.size) { console.log(`${s.id}: missing in DICT: ${[...missing].join(', ')}`); problems++; }
 }
+for (const h of ctx.H) {
+  if (!ctx.D[h.w]) { console.log(`home word "${h.w}" missing in DICT`); problems++; }
+  for (const t of [h.zh, h.hint]) if (!ctx.Z[t]) { console.log(`home word "${h.w}": 注音 missing — run: npm run zhuyin`); problems++; }
+}
+if (new Set(ctx.H.map((h) => h.w)).size !== ctx.H.length) { console.log('home.js: duplicate word'); problems++; }
 for (const [w, [, zh]] of Object.entries(ctx.D)) {
   const z = ctx.Z[zh];
   if (/\p{Script=Han}/u.test(zh) && (!z || z.split(' ').length !== [...zh].length)) {
