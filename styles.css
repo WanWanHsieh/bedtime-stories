@@ -269,6 +269,23 @@ button { font: inherit; cursor: pointer; }
 }
 .stk-btn-icon { color: var(--accent); font-size: 17px; }
 #stk-btn-n { color: var(--muted); font-variant-numeric: tabular-nums; }
+/* Word chest and detective level */
+.detective { display: flex; align-items: center; gap: 14px; margin: 14px 0 4px; padding: 14px 16px; border-radius: 20px; background: var(--panel); box-shadow: inset 0 0 0 2px var(--accent); font-family: 'Noto Sans TC', sans-serif; }
+.det-icon { font-size: 44px; line-height: 1; }
+.det-main { flex: 1; min-width: 0; }
+.det-name { font-size: 19px; font-weight: 700; color: var(--accent); }
+.det-bar { height: 10px; border-radius: 999px; background: var(--bg); margin: 8px 0 6px; overflow: hidden; }
+.det-bar span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #7fd3ff, var(--accent)); }
+.det-next { font-size: 13px; color: var(--muted); line-height: 1.4; }
+.chest-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; padding: 10px 0 8px; }
+.chest-word { position: relative; border: 0; border-radius: 16px; padding: 12px 8px; background: var(--panel); color: var(--text); display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.chest-word.pop { animation: bump .45s ease; }
+.chest-en { font-family: 'Andika', sans-serif; font-size: 22px; color: var(--accent); }
+.chest-zh { font-family: 'Noto Sans TC', sans-serif; font-size: 15px; line-height: 1.4; }
+.chest-star { position: absolute; top: 4px; right: 6px; font-size: 14px; }
+.chest-empty { text-align: center; color: var(--muted); font-family: 'Noto Sans TC', sans-serif; line-height: 1.7; margin: 40px 0; }
+.level-pop { z-index: 10; }
+.level-pop-icon { font-size: 72px; line-height: 1; margin-bottom: 12px; animation: stk-in .7s cubic-bezier(.3,1.6,.5,1); }
 .stk-tip { color: var(--muted); font-family: 'Noto Sans TC', sans-serif; font-size: 14px; line-height: 1.6; margin: 12px 0; }
 .badges { display: flex; gap: 10px; overflow-x: auto; padding: 4px 0 8px; scrollbar-width: none; }
 .badges::-webkit-scrollbar { display: none; }
@@ -364,5 +381,6 @@ button { font: inherit; cursor: pointer; }
 .warm-opt.en-opt { font-family: 'Andika', sans-serif; font-size: 24px; line-height: 1.4; }
 
 @media (prefers-reduced-motion: reduce) {
+  .chest-word.pop, .level-pop-icon { animation: none !important; }
   .twinkle, .glow, .art svg, .stk-pic, .stk-sparkle, .w.treasure, .w.pop, .treasure-box, .treasure-toast-card { animation: none !important; }
 }

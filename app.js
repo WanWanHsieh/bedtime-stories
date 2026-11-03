@@ -545,8 +545,11 @@ function addDays(date, n) {
 
 function learnWord(w, story) {
   if (learned[w]) return;
+  const before = levelOf(chestWords().length);
   learned[w] = { story: story.id, stage: 0, due: addDays(today(), REVIEW_GAPS[0]) };
   save('learned', JSON.stringify(learned));
+  const after = levelOf(chestWords().length);
+  if (after > before) showLevelUp(after);
 }
 
 const dueWords = () => Object.keys(learned)
@@ -678,6 +681,90 @@ $('review-body').onclick = (e) => {
 $('review-btn').onclick = openReview;
 $('review-close').onclick = closeReview;
 
+// ---------- Word chest and detective level ----------
+// Every word learned (warm-up or treasure hunt) goes into the chest; the more words, the higher
+// the detective level. Words keep the order they were found in.
+const LEVELS = [
+  { n: 0, icon: '🔎', name: '見習偵探' },
+  { n: 5, icon: '🕵️', name: '單字小偵探' },
+  { n: 15, icon: '🔍', name: '單字偵探' },
+  { n: 30, icon: '🎩', name: '大偵探' },
+  { n: 60, icon: '🏅', name: '名偵探' },
+  { n: 100, icon: '👑', name: '單字王' },
+];
+const chestWords = () => Object.keys(learned).filter((w) => STORIES.some((s) => s.id === learned[w].story));
+const levelOf = (n) => LEVELS.reduce((at, l, i) => (n >= l.n ? i : at), 0);
+const levelLabel = (i) => `Lv${i} ${LEVELS[i].icon} ${LEVELS[i].name}`;
+
+function updateChestBtn() {
+  const n = chestWords().length;
+  $('chest-btn-n').textContent = `${n} · Lv${levelOf(n)}`;
+}
+
+function renderChest() {
+  const words = chestWords();
+  const n = words.length;
+  const lv = levelOf(n);
+  const next = LEVELS[lv + 1];
+  $('chest-count').textContent = `${n} 個單字`;
+  const from = LEVELS[lv].n;
+  const pct = next ? Math.round(((n - from) / (next.n - from)) * 100) : 100;
+  $('detective').innerHTML = `
+    <div class="det-icon">${LEVELS[lv].icon}</div>
+    <div class="det-main">
+      <div class="det-name">Lv${lv} ${LEVELS[lv].name}</div>
+      <div class="det-bar"><span style="width:${pct}%"></span></div>
+      <div class="det-next">${next ? `再找 ${next.n - n} 個單字，升級成「${next.name}」${next.icon}` : '最高等級！你是單字王！'}</div>
+    </div>`;
+  if (!n) {
+    $('chest-list').innerHTML = '<p class="chest-empty">寶箱還是空的。<br>聽故事時點一下發亮的單字，就能收進寶箱喔！</p>';
+    return;
+  }
+  // Group by story, in the order the stories were first found in.
+  const groups = [];
+  for (const w of words) {
+    const id = learned[w].story;
+    let g = groups.find((x) => x.id === id);
+    if (!g) groups.push((g = { id, words: [] }));
+    g.words.push(w);
+  }
+  const bpmf = $('bpmf').checked ? 'bpmf' : '';
+  $('chest-list').innerHTML = groups.map((g) => {
+    const story = STORIES.find((s) => s.id === g.id);
+    return `
+      <section class="cat-section">
+        <h2 class="cat-title">〈${story.zhTitle}〉<span>${g.words.length}</span></h2>
+        <div class="chest-grid">${g.words.map((w) => {
+          const zh = wordInfo(w, story)[1] || '';
+          const star = learned[w].stage >= REVIEW_GAPS.length ? '<span class="chest-star" aria-label="已經學會">⭐</span>' : '';
+          return `<button class="chest-word" data-say="${w}">${star}<span class="chest-en">${w}</span><span class="chest-zh ${bpmf}">${zhHtml(zh.split('（')[0], zh)}</span></button>`;
+        }).join('')}</div>
+      </section>`;
+  }).join('');
+}
+
+function showLevelUp(lv) {
+  setTimeout(() => {
+    $('level-pop-icon').textContent = LEVELS[lv].icon;
+    $('level-pop-text').innerHTML = `升級了！<br>你現在是 <b>Lv${lv} ${LEVELS[lv].name}</b>`;
+    $('level-pop').hidden = false;
+    fanfare();
+  }, 1500);
+}
+
+$('chest-btn').onclick = () => (location.hash = '#words');
+$('chest-home').onclick = () => (location.hash = '');
+$('chest-list').onclick = (e) => {
+  const b = e.target.closest('.chest-word');
+  if (!b) return;
+  b.classList.remove('pop');
+  void b.offsetWidth;
+  b.classList.add('pop');
+  sayWord(b.dataset.say);
+};
+$('level-pop-chest').onclick = () => { $('level-pop').hidden = true; location.hash = '#words'; };
+$('level-pop-ok').onclick = () => ($('level-pop').hidden = true);
+
 function route() {
   stop();
   const m = location.hash.match(/^#([\w-]+)$/);
@@ -687,8 +774,11 @@ function route() {
   $('stk-pop').hidden = true;
   $('warm').hidden = true;
   $('review').hidden = true;
+  $('level-pop').hidden = true;
   const book = location.hash === '#stickers';
+  const chest = location.hash === '#words';
   $('stickers').hidden = !book;
+  $('chest').hidden = !chest;
   if (story) {
     state.story = story;
     state.page = 0;
@@ -699,14 +789,16 @@ function route() {
     $('r-title').textContent = story.title;
     renderPage();
     if (!warmed.includes(story.id)) openWarm(story);
-  } else if (book) {
+  } else if (book || chest) {
     $('reader').hidden = true;
     $('shelf').hidden = true;
-    renderStickers();
+    if (book) renderStickers();
+    else renderChest();
   } else {
     $('reader').hidden = true;
     $('shelf').hidden = false;
     updateStickerBtn();
+    updateChestBtn();
     updateReviewBtn();
   }
   window.scrollTo(0, 0);
