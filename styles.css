@@ -318,6 +318,7 @@ button { font: inherit; cursor: pointer; }
 .chest-word { position: relative; border: 0; border-radius: 16px; padding: 12px 8px; background: var(--panel); color: var(--text); display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .chest-word.pop { animation: bump .45s ease; }
 .chest-en { font-family: 'Andika', sans-serif; font-size: 22px; color: var(--accent); }
+.chest-kk { font-family: 'Andika', sans-serif; font-size: 14px; color: var(--muted); }
 .chest-zh { font-family: 'Noto Sans TC', sans-serif; font-size: 15px; line-height: 1.4; }
 .chest-star { position: absolute; top: 4px; right: 6px; font-size: 14px; }
 .chest-empty { text-align: center; color: var(--muted); font-family: 'Noto Sans TC', sans-serif; line-height: 1.7; margin: 40px 0; }

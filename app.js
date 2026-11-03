@@ -736,9 +736,9 @@ function renderChest() {
       <section class="cat-section">
         <h2 class="cat-title">〈${story.zhTitle}〉<span>${g.words.length}</span></h2>
         <div class="chest-grid">${g.words.map((w) => {
-          const zh = wordInfo(w, story)[1] || '';
+          const [kk, zh = ''] = wordInfo(w, story);
           const star = learned[w].stage >= REVIEW_GAPS.length ? '<span class="chest-star" aria-label="已經學會">⭐</span>' : '';
-          return `<button class="chest-word" data-say="${w}">${star}<span class="chest-en">${w}</span><span class="chest-zh ${bpmf}">${zhHtml(zh.split('（')[0], zh)}</span></button>`;
+          return `<button class="chest-word" data-say="${w}">${star}<span class="chest-en">${w}</span>${kk ? `<span class="chest-kk">[${kk}]</span>` : ''}<span class="chest-zh ${bpmf}">${zhHtml(zh.split('（')[0], zh)}</span></button>`;
         }).join('')}</div>
       </section>`;
   }).join('');
@@ -771,7 +771,7 @@ $('level-pop-ok').onclick = () => ($('level-pop').hidden = true);
 // and taps it in the picture; five things a round. One room a day, and any room can be played again.
 // Saved: homeDone { date, rooms } (rooms finished today), homeDays (days played).
 const HOME_STORY = {
-  id: 'home', zhTitle: '在家裡找到的', cover: '<span class="home-cover">🏠</span>',
+  id: 'home', zhTitle: '看圖找到的', cover: '<span class="home-cover">🏠</span>',
   senses: Object.fromEntries(HOME_WORDS.map((h) => [h.w, h.zh])),
 };
 const HOME_ROUND = 5;
@@ -846,7 +846,7 @@ function finishHome() {
   $('home-body').innerHTML = `
     <div class="home-icon pop">🎉</div>
     <h2 class="warm-title">${room.name}的 ${HOME_ROUND} 樣東西都找到了！</h2>
-    <div class="find-got">${game.targets.map((w) => `<button class="chest-word" data-word="${w}"><span class="find-got-icon">${homeOf(w).icon}</span><span class="chest-en">${w}</span></button>`).join('')}</div>
+    <div class="find-got">${game.targets.map((w) => `<button class="chest-word" data-word="${w}"><span class="find-got-icon">${homeOf(w).icon}</span><span class="chest-en">${w}</span><span class="chest-kk">[${DICT[w][0]}]</span></button>`).join('')}</div>
     <p class="warm-sub">這些單字都收進單字寶箱了！</p>
     ${badge}
     <div class="warm-actions">

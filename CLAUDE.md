@@ -77,7 +77,7 @@
 - 原本做成「去真實家裡找」，使用者覺得無聊，她要的是「一張圖讓小孩找物件」，已改掉。
 - 書架「🔍 今日找找看：臥室」卡 → `#home-task` 視窗：上方念「Find the sock!」＋中文，孩子在房間圖裡點；找對叮一聲並收進寶箱，點錯會念出點到的東西。一輪 5 樣。
 - 房間在 `scenes.js` 的 `ROOMS`（臥室、廚房、浴室、客廳，每天輪一間，可以換房間再玩）：`svg` 是 400×300 的背景，`big` 是畫在背景裡可點的家具（`<g data-w>`），`items` 是用表情符號擺進 `slots` 的小東西（每輪打散），`fixed` 是固定位置的。
-- 單字和中文、圖示在 `home.js` 的 `HOME_WORDS`；找到的字用 `learnWord(w, HOME_STORY)` 進寶箱〈在家裡找到的〉和每日複習。完成紀錄存 `homeDone`，玩過的天數 `homeDays`（3／7／30 天徽章）。
+- 單字和中文、圖示在 `home.js` 的 `HOME_WORDS`；找到的字用 `learnWord(w, HOME_STORY)` 進寶箱〈看圖找到的〉和每日複習。完成紀錄存 `homeDone`，玩過的天數 `homeDays`（3／7／30 天徽章）。
 - slots 之間至少隔 50、位置要在 x 30～370、y 30～270 內，否則表情符號會重疊或被裁掉。新增東西後跑 `npm run zhuyin` 和 `node check.js`。
 - 注意：HTML id 不能重複（閱讀頁返回鍵已經叫 `home`）。
 
