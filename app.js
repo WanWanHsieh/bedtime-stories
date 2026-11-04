@@ -779,10 +779,35 @@ const HOME_BADGES = [3, 7, 30];
 let homeDone = { date: '', rooms: [] };
 try { homeDone = JSON.parse(load('homeDone', 'null')) || homeDone; } catch {}
 let homeDays = Number(load('homeDays', '0')) || 0;
+let recent = [];
+try { recent = JSON.parse(load('recent', '[]')) || []; } catch {}
 const homeOf = (w) => HOME_WORDS.find((h) => h.w === w);
-const roomOfDay = () => ROOMS[Math.floor(new Date(`${today()}T12:00:00`).getTime() / 86400000) % ROOMS.length];
+const roomStory = (r) => r.story && available().find((s) => s.id === r.story);
+const roomName = (r) => (r.story ? `〈${roomStory(r).zhTitle}〉` : r.name);
+const roomIcon = (r) => (r.story ? '📖' : r.icon);
+const openRooms = () => ROOMS.filter((r) => !r.story || (roomStory(r) && stickerState(roomStory(r)).level));
 const roomsToday = () => (homeDone.date === today() ? homeDone.rooms : []);
-const nextRoom = (room) => ROOMS[(ROOMS.indexOf(room) + 1) % ROOMS.length];
+const nextRoom = (room) => {
+  const list = openRooms();
+  return list[(list.indexOf(room) + 1) % list.length];
+};
+// Today's place stays the same all day: a story heard lately if it has a place, otherwise the next in turn.
+function roomOfDay() {
+  if (homeDone.date !== today() || !ROOMS.some((r) => r.id === homeDone.pick)) {
+    const list = openRooms();
+    const fresh = recent.map((id) => list.find((r) => r.story === id)).find(Boolean);
+    const pick = fresh || list[Math.floor(new Date(`${today()}T12:00:00`).getTime() / 86400000) % list.length];
+    homeDone = { date: today(), rooms: roomsToday(), pick: pick.id };
+    save('homeDone', JSON.stringify(homeDone));
+  }
+  return ROOMS.find((r) => r.id === homeDone.pick);
+}
+// The story picture, with its ids renamed so they don't clash with the same picture in the reader.
+function sceneArt(r) {
+  if (!r.story) return `<svg viewBox="0 0 400 300" aria-hidden="true">${r.svg}</svg>`;
+  return roomStory(r).pages[r.page].art.replace(/id="([^"]+)"/g, 'id="sc-$1"').replace(/url\(#/g, 'url(#sc-').replace(/href="#/g, 'href="#sc-');
+}
+const thingIcon = (r, w) => r.icons?.[w] || homeOf(w).icon;
 const game = { room: null, targets: [], i: 0, wait: false };
 
 function updateHomeCard() {
@@ -791,8 +816,8 @@ function updateHomeCard() {
   const days = homeDays ? ` · 已經玩了 ${homeDays} 天` : '';
   $('home-btn').classList.toggle('done', done);
   $('home-btn').innerHTML = done
-    ? `<span aria-hidden="true">✅</span> 今天找完${r.name}了<small>點我玩別的房間${days}</small>`
-    : `<span aria-hidden="true">🔍</span> 今日找找看：${r.icon} ${r.name}<small>在圖裡找出 ${HOME_ROUND} 樣東西${days}</small>`;
+    ? `<span aria-hidden="true">✅</span> 今天找完${roomName(r)}了<small>點我玩別的地方${days}</small>`
+    : `<span aria-hidden="true">🔍</span> 今日找找看：${roomIcon(r)} ${roomName(r)}<small>在圖裡找出 ${HOME_ROUND} 樣東西${days}</small>`;
 }
 
 function openHome(room) {
@@ -801,12 +826,13 @@ function openHome(room) {
   game.wait = false;
   const placed = [
     ...shuffle(room.items).slice(0, room.slots.length).map((w, k) => ({ w, at: room.slots[k] })),
-    ...room.fixed,
+    ...(room.fixed || []),
   ];
-  // Words she met in stories come first.
-  const all = shuffle([...placed.map((p) => p.w), ...room.big]);
-  game.targets = shuffle([...all.filter((w) => learned[w]), ...all.filter((w) => !learned[w])].slice(0, HOME_ROUND));
-  $('home-title').textContent = `🔍 ${room.icon} ${room.name}`;
+  // Words she has learned come first, the least practised (lowest review stage) before the rest.
+  const all = shuffle([...placed.map((p) => p.w), ...(room.big || [])]);
+  const known = all.filter((w) => learned[w]).sort((a, b) => learned[a].stage - learned[b].stage);
+  game.targets = shuffle([...known, ...all.filter((w) => !learned[w])].slice(0, HOME_ROUND));
+  $('home-title').textContent = `🔍 ${roomIcon(room)} ${roomName(room)}`;
   $('home-task').hidden = false;
   $('home-body').innerHTML = `
     <div class="find-ask">
@@ -814,8 +840,8 @@ function openHome(room) {
       <div><div class="find-word"></div><div class="find-zh"></div></div>
     </div>
     <div class="scene">
-      <svg viewBox="0 0 400 300" aria-hidden="true">${room.svg}</svg>
-      ${placed.map((p) => `<button class="thing" data-w="${p.w}" style="left:${p.at[0] / 4}%;top:${p.at[1] / 3}%" aria-label="${p.w}">${homeOf(p.w).icon}</button>`).join('')}
+      ${sceneArt(room)}
+      ${placed.map((p) => `<button class="thing" data-w="${p.w}" style="left:${p.at[0] / 4}%;top:${p.at[1] / 3}%" aria-label="${p.w}">${thingIcon(room, p.w)}</button>`).join('')}
     </div>
     <p class="find-note"></p>`;
   askNext();
@@ -834,7 +860,7 @@ function askNext() {
 function finishHome() {
   const room = game.room;
   const first = !roomsToday().length;
-  homeDone = { date: today(), rooms: [...new Set([...roomsToday(), room.id])] };
+  homeDone = { ...homeDone, date: today(), rooms: [...new Set([...roomsToday(), room.id])] };
   save('homeDone', JSON.stringify(homeDone));
   if (first) {
     homeDays++;
@@ -845,13 +871,13 @@ function finishHome() {
   $('home-step').textContent = '';
   $('home-body').innerHTML = `
     <div class="home-icon pop">🎉</div>
-    <h2 class="warm-title">${room.name}的 ${HOME_ROUND} 樣東西都找到了！</h2>
-    <div class="find-got">${game.targets.map((w) => `<button class="chest-word" data-word="${w}"><span class="find-got-icon">${homeOf(w).icon}</span><span class="chest-en">${w}</span><span class="chest-kk">[${DICT[w][0]}]</span></button>`).join('')}</div>
+    <h2 class="warm-title">${roomName(room)}的 ${HOME_ROUND} 樣東西都找到了！</h2>
+    <div class="find-got">${game.targets.map((w) => `<button class="chest-word" data-word="${w}"><span class="find-got-icon">${thingIcon(room, w)}</span><span class="chest-en">${w}</span><span class="chest-kk">[${DICT[w][0]}]</span></button>`).join('')}</div>
     <p class="warm-sub">這些單字都收進單字寶箱了！</p>
     ${badge}
     <div class="warm-actions">
       <button class="pill" data-close>好</button>
-      <button class="pill ghost" data-next>換${nextRoom(room).name}再玩</button>
+      ${nextRoom(room) !== room ? `<button class="pill ghost" data-next>換${roomName(nextRoom(room))}再玩</button>` : ''}
     </div>`;
 }
 
@@ -901,6 +927,7 @@ $('home-btn').onclick = () => {
   openHome(roomsToday().includes(r.id) ? nextRoom(r) : r);
 };
 $('home-close').onclick = closeHome;
+$('end-find').onclick = () => openHome(ROOMS.find((r) => r.story === state.story.id));
 
 function route() {
   stop();
@@ -1355,6 +1382,11 @@ function pageDone(token) {
     setTimeout(() => {
       if (token !== state.token) return;
       $('end-sticker').innerHTML = `${stickerPic(story, true)}<p class="${gained ? 'stk-new' : ''}">${stickerNews(story, before)}</p>`;
+      recent = [story.id, ...recent.filter((id) => id !== story.id)].slice(0, 5);
+      save('recent', JSON.stringify(recent));
+      const place = ROOMS.find((r) => r.story === story.id);
+      $('end-find').hidden = !place || !stickerState(story).level;
+      $('end-find').textContent = `🔍 去〈${story.zhTitle}〉裡找找看`;
       $('the-end').hidden = false;
       fitStickers($('end-sticker'));
     }, 800);

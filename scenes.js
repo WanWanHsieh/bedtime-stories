@@ -1,4 +1,4 @@
-// Rooms for "find it in the picture". Drawn in a 400×300 box.
+// Places for "find it in the picture": rooms, outdoor places and story places. Drawn in a 400×300 box.
 // big: furniture drawn in the picture that can be tapped (<g data-w="...">).
 // items: small things shown as emoji, shuffled into the slots each round; fixed: emoji that always sit in one place.
 const WINDOW = (x, y, w, h, glass) => `<g data-w="window" class="hit"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="#fff"/><rect x="${x + 6}" y="${y + 6}" width="${w - 12}" height="${h - 12}" fill="${glass}"/><path d="M${x + w / 2} ${y + 6}V${y + h - 6}M${x + 6} ${y + h / 2}H${x + w - 6}" stroke="#fff" stroke-width="4"/></g>`;
@@ -66,3 +66,92 @@ const ROOMS = [
     slots: [[180, 150], [270, 150], [175, 212], [225, 212], [275, 212], [266, 73], [320, 73], [40, 262], [125, 270], [320, 270], [370, 262]],
   },
 ];
+
+// Outdoor places. Everything to find here is a word from the stories.
+const TREE = (x, y, s = 1) => `<g data-w="tree" class="hit"><rect x="${x - 6 * s}" y="${y + 40 * s}" width="${12 * s}" height="${45 * s}" fill="#8b5a2b"/><circle cx="${x}" cy="${y + 20 * s}" r="${32 * s}" fill="#4caf50"/><circle cx="${x - 20 * s}" cy="${y + 38 * s}" r="${20 * s}" fill="#43a047"/><circle cx="${x + 20 * s}" cy="${y + 38 * s}" r="${20 * s}" fill="#43a047"/></g>`;
+const PINE = (x, y, s = 1) => `<g data-w="tree" class="hit"><rect x="${x - 6 * s}" y="${y + 110 * s}" width="${12 * s}" height="${30 * s}" fill="#7a4a24"/><path d="M${x} ${y}L${x + 40 * s} ${y + 70 * s}H${x - 40 * s}ZM${x} ${y + 35 * s}L${x + 48 * s} ${y + 115 * s}H${x - 48 * s}Z" fill="#2e7d4f"/></g>`;
+const SUN = (x, y) => `<g data-w="sun" class="hit"><circle cx="${x}" cy="${y}" r="24" fill="#ffd54f"/><circle cx="${x}" cy="${y}" r="32" fill="#ffd54f" opacity=".3"/></g>`;
+const CLOUD = (x, y) => `<g fill="#fff" opacity=".9"><circle cx="${x}" cy="${y}" r="14"/><circle cx="${x + 16}" cy="${y - 6}" r="17"/><circle cx="${x + 34}" cy="${y}" r="13"/></g>`;
+
+ROOMS.push(
+  {
+    id: 'farm', name: '農場', icon: '🚜',
+    svg: '<rect width="400" height="300" fill="#bfe6ff"/>' + CLOUD(150, 40) + SUN(350, 48) +
+      '<path d="M0 175Q100 140 200 170T400 165V300H0Z" fill="#9ed36a"/><rect y="185" width="400" height="115" fill="#8bc95a"/>' +
+      '<rect x="25" y="95" width="105" height="90" fill="#d9534f"/><path d="M15 100L77 55L140 100Z" fill="#a33b37"/><rect x="60" y="130" width="35" height="55" fill="#fff"/><path d="M60 130L95 185M95 130L60 185" stroke="#d9534f" stroke-width="4"/>' +
+      TREE(300, 95) +
+      '<path d="M150 200H400M150 188H400" stroke="#c8a165" stroke-width="5"/><path d="M160 180v28M210 180v28M260 180v28M310 180v28M360 180v28" stroke="#b08850" stroke-width="7"/>',
+    big: ['sun', 'tree'],
+    fixed: [],
+    items: ['cow', 'pig', 'hen', 'sheep', 'horse', 'duck', 'egg', 'dog', 'cat', 'mouse', 'straw', 'carrot', 'apple'],
+    slots: [[40, 220], [100, 225], [160, 240], [220, 228], [280, 240], [345, 228], [40, 270], [100, 270], [165, 270], [230, 270], [295, 270], [360, 270], [220, 120]],
+  },
+  {
+    id: 'forest', name: '森林', icon: '🌲',
+    svg: '<rect width="400" height="300" fill="#d8f0e0"/>' + CLOUD(170, 30) +
+      '<rect y="190" width="400" height="110" fill="#6fbf5a"/><path d="M0 240H400" stroke="#62ad4f" stroke-width="3"/>' +
+      PINE(45, 40) + PINE(140, 60, 0.9) + PINE(265, 45) + PINE(365, 55, 0.95),
+    big: ['tree'],
+    fixed: [],
+    items: ['bear', 'fox', 'owl', 'rabbit', 'wolf', 'bird', 'mushroom', 'flower', 'leaf', 'hedgehog', 'butterfly', 'frog'],
+    slots: [[205, 90], [210, 160], [320, 110], [40, 220], [110, 225], [190, 220], [255, 225], [325, 220], [70, 270], [140, 270], [210, 270], [280, 270], [355, 270]],
+  },
+  {
+    id: 'beach', name: '海邊', icon: '🏖️',
+    svg: '<rect width="400" height="120" fill="#aee3ff"/>' + CLOUD(250, 40) + SUN(60, 50) +
+      '<g data-w="sea" class="hit"><rect y="105" width="400" height="80" fill="#3fa3d9"/><path d="M0 125q25-10 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0M0 155q25-10 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0" fill="none" stroke="#8fd0f3" stroke-width="3"/></g>' +
+      '<path d="M0 178Q200 165 400 178V300H0Z" fill="#f4dca5"/>',
+    big: ['sun', 'sea'],
+    fixed: [],
+    items: ['fish', 'whale', 'boat', 'shell', 'turtle', 'bird', 'ball', 'hat', 'umbrella'],
+    slots: [[110, 140], [220, 145], [330, 140], [170, 50], [330, 70], [40, 215], [115, 220], [190, 215], [265, 222], [340, 215], [75, 268], [155, 270], [235, 268], [315, 270]],
+  },
+  {
+    id: 'park', name: '公園', icon: '🌳',
+    svg: '<rect width="400" height="300" fill="#c9ecff"/>' + CLOUD(190, 40) + CLOUD(320, 60) +
+      '<rect y="150" width="400" height="150" fill="#93d06b"/><path d="M120 300Q160 220 260 200T400 190" fill="none" stroke="#efdcb0" stroke-width="26"/>' +
+      TREE(65, 70, 1.1) +
+      '<g data-w="pond" class="hit"><ellipse cx="300" cy="245" rx="70" ry="26" fill="#5bb6e6"/><ellipse cx="290" cy="240" rx="40" ry="10" fill="#8fd0f3"/></g>',
+    big: ['tree', 'pond'],
+    fixed: [],
+    items: ['ball', 'dog', 'bird', 'flower', 'butterfly', 'duck', 'frog', 'apple', 'cat', 'rabbit', 'cookie'],
+    slots: [[150, 60], [250, 95], [180, 150], [260, 160], [360, 150], [40, 225], [120, 210], [200, 205], [300, 245], [380, 245], [60, 270], [200, 270]],
+  },
+);
+
+// Story places: a picture from the story itself, with things from that story to find.
+// They open once the story has been heard. page: which picture to use; icons: emoji only for this place.
+// Leave out things the picture already shows (tapping the drawing does nothing).
+ROOMS.push(
+  {
+    id: 'cinderella', story: 'cinderella', page: 5,
+    items: ['fairy', 'slipper', 'pumpkin', 'clock', 'dress', 'hat', 'letter', 'wand', 'heart'],
+    slots: [[40, 60], [110, 90], [280, 90], [360, 60], [50, 170], [345, 170], [40, 265], [120, 265], [200, 265], [280, 265], [360, 265]],
+  },
+  {
+    id: 'three-little-pigs', story: 'three-little-pigs', page: 0,
+    items: ['wolf', 'straw', 'sticks', 'brick', 'house'],
+    slots: [[40, 100], [120, 105], [200, 60], [255, 120], [375, 95], [195, 160], [270, 165], [120, 160]],
+  },
+  {
+    id: 'goldilocks', story: 'goldilocks', page: 3,
+    items: ['bear', 'chair', 'bed', 'door', 'house'],
+    slots: [[160, 60], [240, 60], [310, 100], [370, 60], [40, 170], [40, 262], [120, 265], [200, 265], [270, 265], [380, 240]],
+  },
+  {
+    id: 'little-red-riding-hood', story: 'little-red-riding-hood', page: 0,
+    items: ['wolf', 'grandma', 'basket', 'cake', 'tea', 'mouse', 'bed'],
+    slots: [[60, 105], [150, 60], [200, 95], [270, 105], [160, 180], [160, 250], [40, 268], [300, 268], [380, 268]],
+  },
+  {
+    id: 'jack-and-the-beanstalk', story: 'jack-and-the-beanstalk', page: 3,
+    items: ['cow', 'beans', 'castle', 'hen', 'egg', 'money', 'tea'],
+    slots: [[40, 120], [130, 90], [190, 60], [365, 140], [365, 240], [120, 268], [210, 268], [40, 270]],
+  },
+  {
+    id: 'frog-prince', story: 'frog-prince', page: 2,
+    items: ['ball', 'prince', 'king', 'castle', 'bed'],
+    icons: { ball: '🟡' },
+    slots: [[150, 55], [230, 80], [150, 140], [220, 150], [370, 250], [40, 272], [120, 272], [240, 272]],
+  },
+);

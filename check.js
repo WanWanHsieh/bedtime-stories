@@ -47,8 +47,9 @@ for (const h of ctx.H) {
 }
 if (new Set(ctx.H.map((h) => h.w)).size !== ctx.H.length) { console.log('home.js: duplicate word'); problems++; }
 for (const r of ctx.R) {
-  for (const w of [...r.big, ...r.items, ...r.fixed.map((f) => f.w)]) if (!ctx.H.some((h) => h.w === w)) { console.log(`room ${r.id}: "${w}" missing in home.js`); problems++; }
-  for (const w of r.big) if (!r.svg.includes(`data-w="${w}"`)) { console.log(`room ${r.id}: "${w}" not drawn`); problems++; }
+  if (r.story && !ctx.S.some((s) => s.id === r.story && s.pages[r.page])) { console.log(`room ${r.id}: no such story picture`); problems++; }
+  for (const w of [...(r.big || []), ...r.items, ...(r.fixed || []).map((f) => f.w)]) if (!ctx.H.some((h) => h.w === w)) { console.log(`room ${r.id}: "${w}" missing in home.js`); problems++; }
+  for (const w of r.big || []) if (!r.svg.includes(`data-w="${w}"`)) { console.log(`room ${r.id}: "${w}" not drawn`); problems++; }
 }
 for (const [w, [, zh]] of Object.entries(ctx.D)) {
   const z = ctx.Z[zh];

@@ -277,6 +277,7 @@ button { font: inherit; cursor: pointer; }
 }
 .home-btn small { display: block; color: var(--muted); font-size: 13px; }
 .home-btn.done { box-shadow: none; }
+.end-find { display: block; margin: 0 auto 14px; }
 .warm-card.wide { max-width: min(640px, calc((100dvh - 200px) * 4 / 3 + 24px)); min-width: min(300px, 100%); padding-left: 12px; padding-right: 12px; }
 .find-ask { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 4px 0 10px; text-align: left; }
 .find-ask .warm-say { margin: 0; flex: none; }
