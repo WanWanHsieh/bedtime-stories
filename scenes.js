@@ -154,4 +154,19 @@ ROOMS.push(
     icons: { ball: '🟡' },
     slots: [[150, 55], [230, 80], [150, 140], [220, 150], [370, 250], [40, 272], [120, 272], [240, 272]],
   },
+  {
+    id: 'enormous-turnip', story: 'enormous-turnip', page: 0,
+    items: ['grandma', 'dog', 'cat', 'mouse', 'bowl', 'pot'],
+    slots: [[50, 150], [200, 100], [270, 140], [40, 240], [230, 205], [300, 215], [200, 275], [290, 275]],
+  },
+  {
+    id: 'north-wind-and-sun', story: 'north-wind-and-sun', page: 1,
+    items: ['leaf', 'flower', 'hat', 'bird', 'butterfly', 'umbrella'],
+    slots: [[150, 160], [300, 150], [370, 200], [120, 230], [300, 230], [40, 275], [150, 280], [370, 270]],
+  },
+  {
+    id: 'golden-goose', story: 'golden-goose', page: 5,
+    items: ['goose', 'bread', 'feather', 'heart', 'cake', 'horse'],
+    slots: [[40, 140], [50, 220], [360, 140], [350, 220], [200, 275], [40, 280], [360, 280], [200, 60]],
+  },
 );

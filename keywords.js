@@ -56,5 +56,8 @@ const KEYWORDS = {
   'rumpelstiltskin': ['spin', 'gold', 'straw', 'name', 'king'],
   'fox-and-grapes': ['grapes', 'fox', 'jumped', 'sour', 'fence'],
   'dog-and-reflection': ['bone', 'bridge', 'river', 'mouth', 'greedy'],
+  'enormous-turnip': ['turnip', 'enormous', 'pulled', 'together', 'helper'],
+  'north-wind-and-sun': ['wind', 'sun', 'coat', 'warm', 'strongest'],
+  'golden-goose': ['goose', 'golden', 'stuck', 'laughed', 'kind'],
   'fisherman-and-wife': ['fisherman', 'fish', 'wish', 'castle', 'magic'],
 };

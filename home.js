@@ -115,4 +115,7 @@ const HOME_WORDS = [
   { w: 'pond', icon: '💧', zh: '池塘' },
   { w: 'duck', icon: '🦆', zh: '鴨子' },
   { w: 'moon', icon: '🌙', zh: '月亮' },
+  { w: 'pot', icon: '🍲', zh: '鍋子' },
+  { w: 'goose', icon: '🪿', zh: '鵝' },
+  { w: 'feather', icon: '🪶', zh: '羽毛' },
 ];

@@ -56,6 +56,9 @@ const STICKERS = {
   'rumpelstiltskin': { name: '侏儒怪', art: () => mLittleMan(0, 0, 1.7, { arms: 'up' }) },
   'fox-and-grapes': { name: '想吃葡萄的狐狸', art: () => `${fox(0, 0, 1.4, { pose: 'lookup' })}${nGrapes(55, -95, 1.2)}` },
   'dog-and-reflection': { name: '貪心的狗', art: () => nDogBone(0, 0, 1.6) },
+  'enormous-turnip': { name: '大蘿蔔', art: () => oTurnip(0, 0, 2) },
+  'north-wind-and-sun': { name: '太陽公公', art: () => oSun(0, -40, 40) },
+  'golden-goose': { name: '金鵝', art: () => oGoose(0, 0, 2.2) },
   'fisherman-and-wife': { name: '魔法金魚', art: () => nFish(0, 0, 3) },
 };
 
