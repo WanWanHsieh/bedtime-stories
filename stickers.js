@@ -62,6 +62,13 @@ const STICKERS = {
   'crow-and-pitcher': { name: '聰明的烏鴉', art: () => pCrow(0, 0, 2) },
   'stone-soup': { name: '石頭湯', art: () => pPot(0, 0, 1.3, { veg: ['#f08a2c', '#8fcf6a', '#e8d27a'] }) },
   'sky-is-falling': { name: '小母雞', art: () => `${jHen(0, 0, 2.2)}${pAcorn(30, -100, 1.6)}` },
+  'magic-porridge-pot': { name: '魔法粥鍋', art: () => qPot(0, 0, 2, { flow: 0.3 }) },
+  'milkmaid-and-pail': { name: '擠牛奶的波莉', art: () => qMaid(0, 0, 1.3) },
+  'bundle-of-sticks': { name: '一捆樹枝', art: () => qBundle(0, -20, 1.2) },
+  'belling-the-cat': { name: '想掛鈴鐺的老鼠', art: () => `${mouse(0, 0, 2)}${rBell(40, -50, 1.4)}` },
+  'peter-rabbit': { name: '彼得兔', art: () => `${bunny(0, 0, 2)}${rJacket(0, -42, 1.1)}` },
+  'ant-and-dove': { name: '螞蟻與鴿子', art: () => `${hAnt(-20, 0, 1.6)}${rDove(30, -60, 1.8)}` },
+  'wolf-in-sheeps-clothing': { name: '披著羊皮的狼', art: () => rWolfInWool(0, 0, 1.5) },
   'fisherman-and-wife': { name: '魔法金魚', art: () => nFish(0, 0, 3) },
 };
 

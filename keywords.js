@@ -62,5 +62,12 @@ const KEYWORDS = {
   'crow-and-pitcher': ['crow', 'thirsty', 'pitcher', 'stone', 'water'],
   'stone-soup': ['soup', 'stone', 'share', 'pot', 'hungry'],
   'sky-is-falling': ['sky', 'falling', 'acorn', 'fox', 'king'],
+  'magic-porridge-pot': ['porridge', 'pot', 'cook', 'stop', 'forgot'],
+  'milkmaid-and-pail': ['milk', 'pail', 'eggs', 'dress', 'spilled'],
+  'bundle-of-sticks': ['sticks', 'bundle', 'break', 'together', 'brothers'],
+  'belling-the-cat': ['bell', 'cat', 'mice', 'idea', 'afraid'],
+  'peter-rabbit': ['garden', 'naughty', 'gate', 'jacket', 'carrots'],
+  'ant-and-dove': ['ant', 'dove', 'leaf', 'hunter', 'river'],
+  'wolf-in-sheeps-clothing': ['wolf', 'sheep', 'sheepskin', 'flock', 'shepherd'],
   'fisherman-and-wife': ['fisherman', 'fish', 'wish', 'castle', 'magic'],
 };

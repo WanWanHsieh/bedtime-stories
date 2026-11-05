@@ -122,4 +122,5 @@ const HOME_WORDS = [
   { w: 'cabbage', icon: '🥬', zh: '高麗菜' },
   { w: 'turkey', icon: '🦃', zh: '火雞' },
   { w: 'acorn', icon: '🌰', zh: '橡實' },
+  { w: 'bell', icon: '🔔', zh: '鈴鐺' },
 ];

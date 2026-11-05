@@ -184,4 +184,39 @@ ROOMS.push(
     items: ['acorn', 'duck', 'goose', 'turkey', 'fox', 'owl'],
     slots: [[150, 240], [300, 240], [370, 195], [360, 272], [60, 275], [140, 90], [200, 60], [145, 170]],
   },
+  {
+    id: 'magic-porridge-pot', story: 'magic-porridge-pot', page: 3,
+    items: ['spoon', 'cup', 'bread', 'apple', 'cat', 'mouse'],
+    slots: [[200, 60], [300, 80], [180, 140], [260, 140], [150, 250], [250, 250], [30, 165], [370, 120]],
+  },
+  {
+    id: 'milkmaid-and-pail', story: 'milkmaid-and-pail', page: 0,
+    items: ['hen', 'egg', 'dress', 'sheep', 'dog', 'flower'],
+    slots: [[40, 140], [150, 120], [350, 160], [360, 240], [180, 275], [300, 280], [60, 280], [230, 60]],
+  },
+  {
+    id: 'bundle-of-sticks', story: 'bundle-of-sticks', page: 0,
+    items: ['sticks', 'dog', 'cat', 'hen', 'apple', 'basket'],
+    slots: [[40, 180], [40, 265], [260, 260], [340, 275], [150, 60], [250, 90], [300, 130]],
+  },
+  {
+    id: 'belling-the-cat', story: 'belling-the-cat', page: 0,
+    items: ['bell', 'cheese', 'cookie', 'book', 'ball', 'cup'],
+    slots: [[200, 60], [300, 80], [180, 150], [30, 170], [40, 275], [220, 275], [200, 215]],
+  },
+  {
+    id: 'peter-rabbit', story: 'peter-rabbit', page: 0,
+    items: ['carrot', 'cabbage', 'butterfly', 'bird', 'flower', 'mushroom'],
+    slots: [[190, 110], [260, 150], [355, 160], [30, 272], [150, 275], [230, 280], [40, 60]],
+  },
+  {
+    id: 'ant-and-dove', story: 'ant-and-dove', page: 3,
+    items: ['leaf', 'apple', 'flower', 'mushroom', 'butterfly', 'hat'],
+    slots: [[50, 150], [60, 260], [240, 270], [360, 270], [220, 90], [100, 70]],
+  },
+  {
+    id: 'wolf-in-sheeps-clothing', story: 'wolf-in-sheeps-clothing', page: 2,
+    items: ['sheep', 'dog', 'flower', 'bird', 'butterfly', 'mushroom'],
+    slots: [[40, 160], [40, 265], [290, 268], [365, 265], [120, 70], [270, 80]],
+  },
 );
