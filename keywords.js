@@ -69,5 +69,8 @@ const KEYWORDS = {
   'peter-rabbit': ['garden', 'naughty', 'gate', 'jacket', 'carrots'],
   'ant-and-dove': ['ant', 'dove', 'leaf', 'hunter', 'river'],
   'wolf-in-sheeps-clothing': ['wolf', 'sheep', 'sheepskin', 'flock', 'shepherd'],
+  'fox-and-crow': ['fox', 'crow', 'cheese', 'proud', 'sing'],
+  'frog-and-ox': ['frog', 'ox', 'puffed', 'bigger', 'monster'],
+  'dog-in-manger': ['dog', 'manger', 'hay', 'ox', 'hungry'],
   'fisherman-and-wife': ['fisherman', 'fish', 'wish', 'castle', 'magic'],
 };

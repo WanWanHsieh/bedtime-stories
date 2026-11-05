@@ -69,6 +69,9 @@ const STICKERS = {
   'peter-rabbit': { name: '彼得兔', art: () => `${bunny(0, 0, 2)}${rJacket(0, -42, 1.1)}` },
   'ant-and-dove': { name: '螞蟻與鴿子', art: () => `${hAnt(-20, 0, 1.6)}${rDove(30, -60, 1.8)}` },
   'wolf-in-sheeps-clothing': { name: '披著羊皮的狼', art: () => rWolfInWool(0, 0, 1.5) },
+  'fox-and-crow': { name: '叼著起司的烏鴉', art: () => pCrow(0, 0, 2, { beak: lCheese(36, -30, 0.6) }) },
+  'frog-and-ox': { name: '鼓肚子的青蛙', art: () => sPuff(0, 0, 1.8, 1) },
+  'dog-in-manger': { name: '佔著馬槽的狗', art: () => `${sManger(0, 0, 1)}${dog(0, -34, 0.8)}` },
   'fisherman-and-wife': { name: '魔法金魚', art: () => nFish(0, 0, 3) },
 };
 

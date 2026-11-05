@@ -219,4 +219,19 @@ ROOMS.push(
     items: ['sheep', 'dog', 'flower', 'bird', 'butterfly', 'mushroom'],
     slots: [[40, 160], [40, 265], [290, 268], [365, 265], [120, 70], [270, 80]],
   },
+  {
+    id: 'fox-and-crow', story: 'fox-and-crow', page: 1,
+    items: ['bird', 'butterfly', 'flower', 'mushroom', 'apple', 'rabbit'],
+    slots: [[40, 80], [150, 70], [210, 200], [250, 272], [370, 272], [50, 282]],
+  },
+  {
+    id: 'frog-and-ox', story: 'frog-and-ox', page: 0,
+    items: ['duck', 'fish', 'turtle', 'bird', 'butterfly', 'flower'],
+    slots: [[250, 120], [180, 60], [60, 270], [150, 270], [215, 262], [365, 200], [300, 180]],
+  },
+  {
+    id: 'dog-in-manger', story: 'dog-in-manger', page: 1,
+    items: ['hen', 'pig', 'horse', 'sheep', 'cat', 'mouse'],
+    slots: [[40, 130], [130, 80], [250, 90], [260, 272], [345, 272], [110, 282]],
+  },
 );
