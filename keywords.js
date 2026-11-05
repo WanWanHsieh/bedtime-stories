@@ -59,5 +59,8 @@ const KEYWORDS = {
   'enormous-turnip': ['turnip', 'enormous', 'pulled', 'together', 'helper'],
   'north-wind-and-sun': ['wind', 'sun', 'coat', 'warm', 'strongest'],
   'golden-goose': ['goose', 'golden', 'stuck', 'laughed', 'kind'],
+  'crow-and-pitcher': ['crow', 'thirsty', 'pitcher', 'stone', 'water'],
+  'stone-soup': ['soup', 'stone', 'share', 'pot', 'hungry'],
+  'sky-is-falling': ['sky', 'falling', 'acorn', 'fox', 'king'],
   'fisherman-and-wife': ['fisherman', 'fish', 'wish', 'castle', 'magic'],
 };

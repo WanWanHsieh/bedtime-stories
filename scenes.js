@@ -169,4 +169,19 @@ ROOMS.push(
     items: ['goose', 'bread', 'feather', 'heart', 'cake', 'horse'],
     slots: [[40, 140], [50, 220], [360, 140], [350, 220], [200, 275], [40, 280], [360, 280], [200, 60]],
   },
+  {
+    id: 'crow-and-pitcher', story: 'crow-and-pitcher', page: 1,
+    items: ['stone', 'flower', 'butterfly', 'bird', 'apple', 'leaf'],
+    slots: [[40, 200], [100, 235], [345, 200], [345, 270], [50, 275], [150, 280], [260, 100], [180, 60]],
+  },
+  {
+    id: 'stone-soup', story: 'stone-soup', page: 0,
+    items: ['carrot', 'cabbage', 'pot', 'spoon', 'bowl', 'dog'],
+    slots: [[150, 110], [255, 110], [30, 190], [375, 190], [40, 272], [120, 275], [275, 275], [360, 275]],
+  },
+  {
+    id: 'sky-is-falling', story: 'sky-is-falling', page: 1,
+    items: ['acorn', 'duck', 'goose', 'turkey', 'fox', 'owl'],
+    slots: [[150, 240], [300, 240], [370, 195], [360, 272], [60, 275], [140, 90], [200, 60], [145, 170]],
+  },
 );

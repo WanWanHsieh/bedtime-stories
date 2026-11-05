@@ -118,4 +118,8 @@ const HOME_WORDS = [
   { w: 'pot', icon: '🍲', zh: '鍋子' },
   { w: 'goose', icon: '🪿', zh: '鵝' },
   { w: 'feather', icon: '🪶', zh: '羽毛' },
+  { w: 'stone', icon: '🪨', zh: '石頭' },
+  { w: 'cabbage', icon: '🥬', zh: '高麗菜' },
+  { w: 'turkey', icon: '🦃', zh: '火雞' },
+  { w: 'acorn', icon: '🌰', zh: '橡實' },
 ];

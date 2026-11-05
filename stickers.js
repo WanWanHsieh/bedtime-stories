@@ -59,6 +59,9 @@ const STICKERS = {
   'enormous-turnip': { name: '大蘿蔔', art: () => oTurnip(0, 0, 2) },
   'north-wind-and-sun': { name: '太陽公公', art: () => oSun(0, -40, 40) },
   'golden-goose': { name: '金鵝', art: () => oGoose(0, 0, 2.2) },
+  'crow-and-pitcher': { name: '聰明的烏鴉', art: () => pCrow(0, 0, 2) },
+  'stone-soup': { name: '石頭湯', art: () => pPot(0, 0, 1.3, { veg: ['#f08a2c', '#8fcf6a', '#e8d27a'] }) },
+  'sky-is-falling': { name: '小母雞', art: () => `${jHen(0, 0, 2.2)}${pAcorn(30, -100, 1.6)}` },
   'fisherman-and-wife': { name: '魔法金魚', art: () => nFish(0, 0, 3) },
 };
 
