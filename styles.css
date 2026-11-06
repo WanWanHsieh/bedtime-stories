@@ -14,6 +14,8 @@
 html, body { margin: 0; }
 /* Nothing may stick out sideways: iPhone zooms the whole page out to fit it. */
 html { overflow-x: clip; }
+/* Quick taps (a word, the next-page button) must not count as a double-tap zoom on iPad/iPhone. */
+html { touch-action: manipulation; }
 body {
   background: radial-gradient(ellipse at top, #22305c 0%, var(--bg) 60%) fixed;
   background-color: var(--bg);
