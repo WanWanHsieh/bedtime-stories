@@ -72,5 +72,9 @@ const KEYWORDS = {
   'fox-and-crow': ['fox', 'crow', 'cheese', 'proud', 'sing'],
   'frog-and-ox': ['frog', 'ox', 'puffed', 'bigger', 'monster'],
   'dog-in-manger': ['dog', 'manger', 'hay', 'ox', 'hungry'],
+  'pinocchio': ['puppet', 'lie', 'nose', 'truth', 'real'],
+  'aladdin': ['lamp', 'genie', 'wish', 'cave', 'sorcerer'],
+  'hare-and-hedgehog': ['hare', 'hedgehog', 'race', 'field', 'plan'],
+  'brave-little-tailor': ['tailor', 'giant', 'flies', 'proud', 'belt'],
   'fisherman-and-wife': ['fisherman', 'fish', 'wish', 'castle', 'magic'],
 };

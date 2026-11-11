@@ -234,4 +234,24 @@ ROOMS.push(
     items: ['hen', 'pig', 'horse', 'sheep', 'cat', 'mouse'],
     slots: [[40, 130], [130, 80], [250, 90], [260, 272], [345, 272], [110, 282]],
   },
+  {
+    id: 'pinocchio', story: 'pinocchio', page: 0,
+    items: ['clock', 'book', 'cup', 'cat', 'fish', 'apple'],
+    slots: [[190, 60], [200, 150], [300, 160], [360, 200], [40, 180], [50, 265], [310, 265], [370, 270]],
+  },
+  {
+    id: 'aladdin', story: 'aladdin', page: 0,
+    items: ['money', 'apple', 'cat', 'bird', 'cup', 'key'],
+    slots: [[40, 140], [150, 80], [230, 150], [230, 272], [300, 275], [370, 272], [50, 272]],
+  },
+  {
+    id: 'hare-and-hedgehog', story: 'hare-and-hedgehog', page: 0,
+    items: ['carrot', 'cabbage', 'butterfly', 'bird', 'mushroom', 'flower'],
+    slots: [[60, 140], [150, 100], [300, 140], [60, 265], [140, 270], [270, 270], [350, 265]],
+  },
+  {
+    id: 'brave-little-tailor', story: 'brave-little-tailor', page: 0,
+    items: ['bread', 'cheese', 'cup', 'button', 'shirt', 'key'],
+    slots: [[190, 80], [300, 80], [360, 150], [40, 180], [230, 270], [320, 270], [70, 272]],
+  },
 );

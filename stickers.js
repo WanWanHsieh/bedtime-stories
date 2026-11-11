@@ -72,6 +72,10 @@ const STICKERS = {
   'fox-and-crow': { name: '叼著起司的烏鴉', art: () => pCrow(0, 0, 2, { beak: lCheese(36, -30, 0.6) }) },
   'frog-and-ox': { name: '鼓肚子的青蛙', art: () => sPuff(0, 0, 1.8, 1) },
   'dog-in-manger': { name: '佔著馬槽的狗', art: () => `${sManger(0, 0, 1)}${dog(0, -34, 0.8)}` },
+  'pinocchio': { name: '皮諾丘', art: () => tPino(0, 0, 2, { nose: 24 }) },
+  'aladdin': { name: '神燈精靈', art: () => `${tLamp(-30, 0, 1.4)}${tGenie(30, -50, 1)}` },
+  'hare-and-hedgehog': { name: '聰明的刺蝟', art: () => hedgehog(0, 0, 2.2) },
+  'brave-little-tailor': { name: '勇敢的小裁縫', art: () => tTailor(0, 0, 1.6, { arms: 'up' }) },
   'fisherman-and-wife': { name: '魔法金魚', art: () => nFish(0, 0, 3) },
 };
 
