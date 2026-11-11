@@ -992,7 +992,7 @@ function renderPage() {
   state.resume = null;
   const p = story.pages[page];
   $('art').innerHTML = p.art;
-  $('r-progress').textContent = `${page + 1} / ${story.pages.length}`;
+  renderDots();
 
   // Wrap each word in a span that remembers its character range for boundary highlighting.
   // Key words still to be found glow (treasure hunt); found ones keep a small star.
@@ -1025,6 +1025,25 @@ function renderPage() {
   $('prev').disabled = page === 0;
   $('next').disabled = page === story.pages.length - 1;
 }
+
+// One dot per page under the title: half lit = heard in one language, fully lit = heard in both.
+// The current page has a ring; tap a dot to jump to that page.
+function renderDots() {
+  const { story, page } = state;
+  const h = heard[story.id] || {};
+  const dots = story.pages.map((_, i) => {
+    const en = (h.en || []).includes(i);
+    const zh = (h.zh || []).includes(i);
+    const cls = en && zh ? ' pg-full' : en ? ' pg-en' : zh ? ' pg-zh' : '';
+    const what = en && zh ? '英文和中文都聽過' : en ? '英文聽過' : zh ? '中文聽過' : '還沒聽過';
+    return `<button class="pg-dot${cls}${i === page ? ' cur' : ''}" data-pg="${i}" aria-label="第 ${i + 1} 頁，${what}" title="第 ${i + 1} 頁：${what}"></button>`;
+  }).join('');
+  $('r-progress').innerHTML = `<span class="pg-num">${page + 1} / ${story.pages.length}</span><span class="pg-dots">${dots}</span>`;
+}
+$('r-progress').onclick = (e) => {
+  const b = e.target.closest('.pg-dot');
+  if (b) go(Number(b.dataset.pg) - state.page);
+};
 
 function escapeHtml(s) {
   return s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -1394,6 +1413,7 @@ function pageDone(token) {
   const story = state.story;
   const before = stickerState(story);
   markHeard(story, state.page, state.playMode);
+  renderDots();
   const gained = stickerState(story).level > before.level;
   const last = state.page === story.pages.length - 1;
   if (last) {
