@@ -91,9 +91,15 @@ const STICKERS = {
 
 // Milestone badges for the number of full-colour stickers.
 const STICKER_BADGES = [
+  { n: 1, name: '第一張貼紙', icon: '🐣' },
   { n: 5, name: '小小讀者', icon: '🌱' },
   { n: 10, name: '故事探險家', icon: '🧭' },
+  { n: 15, name: '故事好朋友', icon: '🎈' },
   { n: 20, name: '閱讀小達人', icon: '⭐' },
   { n: 30, name: '故事收藏家', icon: '📚' },
+  { n: 40, name: '英文小勇士', icon: '🛡️' },
   { n: 50, name: '故事大王', icon: '👑' },
+  { n: 60, name: '故事魔法師', icon: '🪄' },
+  { n: 75, name: '月亮騎士', icon: '🌙' },
+  { n: 100, name: '故事傳奇', icon: '🏆' },
 ];
