@@ -718,6 +718,7 @@ function renderChest() {
   const lv = levelOf(n);
   const next = LEVELS[lv + 1];
   $('chest-count').textContent = `${n} 個單字`;
+  $('match-btn').hidden = n < 4;
   const from = LEVELS[lv].n;
   const pct = next ? Math.round(((n - from) / (next.n - from)) * 100) : 100;
   $('detective').innerHTML = `
@@ -948,6 +949,7 @@ function route() {
   $('stk-pop').hidden = true;
   $('warm').hidden = true;
   $('review').hidden = true;
+  $('match').hidden = true;
   $('level-pop').hidden = true;
   $('home-task').hidden = true;
   const book = location.hash === '#stickers';
@@ -1665,6 +1667,91 @@ if (synth) {
   loadVoices();
   synth.onvoiceschanged = loadVoices;
 }
+// ---------- Memory match game (word chest) ----------
+// Flip two cards at a time to match each learned English word with its Chinese meaning.
+const MATCH_PAIRS = 6;
+const match = { cards: [], open: [], pairs: 0, flips: 0, busy: false };
+
+function openMatch() {
+  const words = chestWords();
+  const mainOf = (w) => meaningText(w, storyOf(learned[w].story));
+  // Prefer words that are not learned yet, then fill up with random others; no two with the same meaning.
+  const pick = [];
+  for (const w of [...shuffle(words.filter((x) => learned[x].stage < REVIEW_GAPS.length)), ...shuffle(words)]) {
+    if (pick.length >= MATCH_PAIRS) break;
+    if (!pick.includes(w) && mainOf(w) && !pick.some((p) => mainOf(p) === mainOf(w))) pick.push(w);
+  }
+  // Chinese cards always show 注音 (young readers) and the word's icon when there is one.
+  match.cards = shuffle(pick.flatMap((w) => {
+    const story = storyOf(learned[w].story);
+    const full = wordInfo(w, story)[1] || '';
+    return [{ w, side: 'en' }, { w, side: 'zh', zh: mainOf(w), html: zhHtml(mainOf(w), full), icon: homeOf(w)?.icon || '' }];
+  }));
+  match.open = [];
+  match.pairs = pick.length;
+  match.flips = 0;
+  match.busy = false;
+  $('match').hidden = false;
+  renderMatch();
+}
+
+function renderMatch() {
+  const done = match.cards.filter((c) => c.done).length / 2;
+  $('match-step').textContent = `配對 ${done} / ${match.pairs}`;
+  if (done === match.pairs) {
+    $('match-body').innerHTML = `
+      <div class="warm-done">🃏</div>
+      <h2 class="warm-title">全部配對成功！</h2>
+      <p class="warm-sub">一共翻了 ${match.flips} 次。${match.flips <= match.pairs + 2 ? '記性超好！' : '越玩會越快喔！'}</p>
+      <div class="warm-actions"><button class="pill" data-again>再玩一次</button><button class="pill" data-close>好</button></div>`;
+    return;
+  }
+  $('match-body').innerHTML = `<p class="warm-sub">翻開兩張牌，找出英文和中文意思一樣的一對。</p>
+    <div class="match-grid">${match.cards.map((c, i) => {
+      const up = c.done || match.open.includes(i);
+      const face = c.side === 'en' ? `<span class="mc-en">${c.w}</span>` : `${c.icon ? `<span class="mc-icon">${c.icon}</span>` : ''}<span class="mc-zh bpmf">${c.html}</span>`;
+      return `<button class="mcard${up ? ' up' : ''}${c.done ? ' done' : ''}" data-i="${i}" aria-label="${up ? (c.side === 'en' ? c.w : escapeHtml(c.zh)) : '蓋著的牌'}">${up ? face : '<span class="mc-back">★</span>'}</button>`;
+    }).join('')}</div>`;
+}
+
+function closeMatch() {
+  $('match').hidden = true;
+  stop();
+}
+
+$('match-body').onclick = (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if ('close' in b.dataset) return closeMatch();
+  if ('again' in b.dataset) return openMatch();
+  const i = Number(b.dataset.i);
+  const card = match.cards[i];
+  if (match.busy || !card || card.done || match.open.includes(i)) return;
+  match.open.push(i);
+  sayWord(card.w);
+  renderMatch();
+  if (match.open.length < 2) return;
+  match.flips++;
+  const [a, c] = match.open.map((k) => match.cards[k]);
+  if (a.w === c.w) {
+    a.done = c.done = true;
+    match.open = [];
+    tone(784, 0, 0.25, 0.12);
+    const all = match.cards.every((x) => x.done);
+    setTimeout(() => { if (!$('match').hidden) { renderMatch(); if (all) fanfare(); } }, all ? 700 : 0);
+    if (!all) renderMatch();
+  } else {
+    match.busy = true;
+    setTimeout(() => {
+      match.open = [];
+      match.busy = false;
+      if (!$('match').hidden) renderMatch();
+    }, 1100);
+  }
+};
+$('match-close').onclick = closeMatch;
+$('match-btn').onclick = openMatch;
+
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
