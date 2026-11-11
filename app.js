@@ -718,8 +718,6 @@ function renderChest() {
   const lv = levelOf(n);
   const next = LEVELS[lv + 1];
   $('chest-count').textContent = `${n} 個單字`;
-  $('match-btn').hidden = n < 4;
-  $('spell-btn').hidden = words.filter(spellable).length < 3;
   const from = LEVELS[lv].n;
   const pct = next ? Math.round(((n - from) / (next.n - from)) * 100) : 100;
   $('detective').innerHTML = `
@@ -887,10 +885,12 @@ function finishHome() {
     <div class="find-got">${game.targets.map((w) => `<button class="chest-word" data-word="${w}"><span class="find-got-icon">${thingIcon(room, w)}</span><span class="chest-en">${w}</span><span class="chest-kk">[${DICT[w][0]}]</span></button>`).join('')}</div>
     <p class="warm-sub">這些單字都收進單字寶箱了！</p>
     ${badge}
+    ${giveGift('find')}
     <div class="warm-actions">
       <button class="pill" data-close>好</button>
       ${nextRoom(room) !== room ? `<button class="pill ghost" data-next>換${roomName(nextRoom(room))}再玩</button>` : ''}
     </div>`;
+  fitStickers($('home-body'));
 }
 
 $('home-body').onclick = (e) => {
@@ -933,6 +933,7 @@ function closeHome() {
   stop();
   updateHomeCard();
   updateChestBtn();
+  if (!$('games').hidden) renderGames();
 }
 $('home-btn').onclick = () => {
   const r = roomOfDay();
@@ -956,8 +957,10 @@ function route() {
   $('home-task').hidden = true;
   const book = location.hash === '#stickers';
   const chest = location.hash === '#words';
+  const games = location.hash === '#games';
   $('stickers').hidden = !book;
   $('chest').hidden = !chest;
+  $('games').hidden = !games;
   if (story) {
     state.story = story;
     state.page = 0;
@@ -968,11 +971,12 @@ function route() {
     $('r-title').textContent = story.title;
     renderPage();
     if (!warmed.includes(story.id)) openWarm(story);
-  } else if (book || chest) {
+  } else if (book || chest || games) {
     $('reader').hidden = true;
     $('shelf').hidden = true;
     if (book) renderStickers();
-    else renderChest();
+    else if (chest) renderChest();
+    else renderGames();
   } else {
     $('reader').hidden = true;
     $('shelf').hidden = false;
@@ -980,7 +984,7 @@ function route() {
     updateStickerBtn();
     updateChestBtn();
     updateReviewBtn();
-    updateHomeCard();
+    updateGamesBtn();
   }
   window.scrollTo(0, 0);
   updateStuck();
@@ -1713,6 +1717,7 @@ function openMatch() {
   match.pairs = pick.length;
   match.flips = 0;
   match.busy = false;
+  match.gift = '';
   $('match').hidden = false;
   renderMatch();
 }
@@ -1725,7 +1730,9 @@ function renderMatch() {
       <div class="warm-done">🃏</div>
       <h2 class="warm-title">全部配對成功！</h2>
       <p class="warm-sub">一共翻了 ${match.flips} 次。${match.flips <= match.pairs + 2 ? '記性超好！' : '越玩會越快喔！'}</p>
+      ${match.gift}
       <div class="warm-actions"><button class="pill" data-again>再玩一次</button><button class="pill" data-close>好</button></div>`;
+    fitStickers($('match-body'));
     return;
   }
   $('match-body').innerHTML = `<p class="warm-sub">翻開兩張牌，找出英文和中文意思一樣的一對。</p>
@@ -1739,6 +1746,7 @@ function renderMatch() {
 function closeMatch() {
   $('match').hidden = true;
   stop();
+  if (!$('games').hidden) renderGames();
 }
 
 $('match-body').onclick = (e) => {
@@ -1760,6 +1768,7 @@ $('match-body').onclick = (e) => {
     match.open = [];
     tone(784, 0, 0.25, 0.12);
     const all = match.cards.every((x) => x.done);
+    if (all) match.gift = giveGift('match');
     setTimeout(() => { if (!$('match').hidden) { renderMatch(); if (all) fanfare(); } }, all ? 700 : 0);
     if (!all) renderMatch();
   } else {
@@ -1787,6 +1796,7 @@ function openSpell() {
   spell.list = [...shuffle(words.filter(done)), ...shuffle(words.filter((w) => !done(w)))].slice(0, SPELL_ROUNDS);
   spell.i = 0;
   spell.right = 0;
+  spell.gift = '';
   $('spell').hidden = false;
   startSpellWord();
 }
@@ -1812,7 +1822,8 @@ function renderSpell(feedback = '') {
     const all = spell.right === spell.list.length;
     $('spell-body').innerHTML = '<div class="warm-done">🔤</div><h2 class="warm-title">拼字完成！</h2>' +
       '<p class="warm-sub">一次就拼對 ' + spell.right + ' / ' + spell.list.length + ' 個字。' + (all ? '全部拼對，好厲害！' : '多練幾次會越來越熟喔！') + '</p>' +
-      '<div class="warm-actions"><button class="pill" data-again>再玩一次</button><button class="pill" data-close>好</button></div>';
+      spell.gift + '<div class="warm-actions"><button class="pill" data-again>再玩一次</button><button class="pill" data-close>好</button></div>';
+    fitStickers($('spell-body'));
     return;
   }
   const story = storyOf(learned[w].story);
@@ -1858,7 +1869,10 @@ function checkSpell() {
     setTimeout(() => {
       if ($('spell').hidden || spell.list[spell.i] !== w) return;
       spell.i++;
-      if (spell.i === spell.list.length) fanfare();
+      if (spell.i === spell.list.length) {
+        spell.gift = giveGift('spell');
+        fanfare();
+      }
       startSpellWord();
     }, 1500);
   } else {
@@ -1878,6 +1892,7 @@ function checkSpell() {
 function closeSpell() {
   $('spell').hidden = true;
   stop();
+  if (!$('games').hidden) renderGames();
 }
 
 $('spell-body').onclick = (e) => {
@@ -1916,6 +1931,72 @@ $('spell-body').onclick = (e) => {
 };
 $('spell-close').onclick = closeSpell;
 $('spell-btn').onclick = openSpell;
+
+// ---------- Game area and little story pictures ----------
+// 找找看, 對對碰 and 拼字 live in one place. Each game, the first time it is finished each day,
+// gives a surprise: a little picture from a story (MINIS in minis.js), kept in a collection.
+const GAMES = ['find', 'match', 'spell'];
+let minis = [];
+try { minis = JSON.parse(load('minis', '[]')) || []; } catch {}
+let gifts = {};
+try { gifts = JSON.parse(load('gifts', '{}')) || {}; } catch {}
+const giftsToday = () => (gifts.date === today() ? gifts.games : []);
+const miniStory = (m) => available().find((s) => s.id === m.story);
+const miniSvg = (m) => `<svg class="stk-art" data-fit="mini-${m.id}" viewBox="-150 -200 300 300" aria-hidden="true"><g>${m.art()}</g></svg>`;
+
+// Returns the surprise for the finish screen ('' if this game already gave one today).
+function giveGift(gameId) {
+  if (giftsToday().includes(gameId)) return '';
+  gifts = { date: today(), games: [...giftsToday(), gameId] };
+  save('gifts', JSON.stringify(gifts));
+  const left = MINIS.filter((m) => !minis.includes(m.id) && miniStory(m));
+  if (!left.length) return '<p class="home-badge">🎁 所有小插圖都收集完了，好厲害！</p>';
+  // Pictures from stories she has already heard come first.
+  const heardOnes = left.filter((m) => stickerState(miniStory(m)).level);
+  const pool = heardOnes.length ? heardOnes : left;
+  const m = pool[Math.floor(Math.random() * pool.length)];
+  minis.push(m.id);
+  save('minis', JSON.stringify(minis));
+  return `<div class="gift">
+      <div class="gift-title">🎁 今天的小驚喜！</div>
+      <div class="stk-pic full big pop">${miniSvg(m)}</div>
+      <p class="warm-sub">得到〈${miniStory(m).zhTitle}〉的小插圖：<b>${m.name}</b></p>
+    </div>`;
+}
+
+function updateGamesBtn() {
+  const left = GAMES.filter((g) => !giftsToday().includes(g)).length;
+  $('games-btn').innerHTML = `<span aria-hidden="true">🎮</span> 遊戲區：找找看 · 對對碰 · 拼字<small>${left ? `今天還有 ${left} 個小驚喜可以拿 🎁` : '今天的小驚喜都拿到了 ✅'} · 小插圖 ${minis.length} 張</small>`;
+}
+
+function renderGames() {
+  updateHomeCard();
+  const gift = (g) => (giftsToday().includes(g) ? '✅ 今天的小驚喜拿到了' : '🎁 玩完可以拿小驚喜');
+  const words = chestWords();
+  const canMatch = words.length >= 4;
+  const canSpell = words.filter(spellable).length >= 3;
+  $('home-btn').querySelector('small').insertAdjacentHTML('beforeend', `<br>${gift('find')}`);
+  $('match-btn').disabled = !canMatch;
+  $('match-btn').innerHTML = `<span aria-hidden="true">🃏</span> 對對碰<small>${canMatch ? `翻牌找出英文和中文配成一對 · ${gift('match')}` : '單字寶箱有 4 個單字就能玩（聽故事時點發亮的單字）'}</small>`;
+  $('spell-btn').disabled = !canSpell;
+  $('spell-btn').innerHTML = `<span aria-hidden="true">🔤</span> 拼字小遊戲<small>${canSpell ? `聽發音，把字母排成單字 · ${gift('spell')}` : '單字寶箱有 3 個短單字就能玩'}</small>`;
+  const list = MINIS.filter(miniStory);
+  const got = list.filter((m) => minis.includes(m.id));
+  $('games-count').textContent = `小插圖 ${got.length} / ${list.length}`;
+  $('minis-n').textContent = `${got.length} / ${list.length}`;
+  $('minis').innerHTML = list.map((m) => {
+    const have = minis.includes(m.id);
+    return `<div class="stk mini">
+      <div class="stk-pic ${have ? 'full' : 'locked'}">${miniSvg(m)}</div>
+      <span class="stk-name">${have ? m.name : '？？？'}</span>
+      <span class="stk-need">〈${miniStory(m).zhTitle}〉</span>
+    </div>`;
+  }).join('');
+  fitStickers($('games'));
+}
+
+$('games-btn').onclick = () => (location.hash = '#games');
+$('games-home').onclick = () => (location.hash = '');
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   navigator.serviceWorker.register('sw.js').catch(() => {});

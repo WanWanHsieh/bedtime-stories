@@ -25,7 +25,7 @@
       <button id="stk-btn" class="stk-btn"><span class="stk-btn-icon" aria-hidden="true">★</span>我的貼紙簿 <span id="stk-btn-n"></span></button>
       <button id="chest-btn" class="stk-btn"><span class="stk-btn-icon" aria-hidden="true">💎</span>單字寶箱 <span id="chest-btn-n"></span></button>
       <button id="review-btn" class="review-btn" hidden></button>
-      <button id="home-btn" class="home-btn"></button>
+      <button id="games-btn" class="home-btn"></button>
     </header>
     <div id="cats-sentinel"></div>
     <div id="cats-bar" class="cats-bar">
@@ -33,6 +33,24 @@
     </div>
     <div id="books"></div>
     <p id="reader-stats" class="reader-stats" hidden></p>
+  </main>
+
+  <main id="games" class="view" hidden>
+    <div class="topbar">
+      <button id="games-home" class="icon-btn" aria-label="回書架"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12 H6 M11 6 L5 12 L11 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div class="title-wrap">
+        <div class="r-title">遊戲區</div>
+        <div id="games-count" class="r-progress"></div>
+      </div>
+    </div>
+    <p class="stk-tip">每個遊戲每天第一次玩完，可以得到一個小驚喜：一張故事裡的小插圖！</p>
+    <div class="game-list">
+      <button id="home-btn" class="home-btn"></button>
+      <button id="match-btn" class="home-btn"></button>
+      <button id="spell-btn" class="home-btn"></button>
+    </div>
+    <h2 class="cat-title mini-title">🖼️ 小插圖收藏<span id="minis-n"></span></h2>
+    <div id="minis" class="stk-grid"></div>
   </main>
 
   <main id="stickers" class="view" hidden>
@@ -58,7 +76,6 @@
     </div>
     <div id="detective" class="detective"></div>
     <p class="stk-tip">聽故事時找到的單字寶物都在這裡，點一下可以聽。複習 3 次都答對的單字會得到 ⭐。</p>
-    <div class="game-btns"><button id="match-btn" class="review-btn" hidden>🃏 翻牌配對遊戲</button><button id="spell-btn" class="review-btn" hidden>🔤 拼字小遊戲</button></div>
     <div id="chest-list"></div>
   </main>
 
@@ -107,7 +124,7 @@
         <p>電腦用 Edge 瀏覽器開，選名稱有「Natural」的聲音最自然。</p>
         <p>聲音名稱後面有 ✓ 的，會告訴網頁唸到哪個字，跟讀最準（用過一次後才會標上）。標「跟讀較不準」的聲音（例如 Chrome 的 Google 聲音）不會回報位置，跟讀只能估算。</p>
       </details>
-      <div class="version">版本 5.20（2026-11-11）</div>
+      <div class="version">版本 5.21（2026-11-11）</div>
     </div>
 
     <figure id="art" class="art"></figure>
@@ -284,6 +301,7 @@
   <script src="categories.js"></script>
   <script src="stickers.js"></script>
   <script src="keywords.js"></script>
+  <script src="minis.js"></script>
   <script src="dict.js"></script>
   <script src="dict-a.js"></script>
   <script src="dict-b.js"></script>
