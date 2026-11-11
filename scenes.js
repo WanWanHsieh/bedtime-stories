@@ -304,4 +304,54 @@ ROOMS.push(
     items: ['slipper', 'shoes', 'key', 'clock', 'heart', 'letter'],
     slots: [[60, 60], [200, 50], [340, 60], [140, 150], [270, 150], [60, 285], [340, 285]],
   },
+  {
+    id: 'the-mitten', story: 'the-mitten', page: 1,
+    items: ['hat', 'socks', 'bird', 'ball', 'coat', 'rabbit'],
+    slots: [[60, 60], [200, 50], [150, 150], [200, 285], [60, 285], [340, 285], [380, 170]],
+  },
+  {
+    id: 'mother-holle', story: 'mother-holle', page: 1,
+    items: ['flower', 'butterfly', 'bird', 'basket', 'apple', 'egg'],
+    slots: [[120, 60], [230, 50], [300, 130], [110, 170], [370, 200], [60, 285], [330, 285]],
+  },
+  {
+    id: 'twelve-months', story: 'twelve-months', page: 6,
+    items: ['bird', 'butterfly', 'basket', 'apple', 'hat', 'cat'],
+    slots: [[60, 50], [200, 50], [200, 150], [330, 110], [40, 285], [200, 285], [330, 285]],
+  },
+  {
+    id: 'miller-son-donkey', story: 'miller-son-donkey', page: 6,
+    items: ['hat', 'bird', 'apple', 'basket', 'dog', 'bread'],
+    slots: [[60, 60], [200, 50], [340, 80], [60, 180], [330, 180], [60, 285], [200, 285]],
+  },
+  {
+    id: 'issun-boshi', story: 'issun-boshi', page: 0,
+    items: ['cup', 'bowl', 'book', 'clock', 'rice', 'lamp'],
+    slots: [[60, 60], [200, 60], [340, 60], [40, 200], [370, 200], [60, 285], [340, 285]],
+  },
+  {
+    id: 'lion-and-hare', story: 'lion-and-hare', page: 2,
+    items: ['carrot', 'mushroom', 'leaf', 'butterfly', 'stone', 'bird'],
+    slots: [[60, 60], [200, 50], [140, 180], [270, 180], [200, 285], [60, 285], [340, 285]],
+  },
+  {
+    id: 'blind-men-elephant', story: 'blind-men-elephant', page: 0,
+    items: ['banana', 'hat', 'basket', 'bird', 'bell', 'orange'],
+    slots: [[60, 50], [200, 50], [340, 60], [130, 140], [260, 140], [200, 290], [370, 290]],
+  },
+  {
+    id: 'why-sea-salty', story: 'why-sea-salty', page: 6,
+    items: ['shell', 'turtle', 'whale', 'stone', 'bottle', 'key'],
+    slots: [[60, 50], [200, 50], [350, 170], [60, 200], [60, 285], [240, 285], [370, 285]],
+  },
+  {
+    id: 'stonecutter', story: 'stonecutter', page: 6,
+    items: ['bird', 'hat', 'cup', 'bread', 'apple', 'basket'],
+    slots: [[60, 50], [340, 60], [60, 180], [300, 200], [300, 285], [60, 285], [370, 285]],
+  },
+  {
+    id: 'snow-queen', story: 'snow-queen', page: 0,
+    items: ['book', 'cup', 'cat', 'ball', 'toy', 'clock'],
+    slots: [[200, 40], [200, 130], [30, 60], [380, 60], [60, 280], [330, 280], [380, 230]],
+  },
 );

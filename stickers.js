@@ -86,6 +86,16 @@ const STICKERS = {
   'selfish-giant': { name: '溫柔的巨人', art: () => tGiant(0, 0, 1.5, { arms: 'out' }) },
   'nightingale': { name: '夜鶯', art: () => vNightingale(0, 0, 4.5) },
   'twelve-dancing-princesses': { name: '跳舞的公主', art: () => vPrincess(0, 0, 1.6, 0, { arms: 'up' }) },
+  'the-mitten': { name: '手套', art: () => wMitten(0, 0, 2.4) },
+  'mother-holle': { name: '霍勒太太', art: () => wHolle(0, 0, 1.6) },
+  'twelve-months': { name: '瑪露絲卡', art: () => wMaru(0, 0, 2) },
+  'miller-son-donkey': { name: '小驢子', art: () => donkey(0, 0, 2) },
+  'issun-boshi': { name: '一寸法師', art: () => wIssun(0, 0, 5) },
+  'lion-and-hare': { name: '聰明的兔子', art: () => bunny(0, 0, 2.4) },
+  'blind-men-elephant': { name: '大象', art: () => xElephant(0, 0, 1.4) },
+  'why-sea-salty': { name: '魔法石磨', art: () => xMill(0, 0, 2.4) },
+  'stonecutter': { name: '石匠', art: () => xCutter(0, 0, 1.6) },
+  'snow-queen': { name: '冰雪女王', art: () => xSnowQueen(0, 0, 1.6) },
   'fisherman-and-wife': { name: '魔法金魚', art: () => nFish(0, 0, 3) },
 };
 
