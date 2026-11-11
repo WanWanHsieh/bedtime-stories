@@ -254,4 +254,54 @@ ROOMS.push(
     items: ['bread', 'cheese', 'cup', 'button', 'shirt', 'key'],
     slots: [[190, 80], [300, 80], [360, 150], [40, 180], [230, 270], [320, 270], [70, 272]],
   },
+  {
+    id: 'fox-and-stork', story: 'fox-and-stork', page: 0,
+    items: ['cup', 'spoon', 'apple', 'butterfly', 'mushroom', 'bird'],
+    slots: [[200, 60], [40, 120], [360, 110], [230, 200], [40, 275], [200, 280], [330, 285]],
+  },
+  {
+    id: 'goose-golden-eggs', story: 'goose-golden-eggs', page: 0,
+    items: ['cup', 'money', 'basket', 'hen', 'feather', 'flower'],
+    slots: [[200, 60], [40, 130], [250, 150], [370, 270], [40, 275], [150, 285], [280, 285]],
+  },
+  {
+    id: 'king-midas', story: 'king-midas', page: 0,
+    items: ['key', 'cup', 'cookie', 'book', 'clock', 'money'],
+    slots: [[60, 60], [200, 60], [340, 60], [40, 180], [360, 190], [60, 275], [300, 280]],
+  },
+  {
+    id: 'momotaro', story: 'momotaro', page: 0,
+    items: ['shirt', 'basket', 'fish', 'duck', 'leaf', 'shell'],
+    slots: [[60, 60], [200, 60], [340, 110], [40, 150], [180, 175], [60, 275], [340, 280]],
+  },
+  {
+    id: 'magic-paintbrush', story: 'magic-paintbrush', page: 0,
+    items: ['pencil', 'cup', 'shell', 'pen', 'bottle', 'cookie'],
+    slots: [[60, 60], [200, 60], [340, 60], [40, 180], [360, 200], [60, 280], [300, 280]],
+  },
+  {
+    id: 'androcles-and-lion', story: 'androcles-and-lion', page: 0,
+    items: ['bird', 'mushroom', 'leaf', 'apple', 'stone', 'butterfly'],
+    slots: [[60, 60], [200, 50], [340, 60], [40, 200], [360, 220], [80, 280], [300, 285]],
+  },
+  {
+    id: 'monkey-and-crocodile', story: 'monkey-and-crocodile', page: 0,
+    items: ['banana', 'fish', 'duck', 'boat', 'shell', 'frog'],
+    slots: [[200, 50], [340, 60], [250, 130], [370, 170], [40, 285], [170, 285], [330, 290]],
+  },
+  {
+    id: 'selfish-giant', story: 'selfish-giant', page: 0,
+    items: ['ball', 'bird', 'butterfly', 'apple', 'toy', 'hat'],
+    slots: [[60, 60], [200, 60], [40, 180], [180, 190], [240, 285], [60, 285], [370, 285]],
+  },
+  {
+    id: 'nightingale', story: 'nightingale', page: 0,
+    items: ['lamp', 'cup', 'key', 'book', 'bell', 'flower'],
+    slots: [[60, 60], [300, 60], [100, 170], [300, 200], [370, 150], [210, 280], [330, 285]],
+  },
+  {
+    id: 'twelve-dancing-princesses', story: 'twelve-dancing-princesses', page: 0,
+    items: ['slipper', 'shoes', 'key', 'clock', 'heart', 'letter'],
+    slots: [[60, 60], [200, 50], [340, 60], [140, 150], [270, 150], [60, 285], [340, 285]],
+  },
 );

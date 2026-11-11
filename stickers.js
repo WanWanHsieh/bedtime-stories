@@ -76,6 +76,16 @@ const STICKERS = {
   'aladdin': { name: '神燈精靈', art: () => `${tLamp(-30, 0, 1.4)}${tGenie(30, -50, 1)}` },
   'hare-and-hedgehog': { name: '聰明的刺蝟', art: () => hedgehog(0, 0, 2.2) },
   'brave-little-tailor': { name: '勇敢的小裁縫', art: () => tTailor(0, 0, 1.6, { arms: 'up' }) },
+  'fox-and-stork': { name: '鸛鳥', art: () => uStork(0, 0, 1.7) },
+  'goose-golden-eggs': { name: '金蛋鵝', art: () => uGoose(0, 0, 2.4) + jGoldenEgg(40, 0, 1.8) },
+  'king-midas': { name: '邁達斯國王', art: () => uMidas(0, 0, 1.6, { arms: 'out' }) },
+  'momotaro': { name: '桃太郎', art: () => uMomo(0, 0, 2) },
+  'magic-paintbrush': { name: '神筆馬良', art: () => uMaLiang(0, 0, 1.9, { arms: 'up' }) + uBrush(20, -80, 1.4) },
+  'androcles-and-lion': { name: '好心的獅子', art: () => lion(0, 0, 1.8) },
+  'monkey-and-crocodile': { name: '聰明的猴子', art: () => uMonkey(0, 0, 2.6) },
+  'selfish-giant': { name: '溫柔的巨人', art: () => tGiant(0, 0, 1.5, { arms: 'out' }) },
+  'nightingale': { name: '夜鶯', art: () => vNightingale(0, 0, 4.5) },
+  'twelve-dancing-princesses': { name: '跳舞的公主', art: () => vPrincess(0, 0, 1.6, 0, { arms: 'up' }) },
   'fisherman-and-wife': { name: '魔法金魚', art: () => nFish(0, 0, 3) },
 };
 
