@@ -1,6 +1,6 @@
 // Offline cache: always try the network first so a new version shows up on the next open,
 // and fall back to the cached copy when offline.
-const CACHE = 'bedtime-stories-v59';
+const CACHE = 'bedtime-stories-v60';
 const ASSETS = [
   './',
   'index.html',

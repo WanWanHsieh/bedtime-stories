@@ -719,6 +719,7 @@ function renderChest() {
   const next = LEVELS[lv + 1];
   $('chest-count').textContent = `${n} 個單字`;
   $('match-btn').hidden = n < 4;
+  $('spell-btn').hidden = words.filter(spellable).length < 3;
   const from = LEVELS[lv].n;
   const pct = next ? Math.round(((n - from) / (next.n - from)) * 100) : 100;
   $('detective').innerHTML = `
@@ -950,6 +951,7 @@ function route() {
   $('warm').hidden = true;
   $('review').hidden = true;
   $('match').hidden = true;
+  $('spell').hidden = true;
   $('level-pop').hidden = true;
   $('home-task').hidden = true;
   const book = location.hash === '#stickers';
@@ -1751,6 +1753,149 @@ $('match-body').onclick = (e) => {
 };
 $('match-close').onclick = closeMatch;
 $('match-btn').onclick = openMatch;
+
+// ---------- Spelling game (word chest) ----------
+// Hear a word, see its meaning (注音 + icon), and tap the letter tiles in order to spell it.
+const SPELL_ROUNDS = 5;
+const spell = { list: [], i: 0, right: 0, filled: [], tiles: [], missed: false, busy: false };
+const spellable = (w) => /^[a-z]{3,8}$/.test(w);
+
+function openSpell() {
+  const words = chestWords().filter(spellable);
+  // Words already learned (⭐) first, then the rest.
+  const done = (w) => learned[w].stage >= REVIEW_GAPS.length;
+  spell.list = [...shuffle(words.filter(done)), ...shuffle(words.filter((w) => !done(w)))].slice(0, SPELL_ROUNDS);
+  spell.i = 0;
+  spell.right = 0;
+  $('spell').hidden = false;
+  startSpellWord();
+}
+
+function startSpellWord() {
+  const w = spell.list[spell.i];
+  spell.filled = [];
+  spell.missed = false;
+  spell.busy = false;
+  if (w) {
+    let order = shuffle([...w].map((ch, k) => ({ ch, k })));
+    if (order.map((t) => t.ch).join('') === w) order = [...order.slice(1), order[0]];
+    spell.tiles = order.map((t) => ({ ch: t.ch, used: false }));
+  }
+  renderSpell();
+  if (w) sayWord(w);
+}
+
+function renderSpell(feedback = '') {
+  const w = spell.list[spell.i];
+  $('spell-step').textContent = w ? '拼字 ' + (spell.i + 1) + ' / ' + spell.list.length : '';
+  if (!w) {
+    const all = spell.right === spell.list.length;
+    $('spell-body').innerHTML = '<div class="warm-done">🔤</div><h2 class="warm-title">拼字完成！</h2>' +
+      '<p class="warm-sub">一次就拼對 ' + spell.right + ' / ' + spell.list.length + ' 個字。' + (all ? '全部拼對，好厲害！' : '多練幾次會越來越熟喔！') + '</p>' +
+      '<div class="warm-actions"><button class="pill" data-again>再玩一次</button><button class="pill" data-close>好</button></div>';
+    return;
+  }
+  const story = storyOf(learned[w].story);
+  const full = wordInfo(w, story)[1] || '';
+  const icon = homeOf(w)?.icon;
+  const slots = [...w].map((_, k) => {
+    const t = spell.filled[k];
+    return '<button class="spell-slot' + (t !== undefined ? ' on' : '') + '" data-slot="' + k + '">' + (t !== undefined ? spell.tiles[t].ch : '') + '</button>';
+  }).join('');
+  const tiles = spell.tiles.map((t, k) => '<button class="spell-tile" data-tile="' + k + '"' + (t.used ? ' disabled' : '') + '>' + t.ch + '</button>').join('');
+  $('spell-body').innerHTML =
+    (icon ? '<div class="spell-icon">' + icon + '</div>' : '<div class="review-pic">' + stickerSvg(story) + '</div>') +
+    '<div class="spell-zh bpmf">' + zhHtml(meaningText(w, story), full) + '</div>' +
+    '<button class="warm-say" data-say="' + w + '" aria-label="再聽一次">' + speakerIcon + '</button>' +
+    '<div class="spell-slots">' + slots + '</div>' +
+    '<div class="spell-tiles">' + tiles + '</div>' +
+    '<p class="warm-feedback spell-feedback">' + feedback + '</p>' +
+    '<div class="warm-actions"><button class="pill" data-hint>💡 提示</button></div>';
+  fitStickers($('spell-body'));
+}
+
+// Index of the first wrong letter (or how many are filled when all are right so far).
+function spellRightSoFar(w) {
+  let k = 0;
+  while (k < spell.filled.length && spell.tiles[spell.filled[k]].ch === w[k]) k++;
+  return k;
+}
+function spellKeep(k) {
+  for (const t of spell.filled.slice(k)) spell.tiles[t].used = false;
+  spell.filled = spell.filled.slice(0, k);
+}
+
+function checkSpell() {
+  const w = spell.list[spell.i];
+  if (spell.filled.length < w.length) return;
+  const box = () => $('spell-body').querySelector('.spell-slots');
+  spell.busy = true;
+  if (spellRightSoFar(w) === w.length) {
+    if (!spell.missed) spell.right++;
+    renderSpell(spell.missed ? '拼對了！' : '一次就拼對！🎉');
+    box().classList.add('right');
+    sayWord(w);
+    setTimeout(() => {
+      if ($('spell').hidden || spell.list[spell.i] !== w) return;
+      spell.i++;
+      if (spell.i === spell.list.length) fanfare();
+      startSpellWord();
+    }, 1500);
+  } else {
+    spell.missed = true;
+    box().classList.add('wrong');
+    $('spell-body').querySelector('.spell-feedback').textContent = '差一點點！再試一次';
+    setTimeout(() => {
+      if ($('spell').hidden || spell.list[spell.i] !== w) return;
+      // Keep the letters that are already right, give back the rest.
+      spellKeep(spellRightSoFar(w));
+      spell.busy = false;
+      renderSpell('差一點點！再試一次');
+    }, 900);
+  }
+}
+
+function closeSpell() {
+  $('spell').hidden = true;
+  stop();
+}
+
+$('spell-body').onclick = (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.say) return sayWord(b.dataset.say);
+  if ('close' in b.dataset) return closeSpell();
+  if ('again' in b.dataset) return openSpell();
+  const w = spell.list[spell.i];
+  if (!w || spell.busy) return;
+  if (b.dataset.tile !== undefined) {
+    const k = Number(b.dataset.tile);
+    if (spell.tiles[k].used || spell.filled.length >= w.length) return;
+    spell.tiles[k].used = true;
+    spell.filled.push(k);
+    tone(660, 0, 0.08, 0.08);
+    renderSpell();
+    checkSpell();
+  } else if (b.dataset.slot !== undefined) {
+    // Tap a filled box to take that letter (and the ones after it) back.
+    const k = Number(b.dataset.slot);
+    if (k >= spell.filled.length) return;
+    spellKeep(k);
+    renderSpell();
+  } else if ('hint' in b.dataset) {
+    // Keep the right letters so far, then put in the next right letter.
+    spell.missed = true;
+    const k = spellRightSoFar(w);
+    spellKeep(k);
+    const t = spell.tiles.findIndex((x) => !x.used && x.ch === w[k]);
+    spell.tiles[t].used = true;
+    spell.filled.push(t);
+    renderSpell();
+    checkSpell();
+  }
+};
+$('spell-close').onclick = closeSpell;
+$('spell-btn').onclick = openSpell;
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
