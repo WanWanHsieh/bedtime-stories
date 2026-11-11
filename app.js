@@ -66,9 +66,11 @@ function available() {
 // ---------- Shelf ----------
 function bookHtml(s) {
   const isNew = s.release && daysSince(s.release) <= 2;
+  const part = partHeard(s);
   return `
     <button class="book" data-id="${s.id}">
       ${isNew ? '<span class="new-badge">NEW</span>' : ''}
+      ${part ? `<span class="part-badge">🎧 還沒聽完 ${part} / ${s.pages.length}</span>` : ''}
       ${s.cover}
       <div class="book-info">
         <div class="book-title">${s.title}</div>
@@ -157,6 +159,14 @@ function markHeard(story, page, mode) {
 // Stories whose five treasures were all found: their sticker gets a shiny gold frame.
 let shiny = [];
 try { shiny = JSON.parse(load('shiny', '[]')) || []; } catch {}
+
+// Started but not heard to the end in any language: how many pages were heard (0 = not started or done).
+function partHeard(story) {
+  const h = heard[story.id];
+  if (!h || stickerState(story).level) return 0;
+  const n = story.pages.length;
+  return new Set([...(h.en || []), ...(h.zh || [])].filter((i) => i < n)).size;
+}
 
 const fullCount = () => available().filter((s) => stickerState(s).full).length;
 
@@ -375,7 +385,7 @@ function renderWarm() {
     body.innerHTML = `
       <h2 class="warm-title">聽聽看，這是哪個意思？</h2>
       <button class="warm-say big" data-say="${q.word}" aria-label="再聽一次">${speakerIcon}</button>
-      <div class="warm-options">${q.options.map((o) => `<button class="warm-opt" data-opt="${o}">${meaning(o)}</button>`).join('')}</div>
+      <div class="warm-options">${q.options.map((o) => `<button class="warm-opt" data-opt="${o}"><span class="opt-en">${o}</span>${meaning(o)}</button>`).join('')}</div>
       <p id="warm-feedback" class="warm-feedback"></p>`;
     sayWord(q.word);
   } else {
@@ -962,6 +972,7 @@ function route() {
   } else {
     $('reader').hidden = true;
     $('shelf').hidden = false;
+    renderShelf();
     updateStickerBtn();
     updateChestBtn();
     updateReviewBtn();
@@ -974,6 +985,7 @@ function route() {
 // ---------- Reader ----------
 function renderPage() {
   const { story, page } = state;
+  state.resume = null;
   const p = story.pages[page];
   $('art').innerHTML = p.art;
   $('r-progress').textContent = `${page + 1} / ${story.pages.length}`;
@@ -1173,7 +1185,10 @@ function play() {
   const en = mode === 'zh' ? [] : chunks(p.en, 'en');
   const zh = mode === 'en' || !p.zh ? [] : chunks(p.zh, 'zh');
   list.push(...(mode === 'zhen' ? [...zh, ...en] : [...en, ...zh]));
-  speakChunks(list, 0, token);
+  const r = state.resume;
+  state.resume = null;
+  const from = r && r.story === state.story && r.page === state.page && r.mode === mode ? r.at : 0;
+  speakChunks(list, from, token);
 }
 
 // Chinese is spoken with polyphone fixes (say.js); English as written.
@@ -1184,6 +1199,7 @@ function sayText(c) {
 function speakChunks(list, i, token) {
   if (token !== state.token) return;
   if (i >= list.length) return pageDone(token);
+  state.at = i;
   const c = list[i];
   const zh = c.lang === 'zh';
   // Chinese voices sound sleepy at the English rate, so nudge them up a little.
@@ -1408,6 +1424,12 @@ function pageDone(token) {
   }
 }
 
+// The pause button remembers which sentence was being read, so ▶ goes on from there.
+function pause() {
+  state.resume = { story: state.story, page: state.page, mode: state.playMode, at: state.at };
+  stop();
+}
+
 function stop() {
   state.token++;
   state.playing = false;
@@ -1546,7 +1568,7 @@ function loadVoices() {
 }
 
 // ---------- Wiring ----------
-$('play').onclick = () => (state.playing ? stop() : play());
+$('play').onclick = () => (state.playing ? pause() : play());
 $('prev').onclick = () => go(-1);
 $('next').onclick = () => go(1);
 $('home').onclick = () => (location.hash = '');
@@ -1627,7 +1649,7 @@ document.addEventListener('keydown', (e) => {
   if ($('reader').hidden || !$('warm').hidden || !$('review').hidden || e.target.tagName === 'SELECT') return;
   if (e.key === 'ArrowRight') go(1);
   else if (e.key === 'ArrowLeft') go(-1);
-  else if (e.key === ' ') { e.preventDefault(); state.playing ? stop() : play(); }
+  else if (e.key === ' ') { e.preventDefault(); state.playing ? pause() : play(); }
 });
 
 let touchX = null;

@@ -106,3 +106,8 @@
 - 共用 K線研究室的 Supabase 專案（免費方案已滿 2 個專案）：資料表 `bedtime_visits`、`bedtime_presence`，函式 `bedtime_ping(v, new_visit)`；資料表開 RLS 不給權限，只能透過函式
 - `stats.js` 放專案網址和 publishable 公開金鑰（本來就是給瀏覽器用的）；不要放 service_role / secret key
 - 只送匿名隨機編號（存在瀏覽器），每分鐘回報一次；在線 = 2 分鐘內有回報；同一人 30 分鐘內重開不重複算
+
+## 沒聽完標示、暫停接續（使用者要求）
+- 書架卡片右上角「🎧 還沒聽完 n / 總頁數」：有聽過頁、但沒有任何一種語言整篇聽完（`partHeard`，從 `heard` 算）。
+- 播放鍵暫停 = `pause()`：記住正在唸的句子（`state.resume`），再按 ▶ 從那一句繼續；換頁、換語言就從頭唸。
+- 暖身小測驗的選項同時顯示英文單字和中文意思。
