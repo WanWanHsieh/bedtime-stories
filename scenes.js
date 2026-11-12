@@ -354,4 +354,54 @@ ROOMS.push(
     items: ['book', 'cup', 'cat', 'ball', 'toy', 'clock'],
     slots: [[200, 40], [200, 130], [30, 60], [380, 60], [60, 280], [330, 280], [380, 230]],
   },
+  {
+    id: 'star-money', story: 'star-money', page: 1,
+    items: ['bird', 'flower', 'butterfly', 'basket', 'apple', 'shoes'],
+    slots: [[60, 60], [200, 50], [120, 150], [300, 150], [60, 285], [200, 290], [340, 285]],
+  },
+  {
+    id: 'hans-in-luck', story: 'hans-in-luck', page: 3,
+    items: ['hat', 'egg', 'bird', 'apple', 'basket', 'milk'],
+    slots: [[60, 60], [200, 50], [340, 80], [60, 170], [330, 170], [200, 290], [360, 290]],
+  },
+  {
+    id: 'wolf-and-crane', story: 'wolf-and-crane', page: 2,
+    items: ['fish', 'leaf', 'stone', 'flower', 'bird', 'mushroom'],
+    slots: [[60, 60], [200, 50], [340, 80], [60, 180], [200, 160], [200, 290], [360, 290]],
+  },
+  {
+    id: 'bear-stumpy-tail', story: 'bear-stumpy-tail', page: 1,
+    items: ['apple', 'hat', 'socks', 'bird', 'stone', 'leaf'],
+    slots: [[60, 60], [200, 50], [60, 170], [300, 160], [60, 285], [200, 290], [340, 285]],
+  },
+  {
+    id: 'tiger-and-persimmon', story: 'tiger-and-persimmon', page: 2,
+    items: ['cup', 'bowl', 'blanket', 'toy', 'lamp', 'spoon'],
+    slots: [[60, 60], [200, 50], [60, 170], [330, 200], [60, 285], [300, 285], [370, 120]],
+  },
+  {
+    id: 'three-wishes', story: 'three-wishes', page: 0,
+    items: ['bird', 'butterfly', 'apple', 'mushroom', 'leaf', 'flower'],
+    slots: [[60, 60], [200, 50], [200, 150], [360, 200], [60, 285], [200, 290], [340, 285]],
+  },
+  {
+    id: 'sparrow-gift', story: 'sparrow-gift', page: 0,
+    items: ['cup', 'rice', 'book', 'lamp', 'clock', 'bell'],
+    slots: [[60, 60], [260, 60], [340, 120], [60, 200], [300, 220], [60, 285], [340, 285]],
+  },
+  {
+    id: 'fox-and-goat', story: 'fox-and-goat', page: 1,
+    items: ['shell', 'leaf', 'stone', 'bottle', 'cup', 'flower'],
+    slots: [[40, 150], [360, 150], [40, 230], [360, 230], [150, 280], [260, 285], [60, 290]],
+  },
+  {
+    id: 'two-goats-bridge', story: 'two-goats-bridge', page: 0,
+    items: ['fish', 'duck', 'boat', 'flower', 'bird', 'leaf'],
+    slots: [[60, 60], [200, 50], [140, 270], [270, 280], [30, 210], [370, 200], [340, 120]],
+  },
+  {
+    id: 'monkeys-and-moon', story: 'monkeys-and-moon', page: 0,
+    items: ['banana', 'leaf', 'bird', 'stone', 'cup', 'apple'],
+    slots: [[60, 140], [340, 140], [60, 220], [340, 230], [60, 285], [340, 285], [150, 140]],
+  },
 );

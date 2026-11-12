@@ -1,0 +1,70 @@
+// Words for daily stories batches y and z.
+Object.assign(DICT, {
+  // The Star Money
+  coins: ['kɔɪnz', '硬幣（複數）'],
+  // Hans in Luck
+  hans: ['hænz', '漢斯（人名）'],
+  lump: ['lʌmp', '一塊'],
+  started: ['ˈstɑrtɪd', '開始（start 的過去式）'],
+  trade: ['tred', '交換'],
+  traded: ['ˈtredɪd', '交換（trade 的過去式）'],
+  lucky: ['ˈlʌki', '幸運的'],
+  luckiest: ['ˈlʌkiɪst', '最幸運的'],
+  gives: ['gɪvz', '給（give 的第三人稱單數）'],
+  fat: ['fæt', '胖胖的'],
+  earn: ['ɝn', '賺（錢）'],
+  // The Wolf and the Crane
+  throat: ['θrot', '喉嚨'],
+  reward: ['rɪˈwɔrd', '獎賞'],
+  helps: ['hɛlps', '幫助（help 的第三人稱單數）'],
+  crane: ['kren', '鶴'],
+  neck: ['nɛk', '脖子'],
+  promises: ['ˈprɑmɪsɪz', '承諾（複數）'],
+  // Why the Bear Has a Short Tail
+  bushy: ['ˈbʊʃi', '蓬鬆的'],
+  carrying: ['ˈkæriɪŋ', '帶著；搬（carry 的 -ing 形）'],
+  frozen: ['ˈfrozn̩', '結冰（freeze 的過去分詞）'],
+  stumpy: ['ˈstʌmpi', '短短粗粗的'],
+  tails: ['telz', '尾巴（複數）'],
+  trust: ['trʌst', '相信'],
+  foxes: ['ˈfɑksɪz', '狐狸（複數）'],
+  // The Tiger and the Dried Persimmon
+  tiger: ['ˈtaɪgɚ', '老虎'],
+  "tiger's": ['ˈtaɪgɚz', '老虎的'],
+  louder: ['ˈlaʊdɚ', '更大聲的'],
+  persimmon: ['pɚˈsɪmən', '柿子'],
+  fear: ['fɪr', '害怕'],
+  scarier: ['ˈskɛriɚ', '更可怕的'],
+  steal: ['stil', '偷'],
+  // The Three Wishes
+  axe: ['æks', '斧頭'],
+  wishes: ['ˈwɪʃɪz', '願望（複數）'],
+  sausage: ['ˈsɔsɪdʒ', '香腸'],
+  appeared: ['əˈpɪrd', '出現（appear 的過去式）'],
+  wasted: ['ˈwestɪd', '浪費（waste 的過去式）'],
+  used: ['juzd', '用（use 的過去式）'],
+  tasty: ['ˈtesti', '好吃的'],
+  // The Sparrow's Gift
+  sparrow: ['ˈspæro', '麻雀'],
+  "sparrow's": ['ˈspæroz', '麻雀的'],
+  sparrows: ['ˈspæroz', '麻雀（複數）'],
+  shoo: ['ʃu', '噓（趕走動物的聲音）'],
+  bamboo: ['bæmˈbu', '竹子'],
+  spiders: ['ˈspaɪdɚz', '蜘蛛（複數）'],
+  snakes: ['snekz', '蛇（複數）'],
+  screaming: ['ˈskrimɪŋ', '尖叫（scream 的 -ing 形）'],
+  // The Fox and the Goat
+  walls: ['wɔlz', '牆壁（複數）'],
+  front: ['frʌnt', '前面的'],
+  leap: ['lip', '跳'],
+  // The Two Goats on the Bridge
+  narrow: ['ˈnæro', '窄的'],
+  neither: ['ˈniðɚ', '兩個都不'],
+  shall: ['ʃæl', '要；應該'],
+  // The Monkeys and the Moon
+  monkeys: ['ˈmʌŋkɪz', '猴子（複數）'],
+  "moon's": ['munz', '月亮的'],
+  holding: ['ˈholdɪŋ', '握著（hold 的 -ing 形）'],
+  chain: ['tʃen', '鏈子'],
+  littlest: ['ˈlɪtlɪst', '最小的'],
+});

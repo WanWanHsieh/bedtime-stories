@@ -96,6 +96,16 @@ const STICKERS = {
   'why-sea-salty': { name: '魔法石磨', art: () => xMill(0, 0, 2.4) },
   'stonecutter': { name: '石匠', art: () => xCutter(0, 0, 1.6) },
   'snow-queen': { name: '冰雪女王', art: () => xSnowQueen(0, 0, 1.6) },
+  'star-money': { name: '星星女孩', art: () => yGirl(0, 0, 2, { arms: 'up' }) },
+  'hans-in-luck': { name: '漢斯', art: () => yHans(0, 0, 1.6, { arms: 'up' }) },
+  'wolf-and-crane': { name: '鶴', art: () => yCrane(0, 0, 1.6) },
+  'bear-stumpy-tail': { name: '短尾巴熊', art: () => bear(0, 0, 2) },
+  'tiger-and-persimmon': { name: '老虎', art: () => yTiger(0, 0, 1.8) },
+  'three-wishes': { name: '香腸鼻子', art: () => zWoodcutter(0, 0, 1.6, { axe: false }) + zNoseSausage(0, 0, 1.6) },
+  'sparrow-gift': { name: '小麻雀', art: () => zSparrow(0, 0, 4) },
+  'fox-and-goat': { name: '山羊', art: () => kGoat(0, 0, 2) },
+  'two-goats-bridge': { name: '過橋的山羊', art: () => kGoat(0, 0, 2, { fur: '#b8b0a8' }) },
+  'monkeys-and-moon': { name: '小猴子', art: () => uMonkey(0, 0, 2.6) },
   'fisherman-and-wife': { name: '魔法金魚', art: () => nFish(0, 0, 3) },
 };
 
