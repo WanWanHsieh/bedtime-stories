@@ -404,4 +404,54 @@ ROOMS.push(
     items: ['banana', 'leaf', 'bird', 'stone', 'cup', 'apple'],
     slots: [[60, 140], [340, 140], [60, 220], [340, 230], [60, 285], [340, 285], [150, 140]],
   },
+  {
+    id: 'honest-woodcutter', story: 'honest-woodcutter', page: 0,
+    items: ['fish', 'duck', 'shell', 'leaf', 'flower', 'bird'],
+    slots: [[240, 280], [330, 270], [60, 285], [200, 60], [80, 180], [340, 60], [180, 150]],
+  },
+  {
+    id: 'bear-and-travelers', story: 'bear-and-travelers', page: 0,
+    items: ['apple', 'mushroom', 'bird', 'leaf', 'hat', 'basket'],
+    slots: [[60, 60], [200, 60], [140, 160], [60, 285], [200, 290], [370, 285], [250, 170]],
+  },
+  {
+    id: 'talkative-tortoise', story: 'talkative-tortoise', page: 0,
+    items: ['fish', 'frog', 'duck', 'leaf', 'flower', 'butterfly'],
+    slots: [[120, 270], [280, 268], [370, 220], [30, 220], [60, 60], [200, 50], [340, 80]],
+  },
+  {
+    id: 'little-pine-tree', story: 'little-pine-tree', page: 0,
+    items: ['bird', 'mushroom', 'acorn', 'butterfly', 'flower', 'rabbit'],
+    slots: [[60, 60], [300, 60], [120, 280], [130, 160], [280, 285], [370, 285], [40, 285]],
+  },
+  {
+    id: 'love-like-salt', story: 'love-like-salt', page: 2,
+    items: ['cup', 'spoon', 'fork', 'egg', 'cheese', 'pot'],
+    slots: [[60, 60], [200, 60], [340, 160], [370, 280], [40, 290], [300, 60], [180, 160]],
+  },
+  {
+    id: 'mice-and-elephants', story: 'mice-and-elephants', page: 0,
+    items: ['banana', 'leaf', 'bird', 'cheese', 'stone', 'flower'],
+    slots: [[60, 60], [200, 50], [340, 80], [60, 180], [330, 160], [60, 285], [370, 285]],
+  },
+  {
+    id: 'lad-and-north-wind', story: 'lad-and-north-wind', page: 1,
+    items: ['bread', 'cup', 'egg', 'basket', 'hat', 'milk'],
+    slots: [[60, 60], [200, 50], [60, 180], [330, 200], [60, 285], [300, 285], [370, 170]],
+  },
+  {
+    id: 'seven-ravens', story: 'seven-ravens', page: 2,
+    items: ['bird', 'apple', 'flower', 'butterfly', 'basket', 'mushroom'],
+    slots: [[60, 60], [200, 50], [100, 170], [300, 170], [60, 285], [200, 290], [370, 285]],
+  },
+  {
+    id: 'fox-and-cat', story: 'fox-and-cat', page: 1,
+    items: ['bird', 'mouse', 'leaf', 'mushroom', 'apple', 'butterfly'],
+    slots: [[60, 60], [200, 50], [340, 80], [200, 160], [60, 285], [370, 285], [210, 285]],
+  },
+  {
+    id: 'rabbit-in-moon', story: 'rabbit-in-moon', page: 0,
+    items: ['carrot', 'apple', 'banana', 'leaf', 'mushroom', 'flower'],
+    slots: [[60, 60], [340, 60], [60, 180], [330, 180], [60, 285], [370, 285], [200, 285]],
+  },
 );

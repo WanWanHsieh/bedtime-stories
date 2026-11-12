@@ -106,6 +106,16 @@ const STICKERS = {
   'fox-and-goat': { name: '山羊', art: () => kGoat(0, 0, 2) },
   'two-goats-bridge': { name: '過橋的山羊', art: () => kGoat(0, 0, 2, { fur: '#b8b0a8' }) },
   'monkeys-and-moon': { name: '小猴子', art: () => uMonkey(0, 0, 2.6) },
+  'honest-woodcutter': { name: '誠實的樵夫', art: () => zWoodcutter(0, 0, 1.6, { axe: false, arms: 'up' }) },
+  'bear-and-travelers': { name: '說悄悄話的熊', art: () => bear(0, 0, 2) },
+  'talkative-tortoise': { name: '愛說話的烏龜', art: () => turtle(0, 0, 2.4) },
+  'little-pine-tree': { name: '小松樹', art: () => aaPine(0, 0, 0.7) + aaFace(0, -74, 0.7) },
+  'love-like-salt': { name: '小公主', art: () => aaPrincess(0, 0, 1.6, 2) },
+  'mice-and-elephants': { name: '老鼠國王', art: () => abMouseKing(0, 0, 3) },
+  'lad-and-north-wind': { name: '北風', art: () => abNorthWind(0, 0, 2) },
+  'seven-ravens': { name: '勇敢的妹妹', art: () => abSister(0, 0, 2) },
+  'fox-and-cat': { name: '聰明的貓', art: () => cat(0, 0, 2.2) },
+  'rabbit-in-moon': { name: '月亮兔', art: () => abMoonRabbit(0, 0, 60) },
   'fisherman-and-wife': { name: '魔法金魚', art: () => nFish(0, 0, 3) },
 };
 
