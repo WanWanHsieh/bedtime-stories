@@ -541,3 +541,24 @@ body.sheet-open > main { display: none; }
   .sheet-bar { display: none; }
   .sheet-page { box-shadow: none; margin: 0; padding: 0; max-width: none; }
 }
+
+/* Shelf: sticker book, word chest, daily review and game area as one 2 × 2 grid of cards. */
+.hub { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 520px; margin: 18px auto 0; }
+.hub-card {
+  display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 10px 14px; border: 0; border-radius: 16px;
+  background: var(--panel); color: var(--text); text-align: left; font-family: 'Noto Sans TC', sans-serif;
+}
+.hub-card.hot { box-shadow: inset 0 0 0 2px var(--accent), 0 0 0 4px rgba(255,217,90,.15); }
+.hub-card:disabled { opacity: 1; cursor: default; }
+.hub-icon { font-size: 26px; line-height: 1; flex: none; }
+.hub-text { display: flex; flex-direction: column; min-width: 0; }
+.hub-text b { font-size: 16px; font-weight: 700; white-space: nowrap; }
+.hub-text small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.hub-card.hot small { color: var(--accent); }
+@media (max-width: 420px) {
+  .hub { gap: 8px; }
+  .hub-card { gap: 8px; padding: 10px; min-height: 58px; }
+  .hub-icon { font-size: 22px; }
+  .hub-text b { font-size: 15px; }
+  .hub-text small { font-size: 12px; }
+}

@@ -22,10 +22,12 @@
     <header class="shelf-head">
       <h1>Bedtime Stories</h1>
       <p class="sub">睡前英文故事 · 點一本書開始</p>
-      <button id="stk-btn" class="stk-btn"><span class="stk-btn-icon" aria-hidden="true">★</span>我的貼紙簿 <span id="stk-btn-n"></span></button>
-      <button id="chest-btn" class="stk-btn"><span class="stk-btn-icon" aria-hidden="true">💎</span>單字寶箱 <span id="chest-btn-n"></span></button>
-      <button id="review-btn" class="review-btn" hidden></button>
-      <button id="games-btn" class="home-btn"></button>
+      <div class="hub">
+        <button id="stk-btn" class="hub-card"><span class="hub-icon" aria-hidden="true">⭐</span><span class="hub-text"><b>我的貼紙簿</b><small id="stk-btn-n"></small></span></button>
+        <button id="chest-btn" class="hub-card"><span class="hub-icon" aria-hidden="true">💎</span><span class="hub-text"><b>單字寶箱</b><small id="chest-btn-n"></small></span></button>
+        <button id="review-btn" class="hub-card"></button>
+        <button id="games-btn" class="hub-card"></button>
+      </div>
     </header>
     <div id="cats-sentinel"></div>
     <div id="cats-bar" class="cats-bar">
@@ -149,7 +151,7 @@
         <p>電腦用 Edge 瀏覽器開，選名稱有「Natural」的聲音最自然。</p>
         <p>聲音名稱後面有 ✓ 的，會告訴網頁唸到哪個字，跟讀最準（用過一次後才會標上）。標「跟讀較不準」的聲音（例如 Chrome 的 Google 聲音）不會回報位置，跟讀只能估算。</p>
       </details>
-      <div class="version">版本 5.29（2026-11-13）</div>
+      <div class="version">版本 5.30（2026-11-13）</div>
     </div>
 
     <figure id="art" class="art"></figure>

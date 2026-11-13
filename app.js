@@ -206,7 +206,7 @@ function stickerPic(story, big = false) {
 const stickerName = (story) => STICKERS[story.id]?.name || story.zhTitle;
 
 function updateStickerBtn() {
-  $('stk-btn-n').textContent = `${fullCount()} / ${available().length}`;
+  $('stk-btn-n').textContent = `${fullCount()} / ${available().length} 張`;
 }
 
 function renderStickers() {
@@ -578,12 +578,11 @@ function updateReviewBtn() {
   const due = dueWords().length;
   const any = Object.keys(learned).length;
   const btn = $('review-btn');
-  btn.hidden = !any;
-  const fire = streakDays() ? ` · 🔥 連續 ${streakDays()} 天` : '';
-  btn.classList.toggle('done', !due);
-  btn.innerHTML = due
-    ? `<span aria-hidden="true">📅</span> 今日複習：${due} 個單字${fire}`
-    : `<span aria-hidden="true">✅</span> 今天的複習完成了${fire}`;
+  // Always shown, so the four shelf cards stay a tidy 2 × 2 grid.
+  const fire = streakDays() ? ` · 🔥 ${streakDays()} 天` : '';
+  const sub = !any ? '找到單字後就能複習' : due ? `${due} 個單字${fire}` : `完成了 ✅${fire}`;
+  btn.classList.toggle('hot', !!due);
+  btn.innerHTML = `<span class="hub-icon" aria-hidden="true">📅</span><span class="hub-text"><b>今日複習</b><small>${sub}</small></span>`;
   btn.disabled = !due;
 }
 
@@ -711,7 +710,7 @@ const levelLabel = (i) => `Lv${i} ${LEVELS[i].icon} ${LEVELS[i].name}`;
 
 function updateChestBtn() {
   const n = chestWords().length;
-  $('chest-btn-n').textContent = `${n} · Lv${levelOf(n)}`;
+  $('chest-btn-n').textContent = `${n} 字 · Lv${levelOf(n)}`;
 }
 
 function renderChest() {
@@ -1969,7 +1968,8 @@ function giveGift(gameId) {
 
 function updateGamesBtn() {
   const left = GAMES.filter((g) => !giftsToday().includes(g)).length;
-  $('games-btn').innerHTML = `<span aria-hidden="true">🎮</span> 遊戲區：找找看 · 對對碰 · 拼字<small>${left ? `今天還有 ${left} 個小驚喜可以拿 🎁` : '今天的小驚喜都拿到了 ✅'} · 小插圖 ${minis.length} 張</small>`;
+  $('games-btn').classList.toggle('hot', left > 0);
+  $('games-btn').innerHTML = `<span class="hub-icon" aria-hidden="true">🎮</span><span class="hub-text"><b>遊戲區</b><small>${left ? `還有 ${left} 個小驚喜 🎁` : '小驚喜都拿到了 ✅'}</small></span>`;
 }
 
 function renderGames() {
