@@ -822,14 +822,20 @@ function sceneArt(r) {
 const thingIcon = (r, w) => r.icons?.[w] || homeOf(w).icon;
 const game = { room: null, targets: [], i: 0, wait: false };
 
+// One game card in the game area: big icon, name, one line about it, and today's surprise.
+function gameCard(icon, title, desc, game, ok = true) {
+  const got = giftsToday().includes(game);
+  const badge = !ok ? '' : got ? '<span class="gc-badge got">✅ 今天的小驚喜拿到了</span>' : '<span class="gc-badge">🎁 玩完拿小驚喜</span>';
+  return `<span class="gc-icon" aria-hidden="true">${icon}</span><span class="gc-text"><b class="gc-title">${title}</b><small class="gc-desc">${desc}</small>${badge}</span>`;
+}
 function updateHomeCard() {
   const r = roomOfDay();
   const done = roomsToday().includes(r.id);
-  const days = homeDays ? ` · 已經玩了 ${homeDays} 天` : '';
-  $('home-btn').classList.toggle('done', done);
+  const days = homeDays ? ` · 玩了 ${homeDays} 天` : '';
+  $('home-btn').classList.toggle('hot', !giftsToday().includes('find'));
   $('home-btn').innerHTML = done
-    ? `<span aria-hidden="true">✅</span> 今天找完${roomName(r)}了<small>點我玩別的地方${days}</small>`
-    : `<span aria-hidden="true">🔍</span> 今日找找看：${roomIcon(r)} ${roomName(r)}<small>在圖裡找出 ${HOME_ROUND} 樣東西${days}</small>`;
+    ? gameCard('✅', `今天找完${roomName(r)}了`, `點我玩別的地方${days}`, 'find')
+    : gameCard('🔍', '今日找找看', `${roomIcon(r)} ${roomName(r)}：找出 ${HOME_ROUND} 樣東西${days}`, 'find');
 }
 
 function openHome(room) {
@@ -1741,8 +1747,10 @@ function renderMatch() {
     <div class="match-grid">${match.cards.map((c, i) => {
       const up = c.done || match.open.includes(i);
       const face = c.side === 'en' ? `<span class="mc-en">${c.w}</span>` : `${c.icon ? `<span class="mc-icon">${c.icon}</span>` : ''}<span class="mc-zh bpmf">${c.html}</span>`;
-      return `<button class="mcard${up ? ' up' : ''}${c.done ? ' done' : ''}" data-i="${i}" aria-label="${up ? (c.side === 'en' ? c.w : escapeHtml(c.zh)) : '蓋著的牌'}">${up ? face : '<span class="mc-back">★</span>'}</button>`;
+      return `<button class="mcard${up ? ' up' : ''}${c.done ? ' done' : ''}${i === match.fresh ? ' fresh' : ''}" data-i="${i}" aria-label="${up ? (c.side === 'en' ? c.w : escapeHtml(c.zh)) : '蓋著的牌'}">${up ? face : '<span class="mc-back">★</span>'}</button>`;
     }).join('')}</div>`;
+  // Only the card just turned over flips; the others (and the matched ones) stay still.
+  match.fresh = -1;
 }
 
 function closeMatch() {
@@ -1760,6 +1768,7 @@ $('match-body').onclick = (e) => {
   const card = match.cards[i];
   if (match.busy || !card || card.done || match.open.includes(i)) return;
   match.open.push(i);
+  match.fresh = i;
   sayWord(card.w);
   renderMatch();
   if (match.open.length < 2) return;
@@ -1772,7 +1781,10 @@ $('match-body').onclick = (e) => {
     const all = match.cards.every((x) => x.done);
     if (all) match.gift = giveGift('match');
     setTimeout(() => { if (!$('match').hidden) { renderMatch(); if (all) fanfare(); } }, all ? 700 : 0);
-    if (!all) renderMatch();
+    if (!all) {
+      match.fresh = i;
+      renderMatch();
+    }
   } else {
     match.busy = true;
     setTimeout(() => {
@@ -1974,15 +1986,15 @@ function updateGamesBtn() {
 
 function renderGames() {
   updateHomeCard();
-  const gift = (g) => (giftsToday().includes(g) ? '✅ 今天的小驚喜拿到了' : '🎁 玩完可以拿小驚喜');
   const words = chestWords();
   const canMatch = words.length >= 4;
   const canSpell = words.filter(spellable).length >= 3;
-  $('home-btn').querySelector('small').insertAdjacentHTML('beforeend', `<br>${gift('find')}`);
   $('match-btn').disabled = !canMatch;
-  $('match-btn').innerHTML = `<span aria-hidden="true">🃏</span> 對對碰<small>${canMatch ? `翻牌找出英文和中文配成一對 · ${gift('match')}` : '單字寶箱有 4 個單字就能玩（聽故事時點發亮的單字）'}</small>`;
+  $('match-btn').classList.toggle('hot', canMatch && !giftsToday().includes('match'));
+  $('match-btn').innerHTML = gameCard('🃏', '對對碰', canMatch ? '翻牌，把英文和中文配成一對' : '單字寶箱有 4 個單字就能玩', 'match', canMatch);
   $('spell-btn').disabled = !canSpell;
-  $('spell-btn').innerHTML = `<span aria-hidden="true">🔤</span> 拼字小遊戲<small>${canSpell ? `聽發音，把字母排成單字 · ${gift('spell')}` : '單字寶箱有 3 個短單字就能玩'}</small>`;
+  $('spell-btn').classList.toggle('hot', canSpell && !giftsToday().includes('spell'));
+  $('spell-btn').innerHTML = gameCard('🔤', '拼字小遊戲', canSpell ? '聽發音，把字母排成單字' : '單字寶箱有 3 個短單字就能玩', 'spell', canSpell);
   const list = MINIS.filter(miniStory);
   const got = list.filter((m) => minis.includes(m.id));
   $('games-count').textContent = `小插圖 ${got.length} / ${list.length}`;
