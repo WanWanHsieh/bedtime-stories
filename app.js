@@ -43,6 +43,8 @@ async function ping() {
 }
 ping();
 setInterval(ping, 60000);
+// The about footer shows the same version and date as the settings panel.
+$('about-ver').textContent = document.querySelector('.version').textContent;
 document.addEventListener('visibilitychange', () => { if (!document.hidden) ping(); });
 
 // ---------- Daily release ----------

@@ -133,6 +133,13 @@ button { font: inherit; cursor: pointer; }
   background: #5fd38a; box-shadow: 0 0 0 3px rgba(95,211,138,.2); vertical-align: 1px;
 }
 .reader-stats b { color: var(--text); font-weight: 500; }
+/* About this site, at the bottom of the shelf */
+.about { max-width: 640px; margin: 8px auto 32px; padding: 0 16px; font-family: 'Noto Sans TC', sans-serif; color: var(--muted); font-size: 14px; line-height: 1.7; }
+.about h2 { font-size: 15px; font-weight: 500; color: var(--text); margin: 0 0 6px; }
+.about details { border-top: 1px solid rgba(255,255,255,.08); }
+.about summary { cursor: pointer; padding: 10px 0; color: var(--text); }
+.about details p { margin: 0 0 12px; }
+.about-by { margin: 14px 0 0; text-align: center; font-size: 13px; }
 .debug-log {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 9; max-height: 38vh; overflow: auto; margin: 0;
   padding: 8px max(10px, env(safe-area-inset-right, 0px)) max(8px, env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px));
