@@ -2083,10 +2083,16 @@ function closeSheet() {
 }
 $('sheet-print').onclick = () => window.print();
 $('sheet-close').onclick = closeSheet;
-$('end-sheet').onclick = () => {
+function storySheet() {
   const story = state.story;
   const words = (KEYWORDS[story.id] || []).filter((w) => DICT[w]);
   openSheet(words.map((w) => ({ w, story })), `〈${story.zhTitle}〉${story.title}`);
+}
+$('end-sheet').onclick = storySheet;
+// The reading page's printer button: any time, without listening to the end first.
+$('print-btn').onclick = () => {
+  stop();
+  storySheet();
 };
 $('chest-sheet').onclick = () => {
   // Words not learned yet (no ⭐) first, then the rest.

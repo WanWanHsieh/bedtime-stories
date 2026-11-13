@@ -169,7 +169,7 @@ button { font: inherit; cursor: pointer; }
 @keyframes shimmer { 50% { text-shadow: 0 0 2px rgba(255,217,90,.3); } }
 @keyframes pop { 40% { transform: scale(1.35); display: inline-block; } }
 .w.treasure.on, .w.found.on { color: var(--accent-ink); text-shadow: none; }
-.treasure-row { display: flex; justify-content: flex-end; margin: 10px 4px -6px; min-height: 0; }
+.treasure-row { display: flex; gap: 8px; justify-content: flex-end; margin: 10px 4px -6px; min-height: 0; }
 .treasure-box {
   border: 0; border-radius: 999px; padding: 6px 14px; background: var(--panel); color: var(--text);
   font-family: 'Noto Sans TC', sans-serif; font-size: 14px; font-variant-numeric: tabular-nums;
