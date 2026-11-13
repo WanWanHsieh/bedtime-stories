@@ -2053,7 +2053,7 @@ function openSheet(items, title) {
       <h2>二、連連看</h2>
       <div class="sh-match">
         <ol class="sh-left">${items.map((it) => `<li><span>${it.w}</span><i></i></li>`).join('')}</ol>
-        <ol class="sh-right">${right.map((it, k) => `<li><i></i><b>${letters[k]}</b><span>${pic(it)} ${sheetZh(it.w, it.story)}</span></li>`).join('')}</ol>
+        <ol class="sh-right">${right.map((it, k) => `<li><i></i><b>${letters[k]}</b><span class="sh-mean">${pic(it)} ${sheetZh(it.w, it.story)}</span></li>`).join('')}</ol>
       </div>
     </section>
     ${fills.length ? `<section class="sh-part">
