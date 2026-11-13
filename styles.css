@@ -514,7 +514,8 @@ body.sheet-open > main { display: none; }
 .sh-match i { width: 10px; height: 10px; border-radius: 50%; background: #222; flex: none; }
 .sh-right li > b { font-size: 14px; color: #888; }
 .sh-right .sh-mean { font-size: 17px; }
-.sh-right .bpmf .b { font-size: .42em; }
+.sh-right .bpmf .b { font-size: 7px; line-height: 1; }
+.sh-right .bpmf .b .t { font-size: 7px; }
 .sh-bank { border: 1.5px dashed #888; border-radius: 10px; padding: 8px 12px; text-align: center; font-family: 'Andika', sans-serif; font-size: 20px; margin: 0 0 8px; }
 .sh-fill { margin: 0; padding-left: 24px; font-family: 'Andika', sans-serif; font-size: 19px; line-height: 2.4; }
 .sh-blank { display: inline-block; width: 110px; border-bottom: 1.5px solid #222; vertical-align: -2px; }
