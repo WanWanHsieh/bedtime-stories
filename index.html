@@ -100,6 +100,7 @@
     </div>
     <div id="detective" class="detective"></div>
     <p class="stk-tip">聽故事時找到的單字寶物都在這裡，點一下可以聽。複習 3 次都答對的單字會得到 ⭐。</p>
+    <div class="game-btns"><button id="chest-sheet" class="review-btn" hidden>🖨️ 列印單字練習卷</button></div>
     <div id="chest-list"></div>
   </main>
 
@@ -148,7 +149,7 @@
         <p>電腦用 Edge 瀏覽器開，選名稱有「Natural」的聲音最自然。</p>
         <p>聲音名稱後面有 ✓ 的，會告訴網頁唸到哪個字，跟讀最準（用過一次後才會標上）。標「跟讀較不準」的聲音（例如 Chrome 的 Google 聲音）不會回報位置，跟讀只能估算。</p>
       </details>
-      <div class="version">版本 5.25（2026-11-13）</div>
+      <div class="version">版本 5.26（2026-11-13）</div>
     </div>
 
     <figure id="art" class="art"></figure>
@@ -226,6 +227,7 @@
         <p>晚安，做個好夢</p>
         <div id="end-sticker" class="end-sticker"></div>
         <button id="end-find" class="pill end-find" hidden></button>
+        <button id="end-sheet" class="pill ghost end-find">🖨️ 列印單字練習卷</button>
         <div class="end-actions">
           <button id="again" class="pill">再聽一次</button>
           <button id="back-shelf" class="pill ghost">回書架</button>
@@ -234,6 +236,15 @@
       </div>
     </div>
   </main>
+
+  <div id="sheet" class="sheet" hidden>
+    <div class="sheet-bar">
+      <button id="sheet-close" class="pill ghost">關閉</button>
+      <span>印成 A4 給孩子用筆寫（最後有答案）</span>
+      <button id="sheet-print" class="pill">🖨️ 列印</button>
+    </div>
+    <div id="sheet-body" class="sheet-page"></div>
+  </div>
 
   <div id="review" class="warm" hidden>
     <div class="warm-card" role="dialog" aria-label="今日單字複習">

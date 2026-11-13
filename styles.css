@@ -481,3 +481,59 @@ button { font: inherit; cursor: pointer; }
   .chest-word.pop, .level-pop-icon, .home-icon.pop, .thing, .scene g { animation: none !important; }
   .twinkle, .glow, .art svg, .stk-pic, .stk-sparkle, .w.treasure, .w.pop, .treasure-box, .treasure-toast-card { animation: none !important; }
 }
+
+/* Printable word worksheet: white paper on screen, only the paper when printed. */
+.sheet { position: fixed; inset: 0; z-index: 1000; overflow: auto; background: #e9e6df; }
+body.sheet-open { overflow: hidden; }
+body.sheet-open > main { display: none; }
+.sheet-bar { position: sticky; top: 0; z-index: 1; display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 10px 16px; background: var(--bg); color: var(--muted); font-family: 'Noto Sans TC', sans-serif; font-size: 13px; }
+.sheet-bar span { text-align: center; }
+.sheet-page { max-width: 760px; margin: 16px auto 40px; padding: 28px 32px; background: #fff; color: #222; font-family: 'Noto Sans TC', sans-serif; box-shadow: 0 2px 12px rgba(0,0,0,.15); }
+.sheet-page .bpmf .b { color: #555; }
+.sh-head { text-align: center; border-bottom: 2px solid #222; padding-bottom: 10px; margin-bottom: 8px; }
+.sh-head h1 { margin: 0; font-size: 24px; }
+.sh-from { margin: 4px 0; font-size: 15px; }
+.sh-name { margin: 8px 0 0; text-align: right; font-size: 14px; }
+.sh-name span { display: inline-block; width: 110px; border-bottom: 1px solid #222; }
+.sh-part { margin-top: 18px; break-inside: avoid; }
+.sh-part h2 { font-size: 17px; margin: 0 0 8px; }
+.sh-pic { font-size: 28px; width: 40px; text-align: center; }
+.sh-mean { font-size: 17px; line-height: 1.9; white-space: nowrap; }
+.sh-trace { width: 100%; border-collapse: collapse; }
+.sh-trace td { padding: 6px 4px; border-bottom: 1px solid #ddd; vertical-align: middle; }
+.sh-trace .sh-mean { width: 26%; }
+.sh-word { font-family: 'Andika', sans-serif; font-size: 30px; color: #c9c9c9; letter-spacing: 2px; width: 22%; }
+.sh-line { border-bottom: 1px solid #555 !important; width: 22%; }
+.sh-match { display: flex; justify-content: space-between; gap: 40px; }
+.sh-match ol { list-style: none; margin: 0; padding: 0; flex: 1; }
+.sh-match li { display: flex; align-items: center; gap: 8px; min-height: 52px; }
+.sh-left { counter-reset: m; }
+.sh-left li { counter-increment: m; font-family: 'Andika', sans-serif; font-size: 22px; justify-content: flex-end; }
+.sh-left li::before { content: counter(m) '.'; font-size: 15px; color: #888; margin-right: auto; }
+.sh-match i { width: 10px; height: 10px; border-radius: 50%; background: #222; flex: none; }
+.sh-right b { font-size: 14px; color: #888; }
+.sh-bank { border: 1.5px dashed #888; border-radius: 10px; padding: 8px 12px; text-align: center; font-family: 'Andika', sans-serif; font-size: 20px; margin: 0 0 8px; }
+.sh-fill { margin: 0; padding-left: 24px; font-family: 'Andika', sans-serif; font-size: 19px; line-height: 2.4; }
+.sh-blank { display: inline-block; width: 110px; border-bottom: 1.5px solid #222; vertical-align: -2px; }
+.sh-write { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.sh-wbox { border: 1px solid #ccc; border-radius: 10px; padding: 8px; text-align: center; break-inside: avoid; }
+.sh-wbox .sh-pic { width: auto; }
+.sh-slots { display: flex; gap: 5px; justify-content: center; margin-top: 8px; }
+.sh-slots span { width: 22px; height: 30px; border-bottom: 2px solid #222; }
+.sh-answers { margin-top: 28px; padding-top: 8px; border-top: 1px dashed #aaa; font-size: 12px; color: #666; break-before: page; }
+.sh-answers h2 { font-size: 13px; margin: 0 0 4px; }
+.sh-answers p { margin: 2px 0; font-family: 'Andika', 'Noto Sans TC', sans-serif; }
+@media (max-width: 560px) {
+  .sheet-page { padding: 18px 14px; margin: 8px; }
+  .sh-word { font-size: 22px; }
+  .sh-match { gap: 16px; }
+  .sh-left li { font-size: 18px; }
+}
+@media print {
+  @page { size: A4; margin: 14mm; }
+  body > *:not(#sheet) { display: none !important; }
+  body, html { background: #fff !important; }
+  .sheet { position: static; overflow: visible; background: #fff; }
+  .sheet-bar { display: none; }
+  .sheet-page { box-shadow: none; margin: 0; padding: 0; max-width: none; }
+}

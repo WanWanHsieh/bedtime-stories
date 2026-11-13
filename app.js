@@ -729,6 +729,7 @@ function renderChest() {
       <div class="det-bar"><span style="width:${pct}%"></span></div>
       <div class="det-next">${next ? `再找 ${next.n - n} 個單字，升級成「${next.name}」${next.icon}` : '最高等級！你是單字王！'}</div>
     </div>`;
+  $('chest-sheet').hidden = n < 3;
   if (!n) {
     $('chest-list').innerHTML = '<p class="chest-empty">寶箱還是空的。<br>聽故事時點一下發亮的單字，就能收進寶箱喔！</p>';
     return;
@@ -1999,6 +2000,101 @@ function renderGames() {
 
 $('games-btn').onclick = () => (location.hash = '#games');
 $('games-home').onclick = () => (location.hash = '');
+
+// ---------- Printable word worksheet ----------
+// From a story's end card (its 5 key words) or the word chest (up to 8 collected words):
+// trace and copy, match, fill in the blanks with the story's sentences, and write from the picture.
+// Shown full screen in white, then printed with the browser's print dialog (A4, answers at the end).
+const SHEET_MAX = 8;
+// The story sentence with the word; a very short one gets the sentences before it too, so the
+// blank makes sense.
+function sheetLine(story, w) {
+  const p = story.pages?.find((pg) => wordRe(w).test(pg.en));
+  if (!p) return '';
+  const parts = (p.en.match(/[^.!?]+[.!?]+["']?/g) || [p.en]).map((x) => x.trim());
+  const i = parts.findIndex((x) => wordRe(w).test(x));
+  let j = i;
+  let s = parts[i];
+  // Also keep quotes whole ("Ah... ah... ACHOO!" is split into three by the full stops).
+  while (j > 0 && (s.split(' ').length < 5 || (s.match(/"/g) || []).length % 2)) s = `${parts[--j]} ${s}`;
+  return s;
+}
+// The sheet always shows zhuyin, whatever the reading-page setting is.
+function sheetZh(w, story) {
+  const box = $('bpmf');
+  const was = box.checked;
+  box.checked = true;
+  const html = zhHtml(meaningText(w, story), wordInfo(w, story)[1] || '');
+  box.checked = was;
+  return `<span class="bpmf">${html}</span>`;
+}
+function openSheet(items, title) {
+  const pic = ({ w }) => homeOf(w)?.icon || '';
+  const letters = 'ABCDEFGH';
+  const right = shuffle(items);
+  const fills = shuffle(items)
+    .map((it) => ({ ...it, line: sheetLine(it.story, it.w) }))
+    .filter((it) => it.line);
+  const blank = (line, w) => escapeHtml(line).replace(wordRe(w), '<span class="sh-blank"></span>');
+  const writable = items.filter(({ w }) => /^[a-z]+$/.test(w));
+  $('sheet-body').innerHTML = `
+    <header class="sh-head">
+      <h1>英文單字練習卷</h1>
+      <p class="sh-from">${escapeHtml(title)}</p>
+      <p class="sh-name">姓名：<span></span>　日期：<span></span></p>
+    </header>
+    <section class="sh-part">
+      <h2>一、描一描、寫一寫</h2>
+      <table class="sh-trace">${items.map((it) => `<tr>
+        <td class="sh-pic">${pic(it)}</td><td class="sh-mean">${sheetZh(it.w, it.story)}</td>
+        <td class="sh-word">${it.w}</td><td class="sh-line"></td><td class="sh-line"></td></tr>`).join('')}</table>
+    </section>
+    <section class="sh-part">
+      <h2>二、連連看</h2>
+      <div class="sh-match">
+        <ol class="sh-left">${items.map((it) => `<li><span>${it.w}</span><i></i></li>`).join('')}</ol>
+        <ol class="sh-right">${right.map((it, k) => `<li><i></i><b>${letters[k]}</b><span>${pic(it)} ${sheetZh(it.w, it.story)}</span></li>`).join('')}</ol>
+      </div>
+    </section>
+    ${fills.length ? `<section class="sh-part">
+      <h2>三、填填看（從故事裡的句子）</h2>
+      <p class="sh-bank">${shuffle(fills).map((it) => it.w).join('　·　')}</p>
+      <ol class="sh-fill">${fills.map((it) => `<li>${blank(it.line, it.w)}</li>`).join('')}</ol>
+    </section>` : ''}
+    ${writable.length ? `<section class="sh-part">
+      <h2>${fills.length ? '四' : '三'}、看圖寫單字</h2>
+      <div class="sh-write">${writable.map((it) => `<div class="sh-wbox">
+        <div class="sh-pic">${pic(it)}</div><div class="sh-mean">${sheetZh(it.w, it.story)}</div>
+        <div class="sh-slots">${[...it.w].map(() => '<span></span>').join('')}</div></div>`).join('')}</div>
+    </section>` : ''}
+    <section class="sh-answers">
+      <h2>答案</h2>
+      <p>連連看：${items.map((it, k) => `${k + 1}-${letters[right.indexOf(it)]}`).join('　')}</p>
+      ${fills.length ? `<p>填填看：${fills.map((it, k) => `${k + 1}. ${it.w}`).join('　')}</p>` : ''}
+      ${writable.length ? `<p>看圖寫單字：${writable.map((it) => it.w).join('、')}</p>` : ''}
+    </section>`;
+  $('sheet').hidden = false;
+  document.body.classList.add('sheet-open');
+  $('sheet').scrollTop = 0;
+}
+function closeSheet() {
+  $('sheet').hidden = true;
+  document.body.classList.remove('sheet-open');
+}
+$('sheet-print').onclick = () => window.print();
+$('sheet-close').onclick = closeSheet;
+$('end-sheet').onclick = () => {
+  const story = state.story;
+  const words = (KEYWORDS[story.id] || []).filter((w) => DICT[w]);
+  openSheet(words.map((w) => ({ w, story })), `〈${story.zhTitle}〉${story.title}`);
+};
+$('chest-sheet').onclick = () => {
+  // Words not learned yet (no ⭐) first, then the rest.
+  const words = chestWords();
+  const done = (w) => learned[w].stage >= REVIEW_GAPS.length;
+  const pick = [...shuffle(words.filter((w) => !done(w))), ...shuffle(words.filter(done))].slice(0, SHEET_MAX);
+  openSheet(pick.map((w) => ({ w, story: storyOf(learned[w].story) })), '我的單字寶箱');
+};
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
