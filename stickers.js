@@ -116,6 +116,16 @@ const STICKERS = {
   'seven-ravens': { name: '勇敢的妹妹', art: () => abSister(0, 0, 2) },
   'fox-and-cat': { name: '聰明的貓', art: () => cat(0, 0, 2.2) },
   'rabbit-in-moon': { name: '月亮兔', art: () => abMoonRabbit(0, 0, 60) },
+  'oak-and-reed': { name: '彎腰的蘆葦', art: () => acReeds(-40, 40, 0, 90, 20) },
+  'dog-and-wolf': { name: '自由的狼', art: () => acThinWolf(0, 0, 1.6) },
+  'golden-key': { name: '撿到鑰匙的男孩', art: () => acBoy(0, 0, 1.8, { arms: 'up' }) },
+  'grandpa-wooden-bowl': { name: '爺爺', art: () => acGrandpa(0, 0, 1.6) },
+  'anansi-pot-of-wisdom': { name: '蜘蛛安納西', art: () => acAnansi(0, 0, 2.6) },
+  'peacock-and-crane': { name: '孔雀', art: () => adPeacock(0, 0, 1.4) },
+  'why-sky-far-away': { name: '一塊天空', art: () => adSkyPiece(0, 0, 4) },
+  'stone-in-road': { name: '推石頭的女孩', art: () => adFarmGirl(0, 0, 1.8, { arms: 'out' }) },
+  'little-penguin-night': { name: '小企鵝平哥', art: () => adPenguin(0, 0, 2.6, { baby: true }) },
+  'sun-and-moon-swap': { name: '太陽和月亮', art: () => adSun(-50, -60, 40) + adMoon(50, -60, 36, 'smile') },
   'fisherman-and-wife': { name: '魔法金魚', art: () => nFish(0, 0, 3) },
 };
 

@@ -454,4 +454,54 @@ ROOMS.push(
     items: ['carrot', 'apple', 'banana', 'leaf', 'mushroom', 'flower'],
     slots: [[60, 60], [340, 60], [60, 180], [330, 180], [60, 285], [370, 285], [200, 285]],
   },
+  {
+    id: 'oak-and-reed', story: 'oak-and-reed', page: 0,
+    items: ['fish', 'duck', 'frog', 'leaf', 'bird', 'butterfly'],
+    slots: [[300, 285], [200, 285], [60, 285], [220, 200], [60, 60], [220, 60], [340, 150]],
+  },
+  {
+    id: 'dog-and-wolf', story: 'dog-and-wolf', page: 1,
+    items: ['ball', 'shoes', 'hat', 'cup', 'key', 'cat'],
+    slots: [[60, 60], [200, 60], [40, 200], [230, 170], [200, 290], [60, 290], [370, 290]],
+  },
+  {
+    id: 'golden-key', story: 'golden-key', page: 1,
+    items: ['hat', 'socks', 'bird', 'cup', 'stone', 'leaf'],
+    slots: [[60, 60], [200, 50], [60, 180], [300, 180], [60, 285], [330, 285], [370, 120]],
+  },
+  {
+    id: 'grandpa-wooden-bowl', story: 'grandpa-wooden-bowl', page: 0,
+    items: ['spoon', 'cup', 'clock', 'book', 'lamp', 'cat'],
+    slots: [[200, 60], [60, 60], [40, 180], [200, 160], [360, 180], [60, 285], [340, 285]],
+  },
+  {
+    id: 'anansi-pot-of-wisdom', story: 'anansi-pot-of-wisdom', page: 0,
+    items: ['banana', 'leaf', 'bird', 'butterfly', 'stone', 'mushroom'],
+    slots: [[60, 60], [200, 50], [60, 180], [330, 200], [60, 285], [370, 285], [300, 285]],
+  },
+  {
+    id: 'peacock-and-crane', story: 'peacock-and-crane', page: 0,
+    items: ['flower', 'butterfly', 'leaf', 'stone', 'egg', 'bird'],
+    slots: [[60, 60], [210, 50], [40, 200], [370, 200], [60, 285], [370, 285], [210, 285]],
+  },
+  {
+    id: 'why-sky-far-away', story: 'why-sky-far-away', page: 0,
+    items: ['bowl', 'cup', 'basket', 'dog', 'bird', 'banana'],
+    slots: [[60, 180], [300, 180], [370, 285], [60, 285], [220, 160], [280, 285], [370, 150]],
+  },
+  {
+    id: 'stone-in-road', story: 'stone-in-road', page: 0,
+    items: ['carrot', 'cabbage', 'apple', 'bird', 'flower', 'hat'],
+    slots: [[60, 60], [200, 50], [60, 180], [300, 180], [60, 290], [340, 290], [370, 110]],
+  },
+  {
+    id: 'little-penguin-night', story: 'little-penguin-night', page: 0,
+    items: ['fish', 'hat', 'socks', 'shell', 'stone', 'blanket'],
+    slots: [[60, 200], [330, 200], [60, 285], [330, 285], [40, 120], [370, 140], [250, 290]],
+  },
+  {
+    id: 'sun-and-moon-swap', story: 'sun-and-moon-swap', page: 0,
+    items: ['flower', 'bird', 'butterfly', 'leaf', 'owl', 'house'],
+    slots: [[60, 285], [200, 220], [120, 200], [200, 285], [300, 210], [340, 285], [40, 200]],
+  },
 );
