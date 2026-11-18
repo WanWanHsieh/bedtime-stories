@@ -1671,6 +1671,18 @@ $('sync-close').onclick = () => {
   save('syncTipClosed', '1');
 };
 
+// One place switches night mode: html.night, both controls (shelf button + settings checkbox).
+function applyNight(on) {
+  document.documentElement.classList.toggle('night', on);
+  $('night').checked = on;
+  $('night-btn').setAttribute('aria-pressed', on ? 'true' : 'false');
+  $('night-btn').classList.toggle('on', on);
+}
+$('night-btn').onclick = () => {
+  const on = !$('night').checked;
+  save('night', on ? '1' : '0');
+  applyNight(on);
+};
 for (const id of ['rate', 'auto', 'lang', 'bpmf', 'hl', 'night']) {
   const el = $(id);
   const saved = load(id, null);
@@ -1682,14 +1694,14 @@ for (const id of ['rate', 'auto', 'lang', 'bpmf', 'hl', 'night']) {
   }
   el.onchange = () => {
     save(id, el.type === 'checkbox' ? (el.checked ? '1' : '0') : el.value);
-    if (id === 'night') document.documentElement.classList.toggle('night', el.checked);
+    if (id === 'night') applyNight(el.checked);
     if (['lang', 'bpmf'].includes(id) && state.story) {
       stop();
       renderPage();
     }
   };
 }
-document.documentElement.classList.toggle('night', $('night').checked);
+applyNight($('night').checked);
 $('settings-sheet').onclick = () => { $('settings').hidden = true; stop(); storySheet(); };
 $('voice').onchange = () => { save('voice', $('voice').value); loadPace(); };
 $('zh-voice').onchange = () => { save('zhVoice', $('zh-voice').value); loadPace(); };

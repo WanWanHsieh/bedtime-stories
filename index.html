@@ -21,6 +21,7 @@
 <body>
   <main id="shelf" class="view">
     <header class="shelf-head">
+      <button id="night-btn" class="icon-btn night-btn" type="button" aria-label="晚安模式" aria-pressed="false">🌙</button>
       <h1>Bedtime Stories</h1>
       <p class="sub">睡前英文故事 · 點一本書開始</p>
       <div class="hub">
@@ -91,7 +92,11 @@
         <div id="stk-count" class="r-progress"></div>
       </div>
     </div>
-    <p class="stk-tip">每個故事用英文和中文各聽完一次，就能收集故事主角的全彩貼紙。只聽完一種語言，貼紙會先亮一半。選「英中」或「中英」模式聽一次就兩種都算。故事裡的 5 個單字寶物全部找到，貼紙會變成閃亮金色！</p>
+    <ul class="stk-steps">
+      <li><span class="stk-ico" aria-hidden="true">🎧</span><span>用英文聽完 → 貼紙亮一半</span></li>
+      <li><span class="stk-ico" aria-hidden="true">🎧</span><span>再用中文聽完 → 全彩 ⭐<small>選「英中」模式聽一次，兩種都算</small></span></li>
+      <li><span class="stk-ico" aria-hidden="true">💎</span><span>找齊 5 個寶物 → 閃亮金色</span></li>
+    </ul>
     <div id="badges" class="badges"></div>
     <div id="stk-list"></div>
   </main>
@@ -137,25 +142,28 @@
           <option value="zhen">中英（中文在上）</option>
         </select>
       </label>
-      <label>標亮
-        <select id="hl">
-          <option value="word" selected>逐字</option>
-          <option value="sentence">整句</option>
-        </select>
-      </label>
-      <label>英文聲音 <select id="voice"></select></label>
-      <label>中文聲音 <select id="zh-voice"></select></label>
-      <label class="chk"><input type="checkbox" id="auto" checked> 自動翻頁</label>
       <label class="chk"><input type="checkbox" id="bpmf" checked> 注音</label>
       <label class="chk"><input type="checkbox" id="night"> 🌙 晚安模式</label>
       <button id="settings-sheet" class="settings-act" type="button">🖨️ 列印這篇的單字練習卷</button>
-      <details class="voice-tip">
-        <summary>聲音聽起來像機器人？</summary>
-        <p>iPhone / iPad：蘋果只讓網頁使用內建的「標準」聲音，另外下載的 Ava、Zoe 等高音質聲音網頁用不到。英文建議選 Samantha，中文選美佳。</p>
-        <p>電腦用 Edge 瀏覽器開，選名稱有「Natural」的聲音最自然。</p>
-        <p>聲音名稱後面有 ✓ 的，會告訴網頁唸到哪個字，跟讀最準（用過一次後才會標上）。標「跟讀較不準」的聲音（例如 Chrome 的 Google 聲音）不會回報位置，跟讀只能估算。</p>
+      <details class="settings-more">
+        <summary>進階設定（家長）</summary>
+        <label>標亮
+          <select id="hl">
+            <option value="word" selected>逐字</option>
+            <option value="sentence">整句</option>
+          </select>
+        </label>
+        <label>英文聲音 <select id="voice"></select></label>
+        <label>中文聲音 <select id="zh-voice"></select></label>
+        <label class="chk"><input type="checkbox" id="auto" checked> 自動翻頁</label>
+        <details class="voice-tip">
+          <summary>聲音聽起來像機器人？</summary>
+          <p>iPhone / iPad：蘋果只讓網頁使用內建的「標準」聲音，另外下載的 Ava、Zoe 等高音質聲音網頁用不到。英文建議選 Samantha，中文選美佳。</p>
+          <p>電腦用 Edge 瀏覽器開，選名稱有「Natural」的聲音最自然。</p>
+          <p>聲音名稱後面有 ✓ 的，會告訴網頁唸到哪個字，跟讀最準（用過一次後才會標上）。標「跟讀較不準」的聲音（例如 Chrome 的 Google 聲音）不會回報位置，跟讀只能估算。</p>
+        </details>
+        <div class="version">版本 5.37（2026-11-18）</div>
       </details>
-      <div class="version">版本 5.36（2026-11-18）</div>
     </div>
 
     <figure id="art" class="art"></figure>
