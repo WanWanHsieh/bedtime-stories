@@ -1,6 +1,6 @@
 // Offline cache: always try the network first so a new version shows up on the next open,
 // and fall back to the cached copy when offline.
-const CACHE = 'bedtime-stories-v76';
+const CACHE = 'bedtime-stories-v77';
 const ASSETS = [
   './',
   'index.html',
@@ -16,6 +16,7 @@ const ASSETS = [
   'scenes.js',
   'categories.js', 'stickers.js', 'keywords.js', 'minis.js',
   'zhuyin.js', 'say.js', 'stats.js',
+  'night.js',
   'app.js',
   'manifest.webmanifest',
   'icons/icon.svg',

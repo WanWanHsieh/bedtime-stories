@@ -9,6 +9,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="睡前故事">
+  <script src="night.js"></script>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -23,10 +24,13 @@
       <h1>Bedtime Stories</h1>
       <p class="sub">睡前英文故事 · 點一本書開始</p>
       <div class="hub">
-        <button id="stk-btn" class="hub-card"><span class="hub-icon" aria-hidden="true">⭐</span><span class="hub-text"><b>我的貼紙簿</b><small id="stk-btn-n"></small></span></button>
-        <button id="chest-btn" class="hub-card"><span class="hub-icon" aria-hidden="true">💎</span><span class="hub-text"><b>單字寶箱</b><small id="chest-btn-n"></small></span></button>
-        <button id="review-btn" class="hub-card"></button>
-        <button id="games-btn" class="hub-card"></button>
+        <button id="review-btn" class="hub-big" hidden></button>
+        <p id="review-done" class="hub-done" hidden></p>
+        <div class="hub-row">
+          <button id="stk-btn" class="hub-card"><span class="hub-icon" aria-hidden="true">⭐</span><span class="hub-text"><b>貼紙簿</b><small id="stk-btn-n"></small></span></button>
+          <button id="chest-btn" class="hub-card"><span class="hub-icon" aria-hidden="true">💎</span><span class="hub-text"><b>單字寶箱</b><small id="chest-btn-n"></small></span></button>
+          <button id="games-btn" class="hub-card"></button>
+        </div>
       </div>
     </header>
     <div id="cats-sentinel"></div>
@@ -113,8 +117,6 @@
         <div id="r-title" class="r-title"></div>
         <div id="r-progress" class="r-progress"></div>
       </div>
-      <button id="warm-btn" class="icon-btn aa-btn" aria-label="重點單字">Aa</button>
-      <button id="all-btn" class="icon-btn zh-btn" aria-label="全文翻譯">譯</button>
       <button id="settings-btn" class="icon-btn" aria-label="設定"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="12" r="6.6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
     </div>
 
@@ -145,20 +147,23 @@
       <label>中文聲音 <select id="zh-voice"></select></label>
       <label class="chk"><input type="checkbox" id="auto" checked> 自動翻頁</label>
       <label class="chk"><input type="checkbox" id="bpmf" checked> 注音</label>
+      <label class="chk"><input type="checkbox" id="night"> 🌙 晚安模式</label>
+      <button id="settings-sheet" class="settings-act" type="button">🖨️ 列印這篇的單字練習卷</button>
       <details class="voice-tip">
         <summary>聲音聽起來像機器人？</summary>
         <p>iPhone / iPad：蘋果只讓網頁使用內建的「標準」聲音，另外下載的 Ava、Zoe 等高音質聲音網頁用不到。英文建議選 Samantha，中文選美佳。</p>
         <p>電腦用 Edge 瀏覽器開，選名稱有「Natural」的聲音最自然。</p>
         <p>聲音名稱後面有 ✓ 的，會告訴網頁唸到哪個字，跟讀最準（用過一次後才會標上）。標「跟讀較不準」的聲音（例如 Chrome 的 Google 聲音）不會回報位置，跟讀只能估算。</p>
       </details>
-      <div class="version">版本 5.35（2026-11-18）</div>
+      <div class="version">版本 5.36（2026-11-18）</div>
     </div>
 
     <figure id="art" class="art"></figure>
 
     <div class="treasure-row">
-      <button id="print-btn" class="treasure-box" aria-label="列印單字練習卷"><span aria-hidden="true">🖨️</span> 練習卷</button>
-      <button id="treasure" class="treasure-box" hidden><span aria-hidden="true">💎</span> 寶物 <span id="treasure-n"></span></button>
+      <button id="warm-btn" class="treasure-box row-btn" aria-label="重點單字暖身"><span class="aa" aria-hidden="true">Aa</span> 單字</button>
+      <button id="all-btn" class="treasure-box row-btn" aria-label="全文翻譯"><span aria-hidden="true">譯</span> 全文</button>
+      <button id="treasure" class="treasure-box main" hidden><span aria-hidden="true">💎</span> 寶物 <span id="treasure-n"></span></button>
     </div>
     <div id="treasure-list" class="treasure-list" hidden></div>
     <div id="treasure-toast" class="treasure-toast" hidden>

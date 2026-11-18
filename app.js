@@ -206,7 +206,7 @@ function stickerPic(story, big = false) {
 const stickerName = (story) => STICKERS[story.id]?.name || story.zhTitle;
 
 function updateStickerBtn() {
-  $('stk-btn-n').textContent = `${fullCount()} / ${available().length} 張`;
+  $('stk-btn-n').textContent = `${fullCount()}/${available().length}`;
 }
 
 function renderStickers() {
@@ -449,7 +449,7 @@ function updateTreasure() {
   box.hidden = !words.length || $('lang').value === 'zh';
   const n = words.filter((w) => state.found.has(w)).length;
   box.classList.toggle('done', n === words.length);
-  $('treasure-n').textContent = n === words.length ? '全部找到了！' : `${n} / ${words.length}`;
+  $('treasure-n').textContent = n === words.length ? `${n} / ${words.length} ✓` : `${n} / ${words.length}`;
 }
 
 // Little sounds made in the browser (no audio files): a ding for each treasure, a short tune
@@ -579,12 +579,17 @@ function updateReviewBtn() {
   const due = dueWords().length;
   const any = Object.keys(learned).length;
   const btn = $('review-btn');
-  // Always shown, so the four shelf cards stay a tidy 2 × 2 grid.
-  const fire = streakDays() ? ` · 🔥 ${streakDays()} 天` : '';
-  const sub = !any ? '找到單字後就能複習' : due ? `${due} 個單字${fire}` : `完成了 ✅${fire}`;
-  btn.classList.toggle('hot', !!due);
-  btn.innerHTML = `<span class="hub-icon" aria-hidden="true">📅</span><span class="hub-text"><b>今日複習</b><small>${sub}</small></span>`;
+  const days = streakDays();
+  // The big card only shows when there is something to review.
+  btn.hidden = !due;
   btn.disabled = !due;
+  btn.classList.toggle('hot', !!due);
+  if (due) {
+    btn.innerHTML = `<span class="hub-icon" aria-hidden="true">📅</span><span class="hub-text"><span class="hub-title"><b>今日複習</b>${days ? `<span class="hub-streak">🔥 ${days} 天</span>` : ''}</span><small>今天有 ${due} 個單字等你</small></span><span class="hub-go" aria-hidden="true">›</span>`;
+  }
+  const finished = any && !due && streak.last === today();
+  $('review-done').hidden = !finished;
+  if (finished) $('review-done').textContent = `✅ 今天複習完成${days ? ` · 🔥 ${days} 天` : ''}`;
 }
 
 const review = { list: [], i: 0, right: 0 };
@@ -712,7 +717,7 @@ const levelLabel = (i) => `Lv${i} ${LEVELS[i].icon} ${LEVELS[i].name}`;
 
 function updateChestBtn() {
   const n = chestWords().length;
-  $('chest-btn-n').textContent = `${n} 字 · Lv${levelOf(n)}`;
+  $('chest-btn-n').textContent = `${n} 字`;
 }
 
 function renderChest() {
@@ -1666,7 +1671,7 @@ $('sync-close').onclick = () => {
   save('syncTipClosed', '1');
 };
 
-for (const id of ['rate', 'auto', 'lang', 'bpmf', 'hl']) {
+for (const id of ['rate', 'auto', 'lang', 'bpmf', 'hl', 'night']) {
   const el = $(id);
   const saved = load(id, null);
   if (el.type === 'checkbox') {
@@ -1677,12 +1682,15 @@ for (const id of ['rate', 'auto', 'lang', 'bpmf', 'hl']) {
   }
   el.onchange = () => {
     save(id, el.type === 'checkbox' ? (el.checked ? '1' : '0') : el.value);
+    if (id === 'night') document.documentElement.classList.toggle('night', el.checked);
     if (['lang', 'bpmf'].includes(id) && state.story) {
       stop();
       renderPage();
     }
   };
 }
+document.documentElement.classList.toggle('night', $('night').checked);
+$('settings-sheet').onclick = () => { $('settings').hidden = true; stop(); storySheet(); };
 $('voice').onchange = () => { save('voice', $('voice').value); loadPace(); };
 $('zh-voice').onchange = () => { save('zhVoice', $('zh-voice').value); loadPace(); };
 
@@ -1991,7 +1999,7 @@ function giveGift(gameId) {
 function updateGamesBtn() {
   const left = GAMES.filter((g) => !giftsToday().includes(g)).length;
   $('games-btn').classList.toggle('hot', left > 0);
-  $('games-btn').innerHTML = `<span class="hub-icon" aria-hidden="true">🎮</span><span class="hub-text"><b>遊戲區</b><small>${left ? `還有 ${left} 個小驚喜 🎁` : '小驚喜都拿到了 ✅'}</small></span>`;
+  $('games-btn').innerHTML = `<span class="hub-icon" aria-hidden="true">🎮</span><span class="hub-text"><b>遊戲區</b><small>${left ? `🎁 ${left}` : '✅'}</small></span>`;
 }
 
 function renderGames() {
@@ -2111,11 +2119,6 @@ function storySheet() {
   openSheet(words.map((w) => ({ w, story })), `〈${story.zhTitle}〉${story.title}`);
 }
 $('end-sheet').onclick = storySheet;
-// The reading page's printer button: any time, without listening to the end first.
-$('print-btn').onclick = () => {
-  stop();
-  storySheet();
-};
 $('chest-sheet').onclick = () => {
   // Words not learned yet (no ⭐) first, then the rest.
   const words = chestWords();
