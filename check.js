@@ -7,7 +7,7 @@ const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
 const files = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map((m) => m[1]).filter((f) => f !== 'app.js');
 const ctx = {};
 vm.createContext(ctx);
-vm.runInContext(files.map((f) => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n') + '\n;this.S = STORIES; this.D = DICT; this.Z = ZHUYIN; this.CATS = CATEGORIES; this.K = STICKERS; this.KW = KEYWORDS; this.H = HOME_WORDS; this.R = ROOMS;', ctx);
+vm.runInContext(files.map((f) => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n') + '\n;this.S = STORIES; this.D = DICT; this.Z = ZHUYIN; this.CATS = CATEGORIES; this.K = STICKERS; this.KW = KEYWORDS; this.H = HOME_WORDS; this.R = ROOMS; this.M = MINIS;', ctx);
 
 let problems = 0;
 const ids = new Set();
@@ -51,6 +51,19 @@ for (const r of ctx.R) {
   for (const w of [...(r.big || []), ...r.items, ...(r.fixed || []).map((f) => f.w)]) if (!ctx.H.some((h) => h.w === w)) { console.log(`room ${r.id}: "${w}" missing in home.js`); problems++; }
   for (const w of r.big || []) if (!r.svg.includes(`data-w="${w}"`)) { console.log(`room ${r.id}: "${w}" not drawn`); problems++; }
 }
+// Little pictures: at least 3 per story, unique ids and names, each belongs to a real story.
+const miniIds = new Set();
+const miniNames = new Set();
+const miniCount = {};
+for (const m of ctx.M) {
+  if (miniIds.has(m.id)) { console.log(`mini: duplicate id ${m.id}`); problems++; }
+  if (miniNames.has(m.name)) { console.log(`mini ${m.id}: duplicate name ${m.name}`); problems++; }
+  if (!ctx.S.some((s) => s.id === m.story)) { console.log(`mini ${m.id}: no such story ${m.story}`); problems++; }
+  miniIds.add(m.id);
+  miniNames.add(m.name);
+  miniCount[m.story] = (miniCount[m.story] || 0) + 1;
+}
+for (const s of ctx.S) if ((miniCount[s.id] || 0) < 3) { console.log(`${s.id}: needs at least 3 minis in minis.js (has ${miniCount[s.id] || 0})`); problems++; }
 for (const [w, [, zh]] of Object.entries(ctx.D)) {
   const z = ctx.Z[zh];
   if (/\p{Script=Han}/u.test(zh) && (!z || z.split(' ').length !== [...zh].length)) {

@@ -37,7 +37,7 @@ async function ping() {
     firstPing = false;
     const s = await res.json();
     $('reader-stats').innerHTML =
-      `<span class="dot"></span>目前 <b>${s.online}</b> 人在看故事　·　累積 <b>${s.visitors}</b> 位小讀者`;
+      `<span class="dot"></span>目前 <b>${Number(s.online) || 0}</b> 人在看故事　·　累積 <b>${Number(s.visitors) || 0}</b> 位小讀者`;
     $('reader-stats').hidden = false;
   } catch {}
 }
@@ -522,6 +522,7 @@ function collect(span) {
     $('treasure-toast-pic').innerHTML = first ? stickerPic(story) : '';
     $('treasure-toast-sub').textContent = first ? `「${stickerName(story)}」貼紙變成閃亮金色了！` : '你是單字小偵探！';
     setTimeout(() => {
+      if (state.story !== story || $('reader').hidden) return;
       fanfare();
       $('treasure-toast').hidden = false;
       fitStickers($('treasure-toast'));
@@ -672,13 +673,14 @@ $('review-body').onclick = (e) => {
       if (item.stage < REVIEW_GAPS.length) item.due = addDays(today(), REVIEW_GAPS[item.stage]);
     }
     save('learned', JSON.stringify(learned));
+    // Last question answered: count the streak right away, even if the child closes early.
+    if (review.i === review.list.length - 1 && streak.last !== today()) {
+      streak = { days: streakDays() + 1, last: today() };
+      save('streak', JSON.stringify(streak));
+    }
     setTimeout(() => {
       if ($('review').hidden || review.list[review.i] !== q) return;
       review.i++;
-      if (review.i === review.list.length && streak.last !== today()) {
-        streak = { days: streakDays() + 1, last: today() };
-        save('streak', JSON.stringify(streak));
-      }
       renderReview();
     }, 1200);
   } else {
@@ -757,7 +759,9 @@ function renderChest() {
 }
 
 function showLevelUp(lv) {
+  const hash = location.hash;
   setTimeout(() => {
+    if (location.hash !== hash) return; // left that screen meanwhile
     $('level-pop-icon').textContent = LEVELS[lv].icon;
     $('level-pop-text').innerHTML = `升級了！<br>你現在是 <b>Lv${lv} ${LEVELS[lv].name}</b>`;
     $('level-pop').hidden = false;
@@ -805,7 +809,7 @@ const nextRoom = (room) => {
 };
 // Today's place stays the same all day: a story heard lately if it has a place, otherwise the next in turn.
 function roomOfDay() {
-  if (homeDone.date !== today() || !ROOMS.some((r) => r.id === homeDone.pick)) {
+  if (homeDone.date !== today() || !openRooms().some((r) => r.id === homeDone.pick)) {
     const list = openRooms();
     const fresh = recent.map((id) => list.find((r) => r.story === id)).find(Boolean);
     const pick = fresh || list[Math.floor(new Date(`${today()}T12:00:00`).getTime() / 86400000) % list.length];
@@ -963,6 +967,7 @@ function route() {
   $('spell').hidden = true;
   $('level-pop').hidden = true;
   $('home-task').hidden = true;
+  $('treasure-toast').hidden = true;
   const book = location.hash === '#stickers';
   const chest = location.hash === '#words';
   const games = location.hash === '#games';
@@ -1682,7 +1687,9 @@ $('voice').onchange = () => { save('voice', $('voice').value); loadPace(); };
 $('zh-voice').onchange = () => { save('zhVoice', $('zh-voice').value); loadPace(); };
 
 document.addEventListener('keydown', (e) => {
-  if ($('reader').hidden || !$('warm').hidden || !$('review').hidden || e.target.tagName === 'SELECT') return;
+  if ($('reader').hidden || e.target.tagName === 'SELECT') return;
+  const overlays = ['warm', 'review', 'all', 'the-end', 'stk-pop', 'word-card', 'match', 'spell', 'home-task', 'sheet', 'level-pop'];
+  if (overlays.some((id) => !$(id).hidden)) return;
   if (e.key === 'ArrowRight') go(1);
   else if (e.key === 'ArrowLeft') go(-1);
   else if (e.key === ' ') { e.preventDefault(); state.playing ? pause() : play(); }
@@ -1704,7 +1711,7 @@ if (synth) {
 // ---------- Memory match game (word chest) ----------
 // Flip two cards at a time to match each learned English word with its Chinese meaning.
 const MATCH_PAIRS = 6;
-const match = { cards: [], open: [], pairs: 0, flips: 0, busy: false };
+const match = { cards: [], open: [], pairs: 0, flips: 0, busy: false, round: 0 };
 
 function openMatch() {
   const words = chestWords();
@@ -1725,6 +1732,7 @@ function openMatch() {
   match.pairs = pick.length;
   match.flips = 0;
   match.busy = false;
+  match.round++;
   match.gift = '';
   $('match').hidden = false;
   renderMatch();
@@ -1787,7 +1795,9 @@ $('match-body').onclick = (e) => {
     }
   } else {
     match.busy = true;
+    const round = match.round;
     setTimeout(() => {
+      if (round !== match.round) return; // a new game started meanwhile
       match.open = [];
       match.busy = false;
       if (!$('match').hidden) renderMatch();
