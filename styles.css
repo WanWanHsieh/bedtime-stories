@@ -250,6 +250,9 @@ button { font: inherit; cursor: pointer; }
     padding: 24px 0 max(12px, env(safe-area-inset-bottom));
     background: linear-gradient(to bottom, transparent, var(--bg) 40%);
   }
+  /* The faded strip must not block taps on the text under it; only the buttons catch taps. */
+  .controls { pointer-events: none; }
+  .controls > * { pointer-events: auto; }
 }
 .ctrl.play { width: 76px; height: 76px; background: var(--accent); color: var(--accent-ink); box-shadow: 0 0 0 8px rgba(255,217,90,.15); }
 .ctrl.play svg { width: 32px; height: 32px; }

@@ -1688,7 +1688,7 @@ $('zh-voice').onchange = () => { save('zhVoice', $('zh-voice').value); loadPace(
 
 document.addEventListener('keydown', (e) => {
   if ($('reader').hidden || e.target.tagName === 'SELECT') return;
-  const overlays = ['warm', 'review', 'all', 'the-end', 'stk-pop', 'word-card', 'match', 'spell', 'home-task', 'sheet', 'level-pop'];
+  const overlays = ['warm', 'review', 'all', 'the-end', 'stk-pop', 'match', 'spell', 'home-task', 'sheet', 'level-pop'];
   if (overlays.some((id) => !$(id).hidden)) return;
   if (e.key === 'ArrowRight') go(1);
   else if (e.key === 'ArrowLeft') go(-1);
