@@ -50,7 +50,7 @@ const FIX = {
 const TW = {
   微: 'wei2', 帆: 'fan2', 期: 'qi2', 危: 'wei2', 企: 'qi4', 誰: 'shei2', 暫: 'zhan4', 研: 'yan2',
   乾: 'gan1', 只: 'zhi3', 嗎: 'ma0', 於: 'yu2', 麗: 'li4', 麼: 'me0', 划: 'hua2', 數: 'shu3',
-  著: 'zhe0', 得: 'de0', 還: 'hai2', 和: 'he2', 匹: 'pi1',
+  著: 'zhe0', 得: 'de0', 還: 'hai2', 和: 'he2', 匹: 'pi1', 剖: 'pou3',
   // Noun suffix 子 (兔子, 襪子...) is neutral. Add a FIX for words where 子 is not a suffix (王子 → zi3).
   子: 'zi0', 熟: 'shou2', 間: 'jian1', 幾: 'ji3', 喔: 'o1', 髮: 'fa3', 嚇: 'xia4', 為: 'wei4', 莖: 'jing1', 誼: 'yi2', 車: 'che1', 嘎: 'ga1', 姊: 'jie3', 蘋: 'ping2',
   // Measure word 個 (一個、這個、每個) is neutral in Taiwan textbooks. Add a FIX for 個子／個性 (ge4).

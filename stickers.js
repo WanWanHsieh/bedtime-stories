@@ -136,6 +136,16 @@ const STICKERS = {
   'frog-in-the-well': { name: '井底的青蛙', art: () => iFrog(-45, 0, 2.4) + iWell(80, 0, 1.3) },
   'little-lighthouse': { name: '小燈塔', art: () => afLighthouse(0, 0, 1.4, { beam: false }) },
   'ladybug-leaf-boat': { name: '瓢蟲莉拉', art: () => afLadybug(0, 0, 3.2) },
+  'gnat-and-bull': { name: '小蚊子', art: () => agGnat(0, 0, 5) },
+  'donkey-and-salt': { name: '驢子和鹽袋', art: () => donkey(0, 0, 2.2) + agSack(10, -38, 1.0) },
+  'wren-and-bear': { name: '小鷦鷯', art: () => agWren(0, 0, 5) },
+  'poor-brother-turnip': { name: '大蘿蔔', art: () => oTurnip(0, 20, 2.6) },
+  'happy-family': { name: '蝸牛寶貝', art: () => agSnail(0, 0, 2.8) },
+  'badger-and-kettle': { name: '狸貓茶壺', art: () => ahKettle(0, 6, 2.4, { legs: true }) },
+  'kind-man-and-swallow': { name: '小燕子', art: () => hSwallow(0, 10, 3.6) },
+  'turtle-shell-lines': { name: '小烏龜', art: () => turtle(0, 8, 3) + ahCracks(0, 8, 3) },
+  'hedgehog-leaf-bed': { name: '小刺蝟', art: () => hedgehog(0, 10, 3.2) },
+  'bear-bunny-kite': { name: '紅風箏', art: () => ahKite(0, -10, 2.6) },
   'fisherman-and-wife': { name: '魔法金魚', art: () => nFish(0, 0, 3) },
 };
 

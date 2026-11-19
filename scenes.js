@@ -554,4 +554,54 @@ ROOMS.push(
     items: ['duck', 'frog', 'fish', 'butterfly', 'bird', 'turtle'],
     slots: [[100, 110], [200, 115], [290, 120], [170, 215], [250, 235], [330, 218], [200, 285]],
   },
+  {
+    id: 'gnat-and-bull', story: 'gnat-and-bull', page: 0,
+    items: ['butterfly', 'bird', 'apple', 'ball', 'basket', 'hat'],
+    slots: [[50, 90], [200, 62], [350, 100], [40, 200], [360, 205], [60, 288], [340, 288]],
+  },
+  {
+    id: 'donkey-and-salt', story: 'donkey-and-salt', page: 0,
+    items: ['bird', 'butterfly', 'apple', 'carrot', 'bread', 'ball'],
+    slots: [[50, 70], [200, 62], [350, 90], [355, 205], [60, 175], [330, 288], [190, 290]],
+  },
+  {
+    id: 'wren-and-bear', story: 'wren-and-bear', page: 0,
+    items: ['butterfly', 'acorn', 'mushroom', 'flower', 'apple', 'ball'],
+    slots: [[40, 80], [110, 60], [365, 150], [40, 130], [330, 288], [195, 292], [375, 60]],
+  },
+  {
+    id: 'poor-brother-turnip', story: 'poor-brother-turnip', page: 1,
+    items: ['bird', 'butterfly', 'apple', 'carrot', 'cabbage', 'ball'],
+    slots: [[40, 60], [200, 40], [360, 60], [40, 150], [365, 150], [60, 290], [350, 290]],
+  },
+  {
+    id: 'happy-family', story: 'happy-family', page: 0,
+    items: ['butterfly', 'bird', 'apple', 'mushroom', 'ball', 'cookie'],
+    slots: [[60, 40], [200, 35], [340, 40], [90, 170], [310, 170], [40, 288], [360, 288]],
+  },
+  {
+    id: 'badger-and-kettle', story: 'badger-and-kettle', page: 0,
+    items: ['bird', 'butterfly', 'apple', 'mushroom', 'basket', 'ball'],
+    slots: [[150, 60], [260, 70], [350, 110], [350, 210], [40, 288], [190, 290], [330, 288]],
+  },
+  {
+    id: 'kind-man-and-swallow', story: 'kind-man-and-swallow', page: 0,
+    items: ['butterfly', 'apple', 'ball', 'basket', 'cat', 'hat'],
+    slots: [[60, 70], [190, 60], [330, 70], [60, 200], [190, 110], [330, 288], [190, 290]],
+  },
+  {
+    id: 'turtle-shell-lines', story: 'turtle-shell-lines', page: 0,
+    items: ['butterfly', 'flower', 'mushroom', 'apple', 'ball', 'bread'],
+    slots: [[40, 130], [200, 140], [365, 60], [355, 205], [250, 208], [40, 200], [300, 150]],
+  },
+  {
+    id: 'hedgehog-leaf-bed', story: 'hedgehog-leaf-bed', page: 0,
+    items: ['butterfly', 'bird', 'apple', 'mushroom', 'acorn', 'ball'],
+    slots: [[50, 60], [170, 60], [60, 150], [230, 170], [40, 288], [230, 290], [375, 288]],
+  },
+  {
+    id: 'bear-bunny-kite', story: 'bear-bunny-kite', page: 0,
+    items: ['butterfly', 'bird', 'apple', 'cookie', 'ball', 'cat'],
+    slots: [[50, 100], [200, 100], [350, 110], [225, 190], [365, 215], [200, 290], [375, 290]],
+  },
 );
