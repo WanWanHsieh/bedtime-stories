@@ -443,6 +443,7 @@ STORIES.push(
     zhTitle: '豆莢裡的五顆豌豆',
     category: 'andersen',
     release: '2027-01-29',
+    senses: { crack: '裂縫' },
     minutes: 6,
     cover: scene(`
       ${ground(245, C.grassDay)}

@@ -288,6 +288,7 @@ STORIES.push(
     zhTitle: '井底之蛙',
     category: 'folk',
     release: '2027-02-01',
+    senses: { well: '井' },
     minutes: 5,
     cover: scene(`
       ${afWellInside()}
@@ -358,6 +359,7 @@ STORIES.push(
     zhTitle: '小燈塔',
     category: 'sleepy',
     release: '2027-02-02',
+    senses: { row: '划' },
     minutes: 5,
     cover: scene(`
       ${sea(236, 1791)}${afIsland()}
