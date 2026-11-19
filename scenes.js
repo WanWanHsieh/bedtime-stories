@@ -504,4 +504,54 @@ ROOMS.push(
     items: ['flower', 'bird', 'butterfly', 'leaf', 'owl', 'house'],
     slots: [[60, 285], [200, 220], [120, 200], [200, 285], [300, 210], [340, 285], [40, 200]],
   },
+  {
+    id: 'hare-and-many-friends', story: 'hare-and-many-friends', page: 0,
+    items: ['carrot', 'apple', 'cabbage', 'bird', 'basket', 'butterfly'],
+    slots: [[40, 100], [360, 110], [120, 150], [290, 150], [60, 285], [200, 285], [330, 285]],
+  },
+  {
+    id: 'boy-and-filberts', story: 'boy-and-filberts', page: 0,
+    items: ['cup', 'bowl', 'spoon', 'bread', 'apple', 'plate'],
+    slots: [[345, 110], [345, 170], [45, 160], [255, 192], [60, 285], [190, 285], [330, 285]],
+  },
+  {
+    id: 'straw-coal-bean', story: 'straw-coal-bean', page: 0,
+    items: ['bird', 'butterfly', 'leaf', 'flower', 'mushroom', 'acorn'],
+    slots: [[50, 100], [140, 70], [215, 125], [280, 170], [60, 285], [170, 288], [250, 288]],
+  },
+  {
+    id: 'three-feathers', story: 'three-feathers', page: 0,
+    items: ['key', 'bell', 'book', 'bird', 'butterfly', 'apple'],
+    slots: [[40, 120], [360, 120], [35, 200], [365, 200], [60, 288], [200, 290], [340, 288]],
+  },
+  {
+    id: 'five-peas-in-a-pod', story: 'five-peas-in-a-pod', page: 0,
+    items: ['butterfly', 'bird', 'cookie', 'apple', 'carrot', 'cabbage'],
+    slots: [[40, 110], [120, 135], [200, 105], [280, 135], [360, 110], [40, 285], [360, 285]],
+  },
+  {
+    id: 'chipmunk-stripes', story: 'chipmunk-stripes', page: 0,
+    items: ['acorn', 'leaf', 'mushroom', 'bird', 'butterfly', 'flower'],
+    slots: [[40, 100], [150, 112], [330, 115], [60, 288], [150, 290], [250, 290], [340, 288]],
+  },
+  {
+    id: 'magic-pear-tree', story: 'magic-pear-tree', page: 0,
+    items: ['apple', 'orange', 'banana', 'basket', 'bread', 'cake'],
+    slots: [[40, 110], [210, 115], [360, 115], [60, 288], [150, 290], [250, 290], [340, 288]],
+  },
+  {
+    id: 'frog-in-the-well', story: 'frog-in-the-well', page: 5,
+    items: ['bird', 'butterfly', 'boat', 'fish', 'flower', 'leaf'],
+    slots: [[40, 140], [130, 145], [210, 150], [270, 110], [60, 205], [170, 208], [60, 288]],
+  },
+  {
+    id: 'little-lighthouse', story: 'little-lighthouse', page: 0,
+    items: ['boat', 'fish', 'whale', 'shell', 'bird', 'turtle'],
+    slots: [[245, 115], [330, 150], [205, 175], [235, 258], [315, 285], [368, 248], [190, 290]],
+  },
+  {
+    id: 'ladybug-leaf-boat', story: 'ladybug-leaf-boat', page: 0,
+    items: ['duck', 'frog', 'fish', 'butterfly', 'bird', 'turtle'],
+    slots: [[100, 110], [200, 115], [290, 120], [170, 215], [250, 235], [330, 218], [200, 285]],
+  },
 );

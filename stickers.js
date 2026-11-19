@@ -126,6 +126,16 @@ const STICKERS = {
   'stone-in-road': { name: '推石頭的女孩', art: () => adFarmGirl(0, 0, 1.8, { arms: 'out' }) },
   'little-penguin-night': { name: '小企鵝平哥', art: () => adPenguin(0, 0, 2.6, { baby: true }) },
   'sun-and-moon-swap': { name: '太陽和月亮', art: () => adSun(-50, -60, 40) + adMoon(50, -60, 36, 'smile') },
+  'hare-and-many-friends': { name: '小野兔', art: () => aeHare(0, 0, 1.7) },
+  'boy-and-filberts': { name: '堅果罐', art: () => aeBoy(-40, 0, 1.9, { arms: 'up' }) + aeNutJar(40, 0, 1.9) },
+  'straw-coal-bean': { name: '稻草煤炭豆子', art: () => aeStraw(-60, 0, 1.6) + aeCoal(0, 0, 2.2) + aeBean(60, 0, 2.2) },
+  'three-feathers': { name: '大青蛙和羽毛', art: () => aeFeather(-50, 0, 1.8, -10) + iFrog(30, 0, 2.2) },
+  'five-peas-in-a-pod': { name: '豆莢裡的豌豆', art: () => aePod(0, 0, 1.5) },
+  'chipmunk-stripes': { name: '花栗鼠', art: () => afChipmunk(0, 0, 2.8, { stripes: true }) },
+  'magic-pear-tree': { name: '金黃的梨子', art: () => afPear(0, 0, 3.2, '#e8c84a') },
+  'frog-in-the-well': { name: '井底的青蛙', art: () => iFrog(-45, 0, 2.4) + iWell(80, 0, 1.3) },
+  'little-lighthouse': { name: '小燈塔', art: () => afLighthouse(0, 0, 1.4, { beam: false }) },
+  'ladybug-leaf-boat': { name: '瓢蟲莉拉', art: () => afLadybug(0, 0, 3.2) },
   'fisherman-and-wife': { name: '魔法金魚', art: () => nFish(0, 0, 3) },
 };
 

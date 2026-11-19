@@ -19,6 +19,7 @@ const FIX = {
   音樂: 'yin1 yue4', 不著: 'bu4 zhao2', 著急: 'zhao2 ji2', 好覺: 'hao3 jiao4', 暖和: 'nuan3 huo0',
   長得: 'zhang3 de0', 越長: 'yue4 zhang3', 快地: 'kuai4 de0', 心地: 'xin1 de0', 直地: 'zhi2 de0',
   滴答: 'di1 da1', 嗚地: 'wu1 de0',
+  長呀長: 'zhang3 ya0 zhang3', 裂縫: 'lie4 feng4', 倒上: 'dao4 shang4', 倒水: 'dao4 shui3',
   // Taiwan textbooks read these with full tones where mainland pinyin uses the neutral tone.
   狐狸: 'hu2 li2', 哈欠: 'ha1 qian4', 呵欠: 'he1 qian4', 尾巴: 'wei3 ba1', 意思: 'yi4 si1',
   漂亮: 'piao4 liang4', 蘑菇: 'mo2 gu1', 各處: 'ge4 chu4', 傍晚: 'bang1 wan3',

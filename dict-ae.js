@@ -1,0 +1,72 @@
+// Words for daily stories batches ae and af.
+Object.assign(DICT, {
+  // The Hare and Her Many Friends
+  closer: ['ˈklosɚ', '更近的'],
+  sit: ['sɪt', '坐'],
+  stays: ['stez', '停留；留下（stay 的第三人稱單數）'],
+  // The Boy and the Nut Jar
+  jar: ['dʒɑr', '罐子'],
+  nuts: ['nʌts', '堅果（複數）'],
+  smell: ['smɛl', '聞起來；氣味'],
+  handful: ['ˈhændˌfʊl', '一把'],
+  fist: ['fɪst', '拳頭'],
+  // The Straw, the Coal and the Bean
+  coal: ['kol', '煤炭'],
+  bean: ['bin', '豆子'],
+  brook: ['brʊk', '小溪'],
+  halfway: ['ˈhæfˈwe', '走到一半；中途'],
+  bank: ['bæŋk', '岸邊'],
+  split: ['splɪt', '裂開'],
+  thread: ['θrɛd', '線'],
+  // The Three Feathers
+  carpet: ['ˈkɑrpɪt', '地毯'],
+  carpets: ['ˈkɑrpɪts', '地毯（複數）'],
+  east: ['ist', '東邊'],
+  west: ['wɛst', '西邊'],
+  "tom's": ['tɑmz', '湯姆的'],
+  fair: ['fɛr', '公平的'],
+  lady: ['ˈledi', '小姐；女士'],
+  sparkles: ['ˈspɑrklz', '閃亮的光（複數）'],
+  kingdom: ['ˈkɪŋdəm', '王國'],
+  kindness: ['ˈkaɪndnɪs', '善良'],
+  // Five Peas in a Pod
+  peas: ['piz', '豌豆（複數）'],
+  pod: ['pɑd', '豆莢'],
+  shooter: ['ˈʃutɚ', '吹管；發射器'],
+  attic: ['ˈætɪk', '閣樓'],
+  // Why the Chipmunk Has Stripes
+  chipmunk: ['ˈtʃɪpˌmʌŋk', '花栗鼠'],
+  chipmunks: ['ˈtʃɪpˌmʌŋks', '花栗鼠（複數）'],
+  stripes: ['straɪps', '條紋（複數）'],
+  brag: ['bræg', '吹牛'],
+  backs: ['bæks', '背（back 的複數）'],
+  brushed: ['brʌʃt', '輕輕擦過（brush 的過去式）'],
+  lines: ['laɪnz', '線條（複數）'],
+  // The Magic Pear Tree
+  pear: ['pɛr', '梨子'],
+  pears: ['pɛrz', '梨子（複數）'],
+  seller: ['ˈsɛlɚ', '賣東西的人'],
+  cart: ['kɑrt', '推車'],
+  pay: ['pe', '付錢'],
+  sweetest: ['ˈswitɪst', '最甜的'],
+  faded: ['ˈfedɪd', '慢慢消失（fade 的過去式）'],
+  // The Frog in the Well
+  wells: ['wɛlz', '井（複數）'],
+  pool: ['pul', '水池'],
+  proudly: ['ˈpraʊdli', '驕傲的'],
+  vine: ['vaɪn', '藤蔓'],
+  // The Little Lighthouse
+  lighthouse: ['ˈlaɪtˌhaʊs', '燈塔'],
+  fog: ['fɔg', '霧'],
+  beam: ['bim', '光束'],
+  toward: ['tɔrd', '朝著'],
+  winked: ['wɪŋkt', '眨眼（wink 的過去式）'],
+  // Lila and the Leaf Boat
+  ladybug: ['ˈledɪˌbʌg', '瓢蟲'],
+  lila: ['ˈlaɪlə', '莉拉（瓢蟲的名字）'],
+  "lila's": ['ˈlaɪləz', '莉拉的'],
+  paddled: ['ˈpædld', '划水（paddle 的過去式）'],
+  breeze: ['briz', '微風'],
+  warmed: ['wɔrmd', '使溫暖（warm 的過去式）'],
+  which: ['hwɪtʃ', '哪一個'],
+});
