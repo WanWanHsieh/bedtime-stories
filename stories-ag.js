@@ -317,7 +317,7 @@ STORIES.push(
     zhTitle: '窮弟弟的大蘿蔔',
     category: 'grimm',
     release: '2027-02-07',
-    senses: { turnip: '蘿蔔', gold: '黃金；金幣', gets: '得到；換到', get: '得到', giant: '巨大的', took: '帶（去）', as: '和…一樣（as…as）' },
+    senses: { turnip: '蘿蔔', gold: '黃金；金幣', gets: '得到；換到', get: '得到', giant: '巨大的', took: '帶（去）', as: '和…一樣（as…as）', alone: '獨自' },
     minutes: 6,
     cover: scene(`
       ${ground(245, C.grassDay)}

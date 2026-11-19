@@ -132,7 +132,7 @@ STORIES.push(
     zhTitle: '狸貓和茶壺',
     category: 'folk',
     release: '2027-02-09',
-    senses: { thing: '小東西（poor thing 可憐的小傢伙）', set: '放（set free 是放走）', turn: '變成', show: '表演', took: '帶（去）', played: '打（鼓）', tossed: '丟', cried: '叫', stayed: '留下', one: '一；One day 是「有一天」' },
+    senses: { thing: '小東西（poor thing 可憐的小傢伙）', set: '放（set free 是放走）', turn: '變成', show: '表演', took: '帶（去）', played: '打（鼓）', tossed: '丟', cried: '叫', stayed: '留下', poor: '可憐的', one: '一；One day 是「有一天」' },
     minutes: 6,
     cover: scene(`
       ${ground(248, C.grassDay)}
@@ -209,7 +209,7 @@ STORIES.push(
     zhTitle: '好心人和小燕子',
     category: 'folk',
     release: '2027-02-10',
-    senses: { rice: '米', ground: '地面', hurt: '受傷', turned: '變成（turn 的過去式）', called: '大聲叫', dropped: '丟下', as: '和…一樣（as…as）', by: '在…旁邊', one: '一；One day 是「有一天」' },
+    senses: { rice: '米', ground: '地面', hurt: '受傷', turned: '變成（turn 的過去式）', called: '大聲叫', dropped: '丟下', as: '和…一樣（as…as）', by: '在…旁邊', cut: '切開', one: '一；One day 是「有一天」' },
     minutes: 6,
     cover: scene(`
       ${ground(248, C.grassDay)}${adHut(110, 262, 1.5)}
@@ -354,7 +354,7 @@ STORIES.push(
     zhTitle: '刺蝟的落葉床',
     category: 'sleepy',
     release: '2027-02-12',
-    senses: { grew: '變得（grew cold）', picked: '撿', keep: '讓…保持', took: '做（took a deep breath 深吸一口氣）', sweet: '甜美的（sweet dreams 好夢）', one: '一（one by one 一個接一個）', by: '接著（one by one）' },
+    senses: { grew: '變得（grew cold）', picked: '撿', keep: '讓…保持', took: '做（took a deep breath 深吸一口氣）', sweet: '甜美的（sweet dreams 好夢）', one: '一（one by one 一個接一個）', by: '經過；一個接一個（came by、one by one）' },
     minutes: 5,
     cover: scene(`
       ${ground(250, '#a8873a')}${fAutumnTree(70, 262, 1.2)}

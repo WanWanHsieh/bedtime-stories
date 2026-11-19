@@ -68,7 +68,7 @@ const DICT = {
   shines: ['ʃaɪnz', '發光；閃耀'],
   showed: ['ʃod', '指引；給…看（show 的過去式）'],
   sky: ['skaɪ', '天空'],
-  so: ['so', '所以'],
+  so: ['so', '所以；好、非常（so big 好大）'],
   softly: ['ˈsɔftlɪ', '輕輕地'],
   star: ['stɑr', '星星'],
   stars: ['stɑrz', '星星（複數）'],
