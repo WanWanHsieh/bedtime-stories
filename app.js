@@ -450,6 +450,14 @@ function updateTreasure() {
   const n = words.filter((w) => state.found.has(w)).length;
   box.classList.toggle('done', n === words.length);
   $('treasure-n').textContent = n === words.length ? `${n} / ${words.length} ✓` : `${n} / ${words.length}`;
+  renderTreasureList();
+}
+
+// The list of found words (not found = ？) is kept in sync, so it is current even while it is open.
+function renderTreasureList() {
+  const words = KEYWORDS[state.story.id] || [];
+  $('treasure-list').innerHTML = words.map((w) =>
+    `<span class="${state.found.has(w) ? 'got' : ''}">${state.found.has(w) ? w : '？'}</span>`).join('');
 }
 
 // Little sounds made in the browser (no audio files): a ding for each treasure, a short tune
@@ -497,6 +505,7 @@ function collect(span) {
   if (state.found.has(key)) return;
   state.found.add(key);
   learnWord(key, state.story);
+  renderTreasureList(); // show the new word at once if the list is open
   ding();
   if (!$('treasure').hidden) flyGem(span);
   $('en').querySelectorAll('.w.treasure').forEach((w) => {
@@ -533,9 +542,7 @@ function collect(span) {
 }
 $('treasure-toast').onclick = () => ($('treasure-toast').hidden = true);
 $('treasure').onclick = () => {
-  const words = KEYWORDS[state.story.id] || [];
-  $('treasure-list').innerHTML = words.map((w) =>
-    `<span class="${state.found.has(w) ? 'got' : ''}">${state.found.has(w) ? w : '？'}</span>`).join('');
+  renderTreasureList();
   $('treasure-list').hidden = !$('treasure-list').hidden;
 };
 
