@@ -977,6 +977,7 @@ function route() {
   $('review').hidden = true;
   $('match').hidden = true;
   $('spell').hidden = true;
+  $('listen').hidden = true;
   $('level-pop').hidden = true;
   $('home-task').hidden = true;
   $('treasure-toast').hidden = true;
@@ -1715,7 +1716,7 @@ $('zh-voice').onchange = () => { save('zhVoice', $('zh-voice').value); loadPace(
 
 document.addEventListener('keydown', (e) => {
   if ($('reader').hidden || e.target.tagName === 'SELECT') return;
-  const overlays = ['warm', 'review', 'all', 'the-end', 'stk-pop', 'match', 'spell', 'home-task', 'sheet', 'level-pop'];
+  const overlays = ['warm', 'review', 'all', 'the-end', 'stk-pop', 'match', 'spell', 'listen', 'home-task', 'sheet', 'level-pop'];
   if (overlays.some((id) => !$(id).hidden)) return;
   if (e.key === 'ArrowRight') go(1);
   else if (e.key === 'ArrowLeft') go(-1);
@@ -1983,10 +1984,145 @@ $('spell-body').onclick = (e) => {
 $('spell-close').onclick = closeSpell;
 $('spell-btn').onclick = openSpell;
 
+// ---------- Listen and pick the word (word chest) ----------
+// Hear a word and pick its spelling from three English cards (reading practice; the warm-up
+// already does sound → meaning). A right pick shows KK, the meaning with 注音 and reads the
+// story sentence. A wrong card just dims, with no penalty. Practice only: `learned` is not changed.
+const LISTEN_ROUNDS = 5;
+const listen = { list: [], i: 0, right: 0, picked: [], solved: false, gift: '' };
+
+function openListen() {
+  const words = chestWords();
+  if (words.length < 3) return;
+  const mainOf = (w) => meaningText(w, storyOf(learned[w].story));
+  // Words without ⭐ first, then the rest.
+  const notYet = (w) => learned[w].stage < REVIEW_GAPS.length;
+  const order = [...shuffle(words.filter(notYet)), ...shuffle(words.filter((w) => !notYet(w)))];
+  listen.list = order.slice(0, LISTEN_ROUNDS).map((w) => {
+    // Two other words that do not mean the same; a tiny chest falls back to any others.
+    const others = shuffle(words.filter((x) => x !== w));
+    const pick = others.filter((x) => mainOf(x) !== mainOf(w)).slice(0, 2);
+    for (const x of others) if (pick.length < 2 && !pick.includes(x)) pick.push(x);
+    return { w, options: shuffle([w, ...pick]), missed: false };
+  });
+  listen.i = 0;
+  listen.right = 0;
+  listen.gift = '';
+  $('listen').hidden = false;
+  startListenWord();
+}
+
+function startListenWord() {
+  listen.picked = [];
+  listen.solved = false;
+  renderListen();
+  const q = listen.list[listen.i];
+  if (q) sayWord(q.w);
+}
+
+const listenExample = (w) => {
+  const story = storyOf(learned[w].story);
+  return story.pages ? exampleOf(story, w) : '';
+};
+
+// The word, then the story sentence it comes from.
+function sayWordAndLine(w, line) {
+  if (!synth) return;
+  stop();
+  synth.speak(makeUtterance(w, 0.6));
+  if (line) synth.speak(makeUtterance(line, Number($('rate').value)));
+}
+
+function renderListen(feedback = '') {
+  const q = listen.list[listen.i];
+  $('listen-step').textContent = q ? `聽音選字 ${listen.i + 1} / ${listen.list.length}` : '';
+  const body = $('listen-body');
+  if (!q) {
+    const n = listen.right;
+    const all = n === listen.list.length;
+    body.innerHTML = `
+      <div class="warm-done">${all ? '🏆' : '👂'}</div>
+      <h2 class="warm-title">聽音選字完成！</h2>
+      <p class="warm-sub">第一次就選對 ${n} / ${listen.list.length} 個字。${all ? '耳朵好靈，好厲害！' : '多聽幾次會越來越熟喔！'}</p>
+      ${listen.gift}
+      <div class="warm-actions"><button class="pill" data-again>再玩一次</button><button class="pill" data-close>好</button></div>`;
+    fitStickers(body);
+    return;
+  }
+  const cards = q.options.map((o) => {
+    const cls = listen.solved && o === q.w ? ' right' : listen.picked.includes(o) ? ' wrong' : listen.solved ? ' off' : '';
+    const off = listen.solved || listen.picked.includes(o);
+    return `<button class="listen-opt${cls}" data-opt="${o}"${off ? ' disabled' : ''}>${o}</button>`;
+  }).join('');
+  let reveal = '';
+  if (listen.solved) {
+    const story = storyOf(learned[q.w].story);
+    const [kk, full = ''] = wordInfo(q.w, story);
+    const icon = homeOf(q.w)?.icon;
+    const ex = listenExample(q.w);
+    reveal = `<div class="listen-reveal">
+        <div class="listen-kk">${kk ? `[${kk}]` : ''}</div>
+        <div class="listen-zh">${icon ? `<span class="listen-icon">${icon}</span>` : ''}<span class="bpmf">${zhHtml(meaningText(q.w, story), full)}</span></div>
+        ${ex ? `<button class="warm-ex" data-line="${escapeHtml(ex)}">
+          <span class="warm-ex-label">${speakerIcon}〈${escapeHtml(story.zhTitle)}〉裡的句子</span>
+          <span>${escapeHtml(ex).replace(wordRe(q.w), (m) => `<b>${m}</b>`)}</span>
+        </button>` : ''}
+      </div>
+      <div class="warm-actions"><button class="pill" data-next>${listen.i + 1 === listen.list.length ? '完成' : '下一題'}</button></div>`;
+  }
+  body.innerHTML = `
+    <h2 class="warm-title">${listen.solved ? (q.missed ? '找到了！' : '一次就選對！🎉') : '聽聽看，是哪一個字？'}</h2>
+    <button class="warm-say big" data-say="${q.w}" aria-label="再聽一次">${speakerIcon}</button>
+    <div class="listen-opts">${cards}</div>
+    <p class="warm-feedback listen-feedback">${feedback}</p>
+    ${reveal}`;
+}
+
+function closeListen() {
+  $('listen').hidden = true;
+  stop();
+  if (!$('games').hidden) renderGames();
+}
+
+$('listen-body').onclick = (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.say) return sayWord(b.dataset.say);
+  if (b.dataset.line) return sayLine(b.dataset.line);
+  if ('close' in b.dataset) return closeListen();
+  if ('again' in b.dataset) return openListen();
+  const q = listen.list[listen.i];
+  if (!q) return;
+  if ('next' in b.dataset) {
+    listen.i++;
+    if (listen.i === listen.list.length) {
+      listen.gift = giveGift('listen');
+      fanfare();
+    }
+    return startListenWord();
+  }
+  if (!b.dataset.opt || listen.solved) return;
+  const o = b.dataset.opt;
+  if (o === q.w) {
+    listen.solved = true;
+    if (!q.missed) listen.right++;
+    tone(784, 0, 0.25, 0.12);
+    renderListen();
+    sayWordAndLine(q.w, listenExample(q.w));
+  } else {
+    q.missed = true;
+    listen.picked.push(o);
+    renderListen('再聽一次看看 👂');
+    sayWord(q.w);
+  }
+};
+$('listen-close').onclick = closeListen;
+$('listen-btn').onclick = openListen;
+
 // ---------- Game area and little story pictures ----------
-// 找找看, 對對碰 and 拼字 live in one place. Each game, the first time it is finished each day,
+// 找找看, 對對碰, 拼字 and 聽音選字 live in one place. Each game, the first time it is finished each day,
 // gives a surprise: a little picture from a story (MINIS in minis.js), kept in a collection.
-const GAMES = ['find', 'match', 'spell'];
+const GAMES = ['find', 'match', 'spell', 'listen'];
 let minis = [];
 try { minis = JSON.parse(load('minis', '[]')) || []; } catch {}
 let gifts = {};
@@ -2032,6 +2168,10 @@ function renderGames() {
   $('spell-btn').disabled = !canSpell;
   $('spell-btn').classList.toggle('hot', canSpell && !giftsToday().includes('spell'));
   $('spell-btn').innerHTML = gameCard('🔤', '拼字小遊戲', canSpell ? '聽發音，把字母排成單字' : '單字寶箱有 3 個短單字就能玩', 'spell', canSpell);
+  const canListen = words.length >= 3;
+  $('listen-btn').disabled = !canListen;
+  $('listen-btn').classList.toggle('hot', canListen && !giftsToday().includes('listen'));
+  $('listen-btn').innerHTML = gameCard('👂', '聽音選字', canListen ? '聽發音，選出正確的英文單字' : '單字寶箱有 3 個單字就能玩', 'listen', canListen);
   const list = MINIS.filter(miniStory);
   const got = list.filter((m) => minis.includes(m.id));
   $('games-count').textContent = `小插圖 ${got.length} / ${list.length}`;
