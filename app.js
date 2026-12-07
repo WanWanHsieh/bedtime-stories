@@ -82,7 +82,35 @@ function bookHtml(s) {
     </button>`;
 }
 
-// The shelf is grouped by category, with chips on top to show one category or all.
+const SPINE_COLORS = {
+  all: '#ffd95a', stars: '#f2c14e', friends: '#7fb77e', sleepy: '#9b8fd6', grimm: '#e0875a',
+  andersen: '#6fb3c8', perrault: '#e38fae', aesop: '#c9a46a', folk: '#7d9be0',
+};
+// Extra height on top of what the name needs, so the row of books is uneven like a real shelf.
+const SPINE_HEIGHTS = [14, 2, 10, 0, 16, 6, 4, 12, 8];
+
+// Hero: the cottage window pulses when a story came out in the last 3 days, and the
+// "continue" button reopens the story the child left part-way through.
+function lastRead() {
+  try { return JSON.parse(load('last', 'null')); } catch { return null; }
+}
+function renderHero(stories) {
+  $('hero-window').classList.toggle('glow', stories.some((s) => s.release && daysSince(s.release) <= 2));
+  const last = lastRead();
+  const story = last && stories.find((s) => s.id === last.id);
+  const ok = story && last.page > 0 && last.page < story.pages.length;
+  $('continue-btn').hidden = !ok;
+  if (ok) $('continue-btn').textContent = `▶ 繼續聽〈${story.zhTitle}〉第 ${last.page + 1} 頁`;
+}
+let resumePage = null;
+$('continue-btn').onclick = () => {
+  const last = lastRead();
+  if (!last) return;
+  resumePage = last.page;
+  location.hash = `#${last.id}`;
+};
+
+// The shelf is grouped by category, with spines on top to show one category or all.
 function renderShelf() {
   const stories = available();
   const groups = CATEGORIES
@@ -90,9 +118,11 @@ function renderShelf() {
     .filter((g) => g.stories.length);
   let cat = load('cat', 'all');
   if (!groups.some((g) => g.id === cat)) cat = 'all';
-  const chip = (id, name, n) =>
-    `<button class="chip${id === cat ? ' on' : ''}" data-cat="${id}" aria-pressed="${id === cat}">${name}<span>${n}</span></button>`;
-  $('cats').innerHTML = chip('all', '全部', stories.length) + groups.map((g) => chip(g.id, g.name, g.stories.length)).join('');
+  // Each category is a book spine standing on a shelf; heights vary so the row looks like real books.
+  const spine = (id, name, n, i) =>
+    `<button class="chip spine${id === cat ? ' on' : ''}" data-cat="${id}" aria-pressed="${id === cat}" style="--spine:${SPINE_COLORS[id] || SPINE_COLORS.all};--h:${name.length * 19 + 52 + SPINE_HEIGHTS[i % SPINE_HEIGHTS.length]}px"><b>${name}</b><span>${n}</span></button>`;
+  $('cats').innerHTML = spine('all', '全部', stories.length, 0) + groups.map((g, i) => spine(g.id, g.name, g.stories.length, i + 1)).join('');
+  renderHero(stories);
   // Stories released in the last week also get their own row at the top, newest first.
   const latest = stories
     .filter((s) => s.release && daysSince(s.release) < 7)
@@ -123,8 +153,15 @@ $('books').onclick = (e) => {
   if (b) location.hash = `#${b.dataset.id}`;
 };
 // The chips get their backdrop only when pinned (the spot above them has scrolled away).
+// Pinned spines lie down and get shorter; a bottom margin makes up the difference so the
+// stories below don't jump up.
+let catsHeight = 0;
 function updateStuck() {
-  $('cats-bar').classList.toggle('stuck', $('cats-sentinel').getBoundingClientRect().top < 0);
+  const bar = $('cats-bar');
+  const stuck = $('cats-sentinel').getBoundingClientRect().top < 0;
+  if (!stuck) catsHeight = bar.offsetHeight;
+  bar.classList.toggle('stuck', stuck);
+  bar.style.marginBottom = stuck && catsHeight ? `${Math.max(0, catsHeight - bar.offsetHeight)}px` : '';
 }
 window.addEventListener('scroll', updateStuck, { passive: true });
 // A reload or returning from a story can restore the scroll position without a scroll event.
@@ -970,6 +1007,7 @@ function route() {
   stop();
   const m = location.hash.match(/^#([\w-]+)$/);
   const story = m && available().find((s) => s.id === m[1]);
+  if (!story) resumePage = null;
   $('the-end').hidden = true;
   $('all').hidden = true;
   $('stk-pop').hidden = true;
@@ -989,7 +1027,8 @@ function route() {
   $('games').hidden = !games;
   if (story) {
     state.story = story;
-    state.page = 0;
+    state.page = resumePage !== null && resumePage < story.pages.length ? resumePage : 0;
+    resumePage = null;
     state.found = new Set();
     $('treasure-list').hidden = true;
     $('shelf').hidden = true;
@@ -1020,6 +1059,8 @@ function route() {
 function renderPage() {
   const { story, page } = state;
   state.resume = null;
+  // Just peeking at page 1 of another story must not wipe out the place in the one left part-way.
+  if (page > 0 || lastRead()?.id === story.id) save('last', JSON.stringify({ id: story.id, page }));
   const p = story.pages[page];
   $('art').innerHTML = p.art;
   renderDots();
@@ -1452,6 +1493,7 @@ function pageDone(token) {
     setTimeout(() => {
       if (token !== state.token) return;
       $('end-sticker').innerHTML = `${stickerPic(story, true)}<p class="${gained ? 'stk-new' : ''}">${stickerNews(story, before)}</p>`;
+      save('last', 'null'); // finished: nothing to continue
       recent = [story.id, ...recent.filter((id) => id !== story.id)].slice(0, 5);
       save('recent', JSON.stringify(recent));
       const place = ROOMS.find((r) => r.story === story.id);
