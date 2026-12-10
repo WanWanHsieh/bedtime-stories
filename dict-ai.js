@@ -1,0 +1,22 @@
+// Words for daily stories batch ai.
+Object.assign(DICT, {
+  // The Crab and Its Mother
+  crab: ['kræb', '螃蟹'],
+  crabs: ['kræbz', '螃蟹（複數）'],
+  sideways: ['ˈsaɪdˌwez', '橫著；往旁邊'],
+  // The Two Goats
+  log: ['lɔg', '木頭；圓木'],
+  // Fox's Leaf Umbrella
+  shaking: ['ˈʃekɪŋ', '發抖'],
+  low: ['lo', '低的'],
+  "fox's": ['ˈfɑksɪz', '狐狸的'],
+  "mouse's": ['ˈmaʊsɪz', '老鼠的'],
+  sharing: ['ˈʃɛrɪŋ', '分享'],
+  fun: ['fʌn', '好玩的；有趣'],
+  // A Cake for Bear
+  mixed: ['mɪkst', '攪拌；混合（mix 的過去式）'],
+  surprise: ['sɚˈpraɪz', '驚喜'],
+  // The Snowman Who Wanted to See the Stars
+  yard: ['jɑrd', '院子'],
+  "snowman's": ['ˈsnoˌmænz', '雪人的'],
+});

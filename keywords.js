@@ -147,4 +147,9 @@ const KEYWORDS = {
   'hedgehog-leaf-bed': ['hedgehog', 'cold', 'leaves', 'blanket', 'heap'],
   'bear-bunny-kite': ['kite', 'hill', 'wind', 'string', 'tree'],
   'fisherman-and-wife': ['fisherman', 'fish', 'wish', 'castle', 'magic'],
+  'crab-and-mother': ['crab', 'sea', 'sand', 'sideways', 'straight'],
+  'two-goats-log': ['goat', 'river', 'log', 'horns', 'turns'],
+  'fox-leaf-umbrella': ['rain', 'leaf', 'wet', 'branch', 'rainbow'],
+  'bear-birthday-cake': ['birthday', 'cake', 'berries', 'flour', 'oven'],
+  'snowman-sees-stars': ['snowman', 'nose', 'hat', 'sky', 'stars'],
 };

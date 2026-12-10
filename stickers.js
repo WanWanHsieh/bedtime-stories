@@ -147,6 +147,11 @@ const STICKERS = {
   'hedgehog-leaf-bed': { name: '小刺蝟', art: () => hedgehog(0, 10, 3.2) },
   'bear-bunny-kite': { name: '紅風箏', art: () => ahKite(0, -10, 2.6) },
   'fisherman-and-wife': { name: '魔法金魚', art: () => nFish(0, 0, 3) },
+  'crab-and-mother': { name: '小螃蟹', art: () => aiCrab(0, 20, 3) },
+  'two-goats-log': { name: '棕色山羊', art: () => kGoat(0, 34, 2.4, { fur: '#b9875a', dark: '#8a6038' }) },
+  'fox-leaf-umbrella': { name: '撐葉子的狐狸', art: () => aiLeafUmbrella(0, 70, 1.6) + fox(0, 70, 1.4) },
+  'bear-birthday-cake': { name: '生日蛋糕', art: () => aiBirthdayCake(0, 40, 2.4) },
+  'snowman-sees-stars': { name: '笑咪咪的雪人', art: () => aiSnowman(0, 70, 1.5, { smile: 'big' }) },
 };
 
 // Milestone badges for the number of full-colour stickers.
