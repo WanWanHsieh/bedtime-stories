@@ -307,3 +307,247 @@ STORIES.push(
     ],
   },
 );
+
+// Second half of batch ai (Feb 19-23, 2027).
+// Whose feather?
+function aiBlueFeather(x, y, s = 1, rot = 0) {
+  return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})"><path d="M0,0 Q-12,-24 0,-52 Q12,-24 0,0 Z" fill="#5aa6e8" stroke="#3a7ac0" stroke-width="1.2"/>
+    <path d="M0,4 V-48" stroke="#2a5a9a" stroke-width="1.8"/><path d="M0,-12 l-7,-8 M0,-22 l-8,-9 M0,-32 l-6,-8 M0,-12 l7,-8 M0,-22 l8,-9 M0,-32 l6,-8" stroke="#9fd0f2" stroke-width="1"/></g>`;
+}
+function aiNest(x, y, s = 1) {
+  return wrap(x, y, s, false, `<path d="M-30,-10 Q0,14 30,-10 Q26,6 0,8 Q-26,6 -30,-10 Z" fill="#9a6a3a"/>
+    <path d="M-28,-8 q10,6 20,2 M-6,-2 q12,6 26,-6 M-24,0 q14,4 30,-2" stroke="#6a4426" stroke-width="2" fill="none"/>`);
+}
+
+// Owl and the noisy grasshopper.
+function aiHollow(x, y, s = 1) {
+  return wrap(x, y, s, false, `<rect x="-26" y="-180" width="52" height="180" fill="#6a4a32"/><ellipse cx="0" cy="-110" rx="16" ry="22" fill="#2a1e1a"/>
+    <path d="M-26,-180 Q-70,-200 -60,-240 Q-10,-270 0,-230 Q20,-280 60,-240 Q80,-200 26,-180 Z" fill="${C.treeDay}"/>`);
+}
+function aiNotes(x, y, s = 1) {
+  return wrap(x, y, s, false, `<path d="M0,0 v-22 l12,-4 v20" stroke="#fff" stroke-width="2.4" fill="none"/><circle cx="-3" cy="0" r="4" fill="#fff"/><circle cx="9" cy="-6" r="4" fill="#fff"/>
+    <path d="M26,-30 v-18" stroke="#fff" stroke-width="2.4"/><circle cx="23" cy="-30" r="4" fill="#fff"/>`);
+}
+
+// Little Whale and the moon in the sea.
+function aiMoonPieces(x, y) {
+  return [[-40, 0, 14], [-8, 8, 18], [26, -2, 12], [48, 10, 9], [-30, 16, 10]].map(([a, b, w]) => `<ellipse cx="${x + a}" cy="${y + b}" rx="${w}" ry="3.5" fill="${C.moon}" opacity=".6"/>`).join('');
+}
+function aiSplash(x, y, s = 1) {
+  return wrap(x, y, s, false, '<path d="M-30,0 q-6,-24 6,-34 M-10,-4 q-4,-30 8,-44 M12,-4 q6,-30 -4,-44 M30,0 q8,-24 -6,-34" stroke="#d9efff" stroke-width="4" fill="none" stroke-linecap="round"/>');
+}
+
+// The rolling apple.
+function aiSlope() {
+  return `<path d="M-10,300 V120 Q120,130 260,220 Q320,252 410,250 V300 Z" fill="${C.grassDay}"/>`;
+}
+function aiRollLines(x, y) {
+  return `<path d="M${x - 40},${y - 10} h-20 M${x - 36},${y} h-26 M${x - 40},${y + 10} h-18" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>`;
+}
+
+// Bunny's carrot garden.
+function aiSprout(x, y, s = 1, big = false) {
+  return wrap(x, y, s, false, big
+    ? '<path d="M0,0 l-10,-24 M0,0 l0,-30 M0,0 l10,-24" stroke="#4fa04a" stroke-width="4" stroke-linecap="round"/><path d="M-8,0 h16 l-8,8 z" fill="#f08a2c"/>'
+    : '<path d="M0,0 v-10" stroke="#4fa04a" stroke-width="2.4"/><ellipse cx="-5" cy="-12" rx="5" ry="2.6" fill="#6cc46a"/><ellipse cx="5" cy="-12" rx="5" ry="2.6" fill="#6cc46a"/>');
+}
+function aiCan(x, y, s = 1, { water = false } = {}) {
+  return wrap(x, y, s, false, `<rect x="-14" y="-24" width="28" height="24" rx="4" fill="#5aa6e8"/><path d="M14,-18 L32,-30" stroke="#5aa6e8" stroke-width="5" stroke-linecap="round"/>
+    <path d="M-14,-18 q-12,0 -10,10" stroke="#3a7ac0" stroke-width="3" fill="none"/>
+    ${water ? '<path d="M34,-28 l8,14 M38,-30 l12,10 M32,-26 l2,16" stroke="#9fd0f2" stroke-width="2" stroke-linecap="round"/>' : ''}`);
+}
+function aiSeeds(x, y) {
+  return [[-14, 0], [0, -4], [14, 2], [-6, 6], [8, 8]].map(([a, b]) => `<ellipse cx="${x + a}" cy="${y + b}" rx="2.6" ry="1.6" fill="#5a3b2a"/>`).join('');
+}
+function aiRows(y = 262) {
+  return [80, 160, 240, 320].map((x) => oSoil(x, y, 70)).join('');
+}
+
+STORIES.push(
+  {
+    id: 'whose-feather',
+    title: 'Whose Feather?',
+    zhTitle: '這是誰的羽毛？',
+    category: 'friends',
+    release: '2027-02-19',
+    minutes: 4,
+    cover: scene(`${ground(248, C.grassDay)}${tree(330, 250, 1.4, C.treeDay)}${duck(170, 272, 1.3)}${aiBlueFeather(240, 260, 1.4, 20)}`, { seed: 2044, sky: 'day' }),
+    pages: [
+      {
+        en: 'Duck found a little blue feather on the grass. "This is not my feather," she said. "My feathers are yellow. Whose feather is this?"',
+        zh: '小鴨子在草地上撿到一根藍色的小羽毛。「這不是我的羽毛，」她說。「我的羽毛是黃色的。這是誰的羽毛呢？」',
+        art: scene(`${ground(248, C.grassDay)}${tree(340, 250, 1.4, C.treeDay)}${duck(170, 272, 1.3)}${aiBlueFeather(235, 270, 1.2, 60)}${flowers(2045, 280, 6)}`, { seed: 2045, sky: 'day' }),
+      },
+      {
+        en: 'She asked Hedgehog. "Is this your feather?" Hedgehog laughed. "No! I have spikes, not feathers."',
+        zh: '她去問小刺蝟：「這是你的羽毛嗎？」小刺蝟笑了。「不是！我身上是刺，不是羽毛。」',
+        art: scene(`${ground(248, C.grassDay)}${duck(120, 272, 1.2)}${aiBlueFeather(165, 230, 1, 20)}${hedgehog(270, 270, 1.3, { flip: true })}
+          ${speech(200, 120, 160, 'I have spikes!')}`, { seed: 2046, sky: 'day' }),
+      },
+      {
+        en: 'She asked Bunny. "Is this your feather?" "No," said Bunny. "I have soft fur." She asked Turtle. "No," said Turtle. "I have a hard shell."',
+        zh: '她去問小兔子：「這是你的羽毛嗎？」「不是，」小兔子說。「我身上是軟軟的毛。」她去問小烏龜。「不是，」小烏龜說。「我有一個硬硬的殼。」',
+        art: scene(`${ground(248, C.grassDay)}${duck(90, 272, 1.1)}${aiBlueFeather(130, 234, 0.9, 20)}${bunny(220, 272, 1.1, { flip: true })}${turtle(320, 274, 1.1, { flip: true })}`, { seed: 2047, sky: 'day' }),
+      },
+      {
+        en: 'Then Duck heard a small voice up in the tree. "Peep, peep! That is my feather!" A little blue bird looked down from her nest.',
+        zh: '這時，小鴨子聽見樹上傳來一個小小的聲音。「啾、啾！那是我的羽毛！」一隻藍色的小鳥從鳥巢裡往下看。',
+        art: scene(`${ground(248, C.grassDay)}${tree(270, 252, 2.2, C.treeDay)}${aiNest(262, 120, 1.1)}${ahBird(262, 112, 1, { color: '#5aa6e8', flip: true })}
+          ${duck(120, 272, 1.2)}${aiBlueFeather(165, 232, 1, 20)}${speech(40, 70, 170, 'That is my feather!')}`, { seed: 2048, sky: 'day' }),
+      },
+      {
+        en: 'Duck gave the feather back. "Thank you!" said the little bird. Then she sang a happy song, just for Duck.',
+        zh: '小鴨子把羽毛還給小鳥。「謝謝你！」小鳥說。然後她唱了一首快樂的歌，只唱給小鴨子聽。',
+        art: scene(`${ground(248, C.grassDay)}${tree(330, 252, 1.4, C.treeDay)}${duck(150, 272, 1.3)}${ahBird(230, 220, 1.2, { color: '#5aa6e8', flip: true })}${aiNotes(260, 180, 1)}`, { seed: 2049, sky: 'day' }),
+      },
+    ],
+  },
+  {
+    id: 'owl-and-grasshopper',
+    title: 'Owl and the Noisy Grasshopper',
+    zhTitle: '貓頭鷹和吵鬧的蚱蜢',
+    category: 'friends',
+    release: '2027-02-20',
+    minutes: 4,
+    cover: scene(`${ground(248, C.grassDay)}${aiHollow(110, 250, 1)}${owl(110, 150, 0.9)}${hGrasshopper(260, 268, 1.2, { flip: true, violin: true })}`, { seed: 2050, sky: 'day' }),
+    pages: [
+      {
+        en: 'Owl works all night and sleeps in the day. One sunny morning, she went to sleep in her tree.',
+        zh: '貓頭鷹整個晚上都在工作，白天才睡覺。一個晴朗的早上，她在樹洞裡準備睡覺。',
+        art: scene(`${ground(248, C.grassDay)}${aiHollow(200, 250, 1.1)}${owl(200, 150, 0.9)}${flowers(2051, 280, 8)}`, { seed: 2051, sky: 'day' }),
+      },
+      {
+        en: 'But under the tree, Grasshopper began to play his violin. Zing, zing, ZING! It was very loud.',
+        zh: '可是樹下的蚱蜢開始拉起小提琴。鏘、鏘、鏘！聲音好大好大。',
+        art: scene(`${ground(248, C.grassDay)}${aiHollow(120, 250, 1.1)}${owl(120, 150, 0.9)}${hGrasshopper(270, 268, 1.3, { flip: true, violin: true })}${aiNotes(220, 200, 1.2)}`, { seed: 2052, sky: 'day' }),
+      },
+      {
+        en: 'Owl opened one eye. "Please play more softly," she said. "I am trying to sleep." But Grasshopper played even louder.',
+        zh: '貓頭鷹睜開一隻眼睛。「請你小聲一點，」她說。「我想睡覺。」可是蚱蜢拉得更大聲了。',
+        art: scene(`${ground(248, C.grassDay)}${aiHollow(120, 250, 1.1)}${owl(120, 150, 0.9)}${hGrasshopper(270, 268, 1.3, { flip: true, violin: true })}${aiNotes(210, 200, 1.4)}${aiNotes(300, 170, 1.1)}
+          ${speech(150, 60, 170, 'Please play softly.')}`, { seed: 2053, sky: 'day' }),
+      },
+      {
+        en: 'Owl had an idea. "Your music is so good," she said. "Will you play it tonight? Then all the night animals can hear it, too."',
+        zh: '貓頭鷹想到一個好主意。「你的音樂真好聽，」她說。「你可以晚上再拉嗎？這樣晚上的動物們也都能聽到了。」',
+        art: scene(`${ground(248, C.grassDay)}${aiHollow(120, 250, 1.1)}${owl(120, 150, 0.9)}${hGrasshopper(260, 268, 1.3, { flip: true })}${jSparkle(180, 90, 1)}`, { seed: 2054, sky: 'day' }),
+      },
+      {
+        en: 'That night, Grasshopper played under the moon. The fireflies danced, and Owl clapped her wings. And in the day, everyone could sleep.',
+        zh: '那天晚上，蚱蜢在月亮下拉小提琴。螢火蟲跳起舞來，貓頭鷹也拍拍翅膀。到了白天，大家都能好好睡覺了。',
+        art: scene(`${ground(248)}${aiHollow(110, 250, 1.1)}${owl(110, 150, 0.9)}${hGrasshopper(250, 268, 1.3, { flip: true, violin: true })}${fireflies(2055, 7)}${aiNotes(300, 190, 1)}`, { seed: 2055, sky: 'night' }),
+      },
+    ],
+  },
+  {
+    id: 'whale-moon-sea',
+    title: 'Little Whale and the Moon',
+    zhTitle: '小鯨魚和海裡的月亮',
+    category: 'stars',
+    release: '2027-02-21',
+    minutes: 4,
+    cover: scene(`${sea(200, 2056)}${dMoonRef(200, 236)}${whale(170, 262, 0.9)}`, { seed: 2056, sky: 'night' }),
+    pages: [
+      {
+        en: 'One quiet night, Little Whale saw something round and bright in the sea. "The moon fell into the water!" he said.',
+        zh: '一個安靜的晚上，小鯨魚看見海裡有一個圓圓亮亮的東西。「月亮掉進水裡了！」他說。',
+        art: scene(`${sea(200, 2057)}${dMoonRef(220, 236)}${whale(110, 262, 0.9)}`, { seed: 2057, sky: 'night' }),
+      },
+      {
+        en: '"I will catch it for you, Moon!" He swam fast, opened his big mouth and... SPLASH!',
+        zh: '「月亮，我幫你把它撿起來！」他游得好快，張開大嘴巴，然後……嘩啦！',
+        art: scene(`${sea(200, 2058)}${dMoonRef(230, 236)}${whale(170, 262, 0.95, { spout: false })}${aiSplash(240, 236, 1.2)}`, { seed: 2058, sky: 'night' }),
+      },
+      {
+        en: 'The moon in the water broke into many little pieces. "Oh no!" cried Little Whale. "I broke the moon!"',
+        zh: '水裡的月亮碎成好多好多小片。「糟糕！」小鯨魚叫起來。「我把月亮弄破了！」',
+        art: scene(`${sea(200, 2059)}${aiMoonPieces(240, 236)}${whale(130, 262, 0.9, { flip: true })}${speech(70, 120, 150, 'I broke the moon!')}`, { seed: 2059, sky: 'night' }),
+      },
+      {
+        en: 'Mother Whale smiled. "Look up," she said. The real moon was still up in the sky, safe and bright.',
+        zh: '鯨魚媽媽笑了。「往上看，」她說。真正的月亮還好好的掛在天上，又安全又明亮。',
+        art: scene(`${sea(200, 2060)}${aiMoonPieces(240, 236)}${whale(250, 268, 1.4, { spout: false })}${whale(120, 262, 0.8)}`, { seed: 2060, sky: 'night' }),
+      },
+      {
+        en: 'Soon the water was still again, and the moon in the sea came back. Little Whale laughed. "The moon is playing with me!"',
+        zh: '不久，海面又平靜了，海裡的月亮也回來了。小鯨魚笑了。「原來月亮在跟我玩呀！」',
+        art: scene(`${sea(200, 2061)}${dMoonRef(220, 236)}${whale(110, 262, 0.9)}${whale(330, 270, 1.2, { flip: true, spout: false })}`, { seed: 2061, sky: 'night' }),
+      },
+    ],
+  },
+  {
+    id: 'rolling-apple',
+    title: 'The Rolling Apple',
+    zhTitle: '滾呀滾的蘋果',
+    category: 'friends',
+    release: '2027-02-22',
+    minutes: 4,
+    cover: scene(`${aiSlope()}${kApple(200, 210, 2.2)}${aiRollLines(200, 196)}${hedgehog(90, 150, 1.1)}`, { seed: 2062, sky: 'day' }),
+    pages: [
+      {
+        en: 'Hedgehog found a big red apple under the apple tree. "Yum! I will share it with my friends," he said.',
+        zh: '小刺蝟在蘋果樹下撿到一顆又大又紅的蘋果。「好好吃的樣子！我要跟好朋友一起分享，」他說。',
+        art: scene(`${ground(248, C.grassDay)}<rect x="110" y="150" width="22" height="100" fill="#7a4a26"/><circle cx="121" cy="130" r="62" fill="#5fb04a"/>${[[90, 150], [140, 130], [160, 175]].map(([a, b]) => kApple(a, b, 0.8)).join('')}${hedgehog(220, 270, 1.3)}${kApple(280, 270, 1.6)}`, { seed: 2063, sky: 'day' }),
+      },
+      {
+        en: 'But oops! The apple rolled away, down the hill. Roll, roll, roll! "Stop, apple!" called Hedgehog.',
+        zh: '哎呀！蘋果滾走了，一路滾下山坡。滾呀、滾呀、滾！「蘋果，停下來！」小刺蝟大喊。',
+        art: scene(`${aiSlope()}${hedgehog(80, 150, 1.1)}${kApple(210, 214, 1.6)}${aiRollLines(210, 200)}${speech(40, 60, 150, 'Stop, apple!')}`, { seed: 2064, sky: 'day' }),
+      },
+      {
+        en: 'The apple rolled past Bunny and past Duck. They ran after it, too. Now three friends were running down the hill.',
+        zh: '蘋果滾過小兔子，又滾過小鴨子。他們也跟著追了過去。現在有三個好朋友一起往山坡下跑。',
+        art: scene(`${aiSlope()}${hedgehog(70, 146, 1)}${bunny(150, 190, 1)}${duck(220, 236, 1)}${kApple(330, 250, 1.5)}${aiRollLines(330, 238)}`, { seed: 2065, sky: 'day' }),
+      },
+      {
+        en: 'Plop! The apple fell into the pond. Turtle swam over, and he pushed the apple back to the side with his nose.',
+        zh: '撲通！蘋果掉進了池塘。小烏龜游了過來，用鼻子把蘋果推回岸邊。',
+        art: scene(`${afPond()}${kApple(220, 222, 1.4)}${turtle(260, 236, 1, { flip: true })}${bunny(70, 286, 0.9)}${hedgehog(140, 290, 0.9)}${duck(340, 288, 0.9, { flip: true })}`, { seed: 2066, sky: 'day' }),
+      },
+      {
+        en: 'Hedgehog cut the apple into four pieces, one for each friend. "This apple had a big trip," said Bunny. "And now it is our snack!"',
+        zh: '小刺蝟把蘋果切成四塊，每個好朋友一塊。「這顆蘋果去了好遠的地方，」小兔子說。「現在它變成我們的點心了！」',
+        art: scene(`${ground(248, C.grassDay)}${tree(340, 250, 1.4, C.treeDay)}${hedgehog(90, 272, 1)}${bunny(160, 272, 1)}${duck(230, 274, 1, { flip: true })}${turtle(300, 276, 1, { flip: true })}
+          <ellipse cx="190" cy="290" rx="70" ry="8" fill="#f4f0e6"/>${[150, 175, 200, 225].map((x) => `<path d="M${x - 8},288 q8,-16 16,0 z" fill="#d9473f"/><path d="M${x - 6},288 q6,-10 12,0 z" fill="#fff3d8"/>`).join('')}`, { seed: 2067, sky: 'day' }),
+      },
+    ],
+  },
+  {
+    id: 'bunny-carrot-garden',
+    title: 'Bunny\'s Carrot Garden',
+    zhTitle: '小兔子的紅蘿蔔園',
+    category: 'friends',
+    release: '2027-02-23',
+    minutes: 4,
+    cover: scene(`${ground(248, C.grassDay)}${aiRows(262)}${[80, 160, 240, 320].map((x) => aiSprout(x, 256, 1.2, true)).join('')}${bunny(200, 290, 1.1)}`, { seed: 2068, sky: 'day' }),
+    pages: [
+      {
+        en: 'In spring, Bunny dug little holes in the soil. In each hole, she put a tiny carrot seed.',
+        zh: '春天到了，小兔子在泥土裡挖了一個個小洞。每個洞裡，她都放進一顆小小的紅蘿蔔種子。',
+        art: scene(`${ground(248, C.grassDay)}${aiRows(262)}${aiSeeds(160, 266)}${bunny(250, 280, 1.2, { flip: true })}${flowers(2069, 250, 5)}`, { seed: 2069, sky: 'day' }),
+      },
+      {
+        en: 'Every morning, Bunny gave the seeds some water. Every day, she looked and looked. But nothing came up.',
+        zh: '每天早上，小兔子都幫種子澆水。每天，她看了又看，可是什麼都沒有長出來。',
+        art: scene(`${ground(248, C.grassDay)}${aiRows(262)}${aiCan(200, 248, 1.4, { water: true })}${bunny(150, 276, 1.2)}`, { seed: 2070, sky: 'day' }),
+      },
+      {
+        en: '"Be patient," said Mouse. "Seeds grow slowly, under the ground." So Bunny waited, and the warm rain came.',
+        zh: '「要有耐心喔，」小老鼠說。「種子在土裡慢慢長大。」於是小兔子耐心的等，暖暖的春雨也來了。',
+        art: scene(`${aiRainSky()}${ground(248, C.grassDay)}${aiRows(262)}${dRain(2071, 40)}${bunny(90, 272, 1.1)}${mouse(300, 278, 1.1, { flip: true })}
+          ${speech(220, 140, 140, 'Be patient!')}`, { seed: 2071, sky: 'day' }),
+      },
+      {
+        en: 'One day, Bunny saw tiny green leaves! Day by day, they grew taller and taller.',
+        zh: '有一天，小兔子看見了小小的綠葉子！一天又一天，葉子越長越高。',
+        art: scene(`${ground(248, C.grassDay)}${aiRows(262)}${[80, 160, 240, 320].map((x) => aiSprout(x, 256, 1.3)).join('')}${bunny(200, 296, 1.1)}${jSparkle(200, 150, 1)}`, { seed: 2072, sky: 'day' }),
+      },
+      {
+        en: 'At last, Bunny pulled up big orange carrots. She shared them with all her friends, and they had a carrot party in the garden.',
+        zh: '終於，小兔子拔出了大大的橘色紅蘿蔔。她把紅蘿蔔分給所有的好朋友，大家在菜園裡開了一場紅蘿蔔派對。',
+        art: scene(`${ground(248, C.grassDay)}${[[315, 236], [335, 232], [355, 238], [325, 248], [348, 250]].map(([x, y]) => pCarrot(x, y, 1.3)).join('')}
+          ${bunny(70, 276, 1.1)}${hedgehog(145, 278, 1)}${duck(210, 278, 1)}${mouse(265, 282, 0.9)}`, { seed: 2073, sky: 'day' }),
+      },
+    ],
+  },
+);

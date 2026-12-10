@@ -152,4 +152,9 @@ const KEYWORDS = {
   'fox-leaf-umbrella': ['rain', 'leaf', 'wet', 'branch', 'rainbow'],
   'bear-birthday-cake': ['birthday', 'cake', 'berries', 'flour', 'oven'],
   'snowman-sees-stars': ['snowman', 'nose', 'hat', 'sky', 'stars'],
+  'whose-feather': ['feather', 'blue', 'fur', 'shell', 'nest'],
+  'owl-and-grasshopper': ['sleep', 'violin', 'loud', 'softly', 'music'],
+  'whale-moon-sea': ['whale', 'moon', 'sea', 'pieces', 'catch'],
+  'rolling-apple': ['apple', 'hill', 'pond', 'share', 'snack'],
+  'bunny-carrot-garden': ['seed', 'soil', 'water', 'patient', 'carrots'],
 };
