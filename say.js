@@ -5,6 +5,8 @@
 // Found with `node voice-check.js` (Windows): it compares the voice's readings with zhuyin.js.
 const SAY_ZH = {
   '露ㄌㄨˋ': '路',
+  '鞠ㄐㄩ': '居',
+  '擁ㄩㄥˇ': '永',
   '蝸ㄨㄛ': '窩',
   '蔓ㄨㄢˋ': '萬',
   '匹ㄆㄧ': '批',

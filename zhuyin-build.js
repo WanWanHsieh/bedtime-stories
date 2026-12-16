@@ -11,7 +11,7 @@ const { pinyin } = require('pinyin-pro');
 const FIX = {
   木頭: 'mu4 tou0', 睡著: 'shui4 zhao2', 著急: 'zhao2 ji2', 看著: 'kan4 zhe0', 抱著: 'bao4 zhe0', 想著: 'xiang3 zhe0',
   長大: 'zhang3 da4', 痕跡: 'hen2 ji1', 鑰匙: 'yao4 shi0', 船長: 'chuan2 zhang3', 部分: 'bu4 fen4', 還是: 'hai2 shi4', 還有: 'hai2 you3', 還在: 'hai2 zai4', 睡覺: 'shui4 jiao4',
-  覺得: 'jue2 de0', 得到: 'de2 dao4', 得不到: 'de2 bu4 dao4', 的東西: 'de0 dong1 xi0', 骨頭: 'gu3 tou0', 倒影: 'dao4 ying3', 擁有: 'yong3 you3', 太太: 'tai4 tai0', 許個願: 'xu3 ge0 yuan4', 石頭: 'shi2 tou0', 好奇: 'hao4 qi2', 好奇怪: 'hao3 qi2 guai4', 越長越高: 'yue4 zhang3 yue4 gao1', 只有: 'zhi3 you3', 一隻: 'yi1 zhi1',
+  覺得: 'jue2 de0', 得到: 'de2 dao4', 得不到: 'de2 bu4 dao4', 的東西: 'de0 dong1 xi0', 骨頭: 'gu3 tou0', 倒影: 'dao4 ying3', 擁有: 'yong3 you3', 太太: 'tai4 tai0', 許個願: 'xu3 ge0 yuan4', 石頭: 'shi2 tou0', 好奇: 'hao4 qi2', 好奇怪: 'hao3 qi2 guai4', 越長越高: 'yue4 zhang3 yue4 gao1', 找東西: 'zhao3 dong1 xi0', 到處: 'dao4 chu4', 擁抱: 'yong3 bao4', 教我們: 'jiao1 wo3 men2', 只有: 'zhi3 you3', 一隻: 'yi1 zhi1',
   地上: 'di4 shang4', 草地: 'cao3 di4', 慢慢地: 'man4 man4 de0', 輕輕地: 'qing1 qing1 de0',
   了解: 'liao3 jie3', 數星星: 'shu3 xing1 xing1', 數到: 'shu3 dao4', 一起: 'yi1 qi3',
   為了: 'wei4 le0', 因為: 'yin1 wei4', 成為: 'cheng2 wei2', 空中: 'kong1 zhong1', 天空: 'tian1 kong1',
@@ -30,7 +30,7 @@ const FIX = {
   路上: 'lu4 shang4', 力地: 'li4 de0', 靜地: 'jing4 de0', 衣服: 'yi1 fu2', 哈囉: 'ha1 lou1',
   床囉: 'chuang2 luo0', 紡車: 'fang3 che1', 長成: 'zhang3 cheng2', 長出: 'zhang3 chu1',
   為全: 'wei4 quan2', 待在: 'dai1 zai4', 王子: 'wang2 zi3', 仙子: 'xian1 zi3', 耳朵: 'er3 duo3',
-  斗篷: 'dou3 peng2', 高興: 'gao1 xing4', 樂隊: 'yue4 dui4', 午覺: 'wu3 jiao4', 會兒: 'hui3 er2',
+  斗篷: 'dou3 peng2', 斗笠: 'dou3 li4', 高興: 'gao1 xing4', 樂隊: 'yue4 dui4', 午覺: 'wu3 jiao4', 會兒: 'hui3 er2',
   呼地: 'hu1 de0', 全地: 'quan2 de0',
   // Daily stories (stories-h~i.js).
   呱地: 'gua1 de0', 切地: 'qie4 de0', 做為: 'zuo4 wei2', 改為: 'gai3 wei2', 以為: 'yi3 wei2',

@@ -157,6 +157,16 @@ const STICKERS = {
   'whale-moon-sea': { name: '追月亮的小鯨魚', art: () => whale(0, 30, 1.6) },
   'rolling-apple': { name: '滾來滾去的蘋果', art: () => kApple(0, 30, 4) },
   'bunny-carrot-garden': { name: '種菜的小兔子', art: () => bunny(0, 50, 2.2) },
+  'rooster-and-jewel': { name: '找早餐的公雞', art: () => rooster(0, 50, 2.2) },
+  'chipmunk-acorns': { name: '藏橡實的花栗鼠', art: () => afChipmunk(0, 50, 2.4) },
+  'duckling-first-swim': { name: '學游泳的小鴨', art: () => duck(0, 40, 2.4) },
+  'late-little-star': { name: '遲到的小星星', art: () => starKid(0, 0, 1.6) },
+  'what-is-that-sound': { name: '睡不著的小貓', art: () => cat(0, 50, 2.2) },
+  'pig-loves-mud': { name: '愛玩泥巴的小豬', art: () => pig(0, 40, 2.4) + ajMudSpots(0, 40, 2.4) },
+  'lark-and-farmer': { name: '雲雀媽媽', art: () => ajLark(0, 20, 3) },
+  'straw-hats-statues': { name: '戴斗笠的石像', art: () => ajStatue(0, 60, 1.8, { hat: true }) },
+  'blue-jackal': { name: '藍色的胡狼', art: () => ajBlueJackal(0, 50, 2) },
+  'how-many-stars': { name: '數星星的小熊', art: () => ajLyingBear(-20, 30, 2, { small: true }) },
 };
 
 // Milestone badges for the number of full-colour stickers.
