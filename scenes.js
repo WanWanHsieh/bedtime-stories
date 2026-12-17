@@ -604,4 +604,29 @@ ROOMS.push(
     items: ['butterfly', 'bird', 'apple', 'cookie', 'ball', 'cat'],
     slots: [[50, 100], [200, 100], [350, 110], [225, 190], [365, 215], [200, 290], [375, 290]],
   },
+  {
+    id: 'ole-the-dream-bringer', story: 'ole-the-dream-bringer', page: 0,
+    items: ['pillow', 'book', 'clock', 'socks', 'toy', 'lamp'],
+    slots: [[60, 60], [200, 50], [330, 150], [40, 200], [340, 285], [60, 285], [370, 60]],
+  },
+  {
+    id: 'bat-birds-beasts', story: 'bat-birds-beasts', page: 0,
+    items: ['apple', 'leaf', 'mushroom', 'butterfly', 'stone', 'flower'],
+    slots: [[60, 60], [210, 50], [340, 90], [200, 170], [60, 285], [210, 290], [370, 290]],
+  },
+  {
+    id: 'lions-whisker', story: 'lions-whisker', page: 0,
+    items: ['bowl', 'cup', 'basket', 'banana', 'bird', 'hat'],
+    slots: [[60, 60], [210, 50], [40, 200], [200, 170], [60, 285], [370, 285], [370, 120]],
+  },
+  {
+    id: 'kintaro', story: 'kintaro', page: 0,
+    items: ['apple', 'mushroom', 'leaf', 'fish', 'acorn', 'butterfly'],
+    slots: [[60, 60], [200, 50], [340, 70], [150, 170], [40, 285], [230, 290], [370, 290]],
+  },
+  {
+    id: 'mole-first-sunrise', story: 'mole-first-sunrise', page: 0,
+    items: ['carrot', 'stone', 'acorn', 'leaf', 'mushroom', 'shell'],
+    slots: [[60, 60], [200, 50], [340, 60], [60, 180], [330, 180], [60, 285], [340, 285]],
+  },
 );
