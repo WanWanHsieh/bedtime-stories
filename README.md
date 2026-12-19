@@ -4,6 +4,8 @@
 
 **線上使用：<https://bedtime-stories-6qhd.onrender.com>**（純靜態網站，手機可加入主畫面當 App 用）
 
+> 🎡 更多作品都在 **[小丸童樂園](https://wanwanhsieh.github.io/xiaowantong-park/)**
+
 ![書架：分類、最新故事、貼紙簿／單字寶箱／遊戲區入口](docs/images/shelf.png)
 
 ## 規模
