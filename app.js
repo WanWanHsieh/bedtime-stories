@@ -10,6 +10,20 @@ function save(key, value) {
   try { localStorage.setItem(key, value); } catch {}
 }
 
+// Saved records can be damaged (edited by hand, half written, left by an old version). Each kind
+// goes through a check that keeps the good parts and drops the rest, so the page always opens.
+const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+const listOf = (type) => (v) => (Array.isArray(v) ? v.filter((x) => typeof x === type) : []);
+const texts = listOf('string');
+const numbers = listOf('number');
+const entries = (v, ok, fix = (x) => x) => (isObj(v)
+  ? Object.fromEntries(Object.entries(v).filter(([, x]) => ok(x)).map(([k, x]) => [k, fix(x)])) : {});
+function loadJson(key, check) {
+  let v = null;
+  try { v = JSON.parse(load(key, 'null')); } catch {}
+  return check(v);
+}
+
 // ---------- Reader count ----------
 // Each open page sends an anonymous random id to bedtime_ping() (stats.js): once as a visit,
 // then every minute as "still here". Shown under the shelf as online now / readers so far.
@@ -92,7 +106,7 @@ const SPINE_HEIGHTS = [14, 2, 10, 0, 16, 6, 4, 12, 8];
 // Hero: the cottage window pulses when a story came out in the last 3 days, and the
 // "continue" button reopens the story the child left part-way through.
 function lastRead() {
-  try { return JSON.parse(load('last', 'null')); } catch { return null; }
+  return loadJson('last', (v) => (isObj(v) && Number.isInteger(v.page) ? v : null));
 }
 function renderHero(stories) {
   $('hero-window').classList.toggle('glow', stories.some((s) => s.release && daysSince(s.release) <= 2));
@@ -171,8 +185,7 @@ window.addEventListener('pageshow', updateStuck);
 // Pages heard all the way through, per story and language, kept on this device:
 // { storyId: { en: [page numbers], zh: [...] } }. Every page in English → half a sticker,
 // every page in Chinese as well → the full-colour sticker.
-let heard = {};
-try { heard = JSON.parse(load('heard', '{}')) || {}; } catch {}
+let heard = loadJson('heard', (v) => entries(v, isObj, (h) => entries(h, Array.isArray, numbers)));
 
 function stickerState(story) {
   const h = heard[story.id] || {};
@@ -196,8 +209,7 @@ function markHeard(story, page, mode) {
 }
 
 // Stories whose five treasures were all found: their sticker gets a shiny gold frame.
-let shiny = [];
-try { shiny = JSON.parse(load('shiny', '[]')) || []; } catch {}
+let shiny = loadJson('shiny', texts);
 
 // Started but not heard to the end in any language: how many pages were heard (0 = not started or done).
 function partHeard(story) {
@@ -322,8 +334,7 @@ $('stk-pop-book').onclick = () => { $('stk-pop').hidden = true; location.hash = 
 // Before a story starts for the first time: its five key words (keywords.js) as cards, then a
 // listen-and-choose quiz. Stories already warmed up on this device open straight to page 1;
 // the Aa button reopens the warm-up any time.
-let warmed = [];
-try { warmed = JSON.parse(load('warmed', '[]')) || []; } catch {}
+let warmed = loadJson('warmed', texts);
 const warm = { story: null, step: 0, quiz: [], firstTry: 0 };
 const WORDS = 5;
 
@@ -589,10 +600,10 @@ $('treasure').onclick = () => {
 // the reviews passed, and a word is mastered after the third.
 const REVIEW_GAPS = [1, 3, 7];
 const REVIEW_MAX = 5;
-let learned = {};
-try { learned = JSON.parse(load('learned', '{}')) || {}; } catch {}
-let streak = { days: 0, last: '' };
-try { streak = JSON.parse(load('streak', 'null')) || streak; } catch {}
+let learned = loadJson('learned', (v) => entries(v, (x) => isObj(x)
+  && typeof x.story === 'string' && Number.isInteger(x.stage) && typeof x.due === 'string'));
+let streak = loadJson('streak', (v) => (isObj(v) && Number.isInteger(v.days) && typeof v.last === 'string'
+  ? v : { days: 0, last: '' }));
 
 function addDays(date, n) {
   const d = new Date(`${date}T12:00:00`);
@@ -841,11 +852,9 @@ const HOME_STORY = {
 };
 const HOME_ROUND = 5;
 const HOME_BADGES = [3, 7, 30];
-let homeDone = { date: '', rooms: [] };
-try { homeDone = JSON.parse(load('homeDone', 'null')) || homeDone; } catch {}
+let homeDone = loadJson('homeDone', (v) => (isObj(v) ? { ...v, rooms: texts(v.rooms) } : { date: '', rooms: [] }));
 let homeDays = Number(load('homeDays', '0')) || 0;
-let recent = [];
-try { recent = JSON.parse(load('recent', '[]')) || []; } catch {}
+let recent = loadJson('recent', texts);
 const homeOf = (w) => HOME_WORDS.find((h) => h.w === w);
 const roomStory = (r) => r.story && available().find((s) => s.id === r.story);
 const roomName = (r) => (r.story ? `〈${roomStory(r).zhTitle}〉` : r.name);
@@ -1448,7 +1457,7 @@ function savePace() {
 
 function loadPace() {
   Object.assign(pace, { en: 1, zh: 1, zhChar: 185 });
-  try { Object.assign(pace, JSON.parse(load(paceKey(), '{}'))); } catch {}
+  Object.assign(pace, loadJson(paceKey(), (v) => entries(v, (x) => Number.isFinite(x) && x > 0)));
 }
 
 // Estimated start time of each word (English) or character (Chinese) in a sentence, in ms.
@@ -2165,10 +2174,8 @@ $('listen-btn').onclick = openListen;
 // 找找看, 對對碰, 拼字 and 聽音選字 live in one place. Each game, the first time it is finished each day,
 // gives a surprise: a little picture from a story (MINIS in minis.js), kept in a collection.
 const GAMES = ['find', 'match', 'spell', 'listen'];
-let minis = [];
-try { minis = JSON.parse(load('minis', '[]')) || []; } catch {}
-let gifts = {};
-try { gifts = JSON.parse(load('gifts', '{}')) || {}; } catch {}
+let minis = loadJson('minis', texts);
+let gifts = loadJson('gifts', (v) => (isObj(v) && Array.isArray(v.games) ? { ...v, games: texts(v.games) } : {}));
 const giftsToday = () => (gifts.date === today() ? gifts.games : []);
 const miniStory = (m) => available().find((s) => s.id === m.story);
 const miniSvg = (m) => `<svg class="stk-art" data-fit="mini-${m.id}" viewBox="-150 -200 300 300" aria-hidden="true"><g>${m.art()}</g></svg>`;
