@@ -71,8 +71,7 @@ test('the place in a half-read story is kept; peeking at another story does not 
   assert.match(back.$('continue-btn').textContent, /第 2 頁/);
 });
 
-// Known weakness, reported but not fixed here: valid JSON of the wrong shape is not checked.
-// Each of these throws today, so they are marked todo (they run but do not fail the suite).
+// Valid JSON of the wrong shape: the damaged part is dropped and the page still opens.
 const WRONG_SHAPE = [
   ['learned', '{"apple":null}', undefined],
   ['warmed', '{}', '#t-one'],
@@ -80,7 +79,29 @@ const WRONG_SHAPE = [
   ['heard', '{"t-one":{"en":"0"}}', undefined],
 ];
 for (const [key, value, hash] of WRONG_SHAPE) {
-  test(`damaged ${key} = ${value} should not break the page`, { todo: 'app.js does not validate the shape' }, () => {
+  test(`damaged ${key} = ${value} should not break the page`, () => {
     assert.doesNotThrow(() => loadApp({ fixture: basic(), storage: { [key]: value }, hash }));
   });
 }
+
+test('every saved key survives every wrong kind of value, on every page', () => {
+  for (const value of ['5', 'true', '"text"', '[]', '[null,1,{}]', '{}', '{"t-one":null}', '{"t-one":5}', '{"date":"2026-12-25"}']) {
+    for (const hash of [undefined, '#t-one', '#stickers']) {
+      const storage = Object.fromEntries(KEYS.map((k) => [k, value]));
+      assert.doesNotThrow(() => {
+        const app = loadApp({ fixture: basic(), storage, hash });
+        app.run(`markHeard(${STORY}, 0, 'both'); learnWord('apple', ${STORY}); dueWords(); giftsToday(); lastRead(); loadPace()`);
+      }, `${value} at ${hash}`);
+    }
+  }
+});
+
+test('good records next to a damaged one are kept', () => {
+  const good = learnedEntry('2026-12-01');
+  const app = loadApp({ fixture: basic(), storage: {
+    learned: JSON.stringify({ apple: good, pear: null }),
+    heard: '{"t-one":{"en":[0,"1"],"zh":"0"},"t-two":null}',
+    shiny: '["t-one",5]',
+  } });
+  assert.deepStrictEqual(app.json('[learned, heard, shiny]'), [{ apple: good }, { 't-one': { en: [0] } }, ['t-one']]);
+});
