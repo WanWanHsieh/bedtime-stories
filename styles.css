@@ -186,6 +186,14 @@ button { font: inherit; cursor: pointer; }
 
 .art { margin: 0; border-radius: var(--radius); overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,.35); touch-action: pan-y; }
 .art svg { display: block; width: 100%; aspect-ratio: 4 / 3; animation: fadein .5s ease; }
+/* 平面／立體 switch on the picture (stories that have 3D scenes) */
+.art-box { position: relative; }
+.art3d { display: block; width: 100%; aspect-ratio: 4 / 3; touch-action: pan-y; cursor: grab; animation: fadein .5s ease; }
+.art3d:active { cursor: grabbing; }
+.view3d { position: absolute; top: 10px; left: 10px; display: flex; padding: 3px; border-radius: 999px; background: rgba(18,26,51,.78); }
+.view3d button { min-width: 56px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 999px; background: none; color: var(--text); font-family: 'Noto Sans TC', sans-serif; font-size: 15px; }
+.view3d button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 500; }
+.view3d-tip { margin: 8px 4px 0; text-align: center; color: var(--muted); font-family: 'Noto Sans TC', sans-serif; font-size: 14px; }
 @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
 .twinkle { animation: twinkle 3s ease-in-out infinite; }
 @keyframes twinkle { 50% { opacity: .2; } }
@@ -562,7 +570,7 @@ button { font: inherit; cursor: pointer; }
 
 @media (prefers-reduced-motion: reduce) {
   .chest-word.pop, .level-pop-icon, .home-icon.pop, .thing, .scene g { animation: none !important; }
-  .twinkle, .glow, .art svg, .stk-pic, .stk-sparkle, .w.treasure, .w.pop, .treasure-box, .treasure-toast-card { animation: none !important; }
+  .twinkle, .glow, .art svg, .art3d, .stk-pic, .stk-sparkle, .w.treasure, .w.pop, .treasure-box, .treasure-toast-card { animation: none !important; }
 }
 
 /* Printable word worksheet: white paper on screen, only the paper when printed. */
@@ -661,12 +669,12 @@ body.sheet-open > main { display: none; }
 /* Night mode (settings switch): dimmer colours, no flashing animations, no body filter (it breaks fixed overlays). */
 :root.night { --bg: #0b1020; --panel: #151d38; --text: #e8dfcd; --muted: #9ba4c0; --accent: #d9c27a; --hl: #d9c27a; --accent-ink: #2a1e1a; }
 .night body { background: radial-gradient(ellipse at top, #141c38 0%, #0b1020 60%) fixed; background-color: #0b1020; }
-.night .art svg { filter: brightness(.8) saturate(.88); }
+.night .art svg, .night .art3d { filter: brightness(.8) saturate(.88); }
 .night .hero-art, .night .spine { filter: brightness(.8) saturate(.88); }
 .night .hero-window.glow { filter: none; }
 .night .cats, .night .hub-row { border-bottom-color: #47322a; }
 .night .art { box-shadow: none; }
-.night .chest-word.pop, .night .level-pop-icon, .night .home-icon.pop, .night .thing, .night .scene g, .night .twinkle, .night .glow, .night .art svg, .night .stk-pic, .night .stk-sparkle, .night .w.treasure, .night .w.pop, .night .treasure-box, .night .treasure-toast-card { animation: none !important; }
+.night .chest-word.pop, .night .level-pop-icon, .night .home-icon.pop, .night .thing, .night .scene g, .night .twinkle, .night .glow, .night .art svg, .night .art3d, .night .stk-pic, .night .stk-sparkle, .night .w.treasure, .night .w.pop, .night .treasure-box, .night .treasure-toast-card { animation: none !important; }
 .night .w.treasure { text-shadow: none; text-decoration: underline dotted 2px var(--accent); text-underline-offset: 5px; }
 .night .w.treasure.on, .night .w.found.on { text-decoration: none; }
 .night .stk-sparkle { display: none; }

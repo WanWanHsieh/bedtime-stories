@@ -1,6 +1,8 @@
 // Offline cache: always try the network first so a new version shows up on the next open,
 // and fall back to the cached copy when offline.
-const CACHE = 'bedtime-stories-v91';
+const CACHE = 'bedtime-stories-v92';
+// art3d.js and vendor/three-lite.js are left out on purpose: only readers who switch on 立體 download
+// them, and the fetch handler below keeps a copy for offline use from then on.
 const ASSETS = [
   './',
   'index.html',
@@ -31,10 +33,22 @@ self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(fresh)).then(() => self.skipWaiting()));
 });
 
+// The 3D files are not in ASSETS, so carry an earlier copy over to keep 立體 working offline after an update.
+async function keep3d(from) {
+  const [old, now] = await Promise.all([caches.open(from), caches.open(CACHE)]);
+  for (const url of ['vendor/three-lite.js', 'art3d.js']) {
+    const copy = await old.match(url);
+    if (copy && !(await now.match(url))) await now.put(url, copy);
+  }
+}
+
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map(async (k) => {
+        await keep3d(k);
+        await caches.delete(k);
+      })))
       .then(() => self.clients.claim())
   );
 });

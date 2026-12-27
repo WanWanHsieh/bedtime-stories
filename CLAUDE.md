@@ -5,7 +5,7 @@
 - 每頁一張插畫 + 1~3 句簡單英文，可切換中文翻譯。
 
 ## 技術決定
-- 純靜態網頁，不用任何套件或建置工具，直接用瀏覽器開 `index.html`。
+- 純靜態網頁，不用任何套件或建置工具，直接用瀏覽器開 `index.html`。唯一例外是立體插圖用的 `vendor/three-lite.js`（使用者 2026-12-27 同意）。
 - 插畫：手寫 SVG（`art.js` 的角色/場景函式組合），不用 AI 生圖，不花錢。
 - 朗讀：瀏覽器內建 `speechSynthesis`，逐字高亮靠 `onboundary`（部分線上語音不觸發，屬正常）。
 
@@ -131,6 +131,15 @@
 - 書架上方「貼紙簿 n/N」按鈕，網址 `#stickers`；依書架分類排列，還沒聽的是剪影＋「？？？」；每日解鎖的新故事自動多一格（只列已上架的）
 - 徽章：集滿 5/10/20/30/50 張（`STICKER_BADGES`），以及某分類全收集
 - 貼紙畫在任何位置都可以，畫面會自動裁切置中；畫完用 `?preview=all#stickers` 檢查（可在 console 把 `heard` 設成全部聽完再 `renderStickers()`）
+
+## 立體插圖（使用者要求，2026-12-27 先試做〈luna-lost-star〉）
+- 閱讀頁圖片左上角「平面／立體」切換（`#view3d`），只有 `app.js` 的 `STORIES_3D` 列出的故事才出現；選擇存 localStorage `view3d`，預設平面
+- 場景在 `art3d.js`：`BOOKS` 以故事 id 對應每頁一個場景函式，角色（fox、starKid、owl）和景物（island、pine、flower…）可重用。新增故事＝寫一組場景、加進 `BOOKS` 和 `STORIES_3D`
+- `art3d.js` 用到新的 Three.js 功能時，要先加進 `vendor/three-lite.entry.mjs` 重新打包（做法見 `vendor/README.md`）
+- 這兩個檔案故意不放進 `sw.js` 的 `ASSETS`：切到立體才下載，之後由 fetch 快取
+- 打不開（不支援 WebGL、載入失敗、中途斷掉）一律退回平面圖；`node build.js` 的單檔版也只有平面
+- 立體時左右拖曳是轉動場景，不翻頁。畫面左上角有切換鈕，重要角色不要放在那裡（手機會被擋住）
+- 本機測試要擋掉 `stats.js`，否則會算進正式的讀者人數
 
 ## 發布
 - 正式網址：https://bedtime-stories-6qhd.onrender.com （Render Static Site，Blueprint `render.yaml`；push 到 GitHub `WanWanHsieh/bedtime-stories` main 就自動部署，push 前先問使用者）
