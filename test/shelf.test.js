@@ -20,6 +20,24 @@ test('tapping a category shows only its stories and remembers the choice', () =>
   assert.deepStrictEqual(shown(loadApp({ fixture, storage: { cat: 'stars' } })), ['t-star']);
 });
 
+test('the 3D shelf lists the released 3D stories and opens them in 3D', () => {
+  const app = loadApp();
+  const ready = app.json('STORIES_3D.filter((id) => available().some((s) => s.id === id))');
+  click(app.$('cats'), { is: '.chip', data: { cat: 'solid' } });
+  assert.deepStrictEqual(shown(app), ready.reverse());
+  assert.strictEqual(app.run('want3d'), false);
+  click(app.$('books'), { is: '.book', data: { id: ready[0] } });
+  assert.strictEqual(app.run('want3d'), true);
+});
+
+test('a book from another shelf leaves the picture choice alone, and 全部 has no 3D section', () => {
+  const app = loadApp();
+  assert.match(app.$('cats').innerHTML, /data-cat="solid"/);
+  assert.doesNotMatch(app.$('books').innerHTML, /立體故事/);
+  click(app.$('books'), { is: '.book', data: { id: 'luna-lost-star' } });
+  assert.strictEqual(app.run('want3d'), false);
+});
+
 test('a category with nothing released yet has no spine', () => {
   const app = loadApp({ fixture });
   assert.doesNotMatch(app.$('cats').innerHTML, /data-cat="folk"/);

@@ -97,7 +97,7 @@ function bookHtml(s) {
 }
 
 const SPINE_COLORS = {
-  all: '#ffd95a', stars: '#f2c14e', friends: '#7fb77e', sleepy: '#9b8fd6', grimm: '#e0875a',
+  all: '#ffd95a', solid: '#ff9d7a', stars: '#f2c14e', friends: '#7fb77e', sleepy: '#9b8fd6', grimm: '#e0875a',
   andersen: '#6fb3c8', perrault: '#e38fae', aesop: '#c9a46a', folk: '#7d9be0',
 };
 // Extra height on top of what the name needs, so the row of books is uneven like a real shelf.
@@ -130,6 +130,10 @@ function renderShelf() {
   const groups = CATEGORIES
     .map((c) => ({ ...c, stories: stories.filter((s) => s.category === c.id) }))
     .filter((g) => g.stories.length);
+  // Stories with 3D pictures get a spine of their own, newest first. They also stay in their own
+  // category, so 全部 doesn't list them twice.
+  const solid = [...STORIES_3D].reverse().map((id) => stories.find((s) => s.id === id)).filter(Boolean);
+  if (solid.length) groups.unshift({ id: 'solid', name: '立體故事', en: '3D Stories', stories: solid });
   let cat = load('cat', 'all');
   if (!groups.some((g) => g.id === cat)) cat = 'all';
   // Each category is a book spine standing on a shelf; heights vary so the row looks like real books.
@@ -148,7 +152,7 @@ function renderShelf() {
       </section>`;
   $('books').innerHTML =
     (cat === 'all' && latest.length ? section('最新故事', 'New this week', latest) : '') +
-    groups.filter((g) => cat === 'all' || g.id === cat).map((g) => section(g.name, g.en, g.stories)).join('');
+    groups.filter((g) => (cat === 'all' ? g.id !== 'solid' : g.id === cat)).map((g) => section(g.name, g.en, g.stories)).join('');
 }
 
 // A new day may have unlocked a story while the app sat in the background.
@@ -164,7 +168,9 @@ $('cats').onclick = (e) => {
 };
 $('books').onclick = (e) => {
   const b = e.target.closest('.book');
-  if (b) location.hash = `#${b.dataset.id}`;
+  if (!b) return;
+  if (load('cat', 'all') === 'solid') set3d(true); // picked from the 3D shelf: open it in 3D right away
+  location.hash = `#${b.dataset.id}`;
 };
 // The chips get their backdrop only when pinned (the spot above them has scrolled away).
 // Pinned spines lie down and get shorter; a bottom margin makes up the difference so the
