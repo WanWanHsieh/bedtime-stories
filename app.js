@@ -1078,7 +1078,8 @@ function route() {
 const STORIES_3D = ['luna-lost-star', 'quiet-game', 'owl-night-job', 'luna-says-sorry', 'milo-cheese-moon', 'moon-blanket', 'bear-honey-dream', 'hattie-hug', 'mouse-new-bed', 'pip-night-garden',
   'five-little-stars', 'shy-little-star', 'fox-and-grapes',
   'fox-and-crow', 'fox-and-stork', 'hare-and-hedgehog',
-  'tilly-slow-walk', 'sleepy-cloud', 'crow-and-pitcher'];
+  'tilly-slow-walk', 'sleepy-cloud', 'crow-and-pitcher',
+  'moon-boat', 'daisy-bath-time', 'tortoise-and-hare'];
 let want3d = load('view3d', '0') === '1';
 let art3d = ''; // '', 'loading', 'ready' (Three.js and art3d.js are in) or 'failed'
 

@@ -385,21 +385,21 @@ const Art3D = (() => {
     return { head, ears, arms, setLids: lids(head, [[-0.19, 0.09, 0.44], [0.19, 0.09, 0.44]], 0.062), tap: [0.95, 0.95] };
   });
 
-  const bunny = (parent, x, y, z, turn = 0, size = 1) => sitter('bunny', parent, x, y, z, turn, size, (body) => {
-    ball(body, COL.bunny, 0.4, 0, 0.44, 0, 0.98, 1.12, 0.95);
+  const bunny = (parent, x, y, z, turn = 0, size = 1, fur = COL.bunny) => sitter('bunny', parent, x, y, z, turn, size, (body) => {
+    ball(body, fur, 0.4, 0, 0.44, 0, 0.98, 1.12, 0.95);
     ball(body, '#ffffff', 0.28, 0, 0.42, 0.17, 0.9, 1.1, 0.8);
     ball(body, '#ffffff', 0.15, 0, 0.27, -0.4);
     const arms = [-1, 1].map((s) => group(body, s * 0.26, 0.62, 0.2));
     for (const s of [-1, 1]) {
-      ball(body, COL.bunny, 0.14, s * 0.2, 0.1, 0.32, 0.85, 0.7, 1.6);
-      limb(arms[s < 0 ? 0 : 1], COL.bunny, 0.075, [0, 0, 0], [s * -0.14, -0.2, 0.2]);
+      ball(body, fur, 0.14, s * 0.2, 0.1, 0.32, 0.85, 0.7, 1.6);
+      limb(arms[s < 0 ? 0 : 1], fur, 0.075, [0, 0, 0], [s * -0.14, -0.2, 0.2]);
     }
     const head = group(body, 0, 1.08, 0.08);
-    ball(head, COL.bunny, 0.39, 0, 0, 0, 1.08, 0.95, 0.95);
+    ball(head, fur, 0.39, 0, 0, 0, 1.08, 0.95, 0.95);
     const ears = [-1, 1].map((s) => {
       const e = group(head, s * 0.16, 0.28, -0.02);
       e.rotation.z = -s * 0.16;
-      ball(e, COL.bunny, 0.115, 0, 0.34, 0, 1, 3.5, 0.62);
+      ball(e, fur, 0.115, 0, 0.34, 0, 1, 3.5, 0.62);
       ball(e, COL.pink, 0.065, 0, 0.35, 0.045, 1, 4.6, 0.6);
       return e;
     });
@@ -475,7 +475,79 @@ const Art3D = (() => {
     return { head, ears, arms, stretch: 1.3, setLids: lids(head, [[-0.12, 0.06, 0.23], [0.12, 0.06, 0.23]], 0.045), tap: [0.6, 0.5] };
   });
 
-  // ---------- Landscape ----------
+  // A yellow duck. arms = wings (reach / open), step() waddles, duck.jaw.rotation.x opens the beak.
+  // duck.tuck 0–1 lays the head on the back with the beak under the wing on her +x side.
+  function duck(parent, x, y, z, turn = 0, size = 1) {
+    const skin = '#ffd866', wing = '#f0b93a', orange = '#f08a3c';
+    let legs, jaw, neck, wings;
+    const a = sitter('duck', parent, x, y, z, turn, size, (body) => {
+      ball(body, skin, 0.42, 0, 0.5, -0.02, 0.95, 0.86, 1.2);
+      ball(body, '#ffe79a', 0.3, 0, 0.47, 0.2, 0.92, 0.95, 0.9);
+      const tail = mesh(softCone(0.15, 0.36), skin, 0, 0.56, -0.38, body);
+      tail.rotation.x = -0.95;
+      tail.scale.x = 1.25;
+      neck = limb(body, skin, 0.17, [0, 0.66, 0.2], [0, 0.95, 0.24]);
+      legs = [-1, 1].map((s) => {
+        const l = group(body, s * 0.17, 0.2, 0.04);
+        limb(l, orange, 0.035, [0, 0, 0], [0, -0.15, 0]);
+        ball(l, orange, 0.1, 0, -0.17, 0.06, 0.9, 0.3, 1.25);
+        return l;
+      });
+      wings = [-1, 1].map((s) => {
+        const w = group(body, s * 0.34, 0.66, 0.06);
+        ball(w, wing, 0.27, s * 0.03, -0.13, -0.12, 0.34, 0.72, 1.2);
+        return w;
+      });
+      const head = group(body, 0, 1.08, 0.26);
+      ball(head, skin, 0.3, 0, 0, 0, 1.02, 0.96, 0.98);
+      for (const i of [-1, 0, 1]) limb(head, skin, 0.028, [i * 0.03, 0.26, -0.02], [i * 0.08, 0.37, -0.09]);
+      ball(head, orange, 0.12, 0, -0.045, 0.31, 1.1, 0.4, 1.15);
+      jaw = group(head, 0, -0.075, 0.24);
+      ball(jaw, '#d9702c', 0.1, 0, -0.012, 0.06, 1, 0.32, 1.1);
+      cheeks(head, 0.2, -0.07, 0.2, 0.05);
+      return { head, arms: wings, setLids: lids(head, [[-0.135, 0.075, 0.25], [0.135, 0.075, 0.25]], 0.05), tap: [0.7, 0.65] };
+    });
+    a.step = (t, speed, k) => {
+      legs.forEach((l, i) => (l.rotation.x = Math.sin(t * speed + i * Math.PI) * 0.6 * k));
+      a.root.rotation.z = Math.sin(t * speed) * 0.09 * k;
+    };
+    const live = a.update, rest = a.head.position.clone(), back = new T.Vector3(0.13, 0.86, 0.02);
+    const wing1 = wings[1].position.clone(), over = new T.Vector3(0.37, 0.86, -0.08); // the wing that covers the beak
+    a.tuck = 0;
+    a.update = (t) => {
+      live(t);
+      a.head.position.copy(rest).lerp(back, a.tuck);
+      a.head.rotation.y += a.tuck * 2.6;
+      a.head.rotation.x -= a.tuck * 0.75; // beak down into the feathers
+      neck.rotation.x = mix(0.137, -0.75, a.tuck);
+      neck.position.set(a.tuck * 0.06, 0.805 - a.tuck * 0.04, mix(0.22, 0.14, a.tuck));
+      wings[1].position.copy(wing1).lerp(over, a.tuck);
+    };
+    return Object.assign(a, { jaw });
+  }
+
+  // A small green frog, sitting.
+  const frog = (parent, x, y, z, turn = 0, size = 1) => sitter('frog', parent, x, y, z, turn, size, (body) => {
+    const green = '#7cc05a', light = '#dff0b0';
+    ball(body, green, 0.3, 0, 0.27, -0.03, 1.05, 0.88, 1);
+    ball(body, light, 0.22, 0, 0.25, 0.12, 0.98, 0.9, 0.8);
+    const arms = [-1, 1].map((s) => group(body, s * 0.2, 0.28, 0.16));
+    for (const s of [-1, 1]) {
+      ball(body, '#69ab4a', 0.16, s * 0.27, 0.14, -0.02, 0.8, 0.8, 1.25);
+      ball(body, green, 0.085, s * 0.3, 0.04, 0.2, 1.1, 0.4, 1.4);
+      limb(arms[s < 0 ? 0 : 1], green, 0.05, [0, 0, 0], [s * 0.03, -0.2, 0.08]);
+    }
+    const head = group(body, 0, 0.56, 0.06);
+    ball(head, green, 0.29, 0, 0, 0, 1.15, 0.78, 0.95);
+    for (const s of [-1, 1]) {
+      ball(head, green, 0.115, s * 0.17, 0.19, 0.08);
+      ball(head, '#ffffff', 0.09, s * 0.17, 0.2, 0.13, 1, 1, 0.75);
+    }
+    curve(head, 0, 0.02, 0.268, 0.12, true, 0.012);
+    cheeks(head, 0.22, -0.02, 0.2, 0.05);
+    return { head, arms, setLids: lids(head, [[-0.17, 0.2, 0.185], [0.17, 0.2, 0.185]], 0.048), tap: [0.5, 0.4] };
+  });
+
   // A turtle on four legs, facing +z. step(t, speed, how much 0–1) makes her walk; sleep / look / face as in sitter().
   // turtle.muzzle is the round part of the head (for a yawn), turtle.smile can be hidden meanwhile.
   function turtle(parent, x, y, z, turn = 0, size = 1) {
@@ -520,6 +592,7 @@ const Art3D = (() => {
     return Object.assign(a, { muzzle, smile });
   }
 
+  // ---------- Landscape ----------
   const R = 3.5; // island radius
   // A floating round island; height(x, z) is the shape of the grass on top.
   function island(parent, height, color = COL.grass) {
@@ -1048,6 +1121,21 @@ const Art3D = (() => {
     });
   }
 
+  // White streaks behind a fast runner. draw(x, z, way, on, y): way 1 = running right, -1 = left.
+  function streaks(parent) {
+    const skin = new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.7 });
+    const all = [0.35, 0.65, 0.95].map((y, i) => {
+      const m = limb(parent, skin, 0.022, [-0.35 + i * 0.05, y, 0], [0.3, y, 0]);
+      m.castShadow = m.receiveShadow = false;
+      return m;
+    });
+    const home = all.map((m) => m.position.clone());
+    return (x, z, way, on, y = 0) => all.forEach((m, i) => {
+      m.visible = on > 0.5;
+      m.position.set(x - way * (0.95 + i * 0.12) + home[i].x * 0.2, home[i].y + y, z);
+    });
+  }
+
   // Gives a second animal of the same kind its own tap name.
   function rename(a, name) {
     a.root.traverse((o) => { if (o.userData.tap) o.userData.tap = name; });
@@ -1077,7 +1165,7 @@ const Art3D = (() => {
 
   const kit = {
     T, COL, TAU, clamp01, smooth, mix, clay, mesh, group, ball, limb, curve, softCone, glow, tappable, zzz, fireflies, log, play,
-    fox, starKid, owl, bear, bunny, mouse, hedgehog, moonKid, cloudKid, slab, room, bed, honeyPot, HONEY, cheese, thought, rename, yawner, heart, water, tear, burst, digging, wateringCan, bigLeaf, puffs, farWorld, grumble, cottage, crow, stork, sweat, turtle, island, meadow, pine, bloom, bigTree, flat, mound,
+    fox, starKid, owl, bear, bunny, mouse, hedgehog, moonKid, cloudKid, slab, room, bed, honeyPot, HONEY, cheese, thought, rename, yawner, heart, water, tear, burst, digging, wateringCan, bigLeaf, puffs, farWorld, grumble, cottage, crow, stork, sweat, turtle, duck, frog, streaks, island, meadow, pine, bloom, bigTree, flat, mound,
   };
   let zTexture = null;
   function letterZ() {
