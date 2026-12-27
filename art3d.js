@@ -213,7 +213,9 @@ const Art3D = (() => {
     return f;
   }
 
-  function starKid(parent, x, y, z, size = 1, mood = 'happy') {
+  // sleep 0–1 (not for mood 'sleepy', which never opens its eyes), sad 0–1. lit = false: no lamp inside,
+  // for pages with many stars.
+  function starKid(parent, x, y, z, size = 1, mood = 'happy', lit = true) {
     const root = group(parent, x, y, z);
     root.scale.setScalar(size);
     const body = group(root);
@@ -230,18 +232,18 @@ const Art3D = (() => {
     mesh(geo, skin, 0, 0, 0, body).castShadow = false;
     for (const s of [-1, 1]) {
       if (mood === 'sleepy') curve(body, s * 0.13, 0.06, 0.19, 0.045, true, 0.013);
-      else eye(body, s * 0.13, 0.05, 0.185, 0.045);
       ball(body, '#ff9f7a', 0.05, s * 0.22, -0.05, 0.175, 1, 0.7, 0.3).castShadow = false;
     }
-    curve(body, 0, mood === 'sad' ? -0.12 : -0.05, 0.19, 0.05, mood !== 'sad', 0.013);
+    const setLids = mood === 'sleepy' ? null : lids(body, [[-0.13, 0.05, 0.185], [0.13, 0.05, 0.185]], 0.045);
+    const smile = curve(body, 0, -0.05, 0.19, 0.05, true, 0.013), frown = curve(body, 0, -0.12, 0.19, 0.05, false, 0.013);
     if (mood === 'sad') ball(body, clay('#8fd3ff', { roughness: 0.2, emissive: '#3f8fd0', emissiveIntensity: 0.4 }), 0.035, -0.14, -0.05, 0.2, 0.8, 1.3, 0.6).name = 'tear';
     const halo = glow(body, '#ffc861', 2.7, 0.55);
     halo.position.z = -0.15;
     const light = new T.PointLight('#ffc46b', 7, 7, 1.7);
     light.position.set(0, 0, 0); // inside the star: lights the ground and friends, not its own face
-    body.add(light);
+    if (lit) body.add(light);
     tappable(body, 'star', 0.75);
-    const s = { poke: (t) => (s.spin = t), root, body, light, halo, tear: body.getObjectByName('tear'), spin: -9, bright: 1, bob: 0.08 };
+    const s = { poke: (t) => (s.spin = t), root, body, light, halo, tear: body.getObjectByName('tear'), spin: -9, bright: 1, bob: 0.08, smile, sleep: 0, sad: mood === 'sad' ? 1 : 0 };
     s.update = (t, calm) => {
       const j = t - s.spin;
       const k = j >= 0 && j < 1.1 ? smooth(j / 1.1) : 0;
@@ -251,7 +253,11 @@ const Art3D = (() => {
       const pulse = (calm ? 1 : 1 + Math.sin(t * 2.1) * 0.12) * s.bright * (1 + Math.sin(k * Math.PI) * 0.8);
       light.intensity = 7 * pulse;
       halo.material.opacity = Math.min(1, 0.5 * pulse);
+      smile.visible = s.sad < 0.5;
+      frown.visible = !smile.visible;
+      setLids?.(s.sleep);
       if (s.tear) {
+        s.tear.visible = s.sad >= 0.5;
         const d = (t * 0.45) % 1;
         s.tear.position.y = -0.03 - d * 0.16;
         s.tear.scale.setScalar(Math.sin(d * Math.PI));
@@ -839,6 +845,57 @@ const Art3D = (() => {
     return g;
   }
 
+  // The sleeping world far below, for pages that happen up in the sky.
+  function farWorld(parent) {
+    const low = group(parent, 0, -1.35, -0.4);
+    low.scale.setScalar(0.42);
+    island(low, flat);
+    meadow(low, flat, [['p', -2.4, -0.6, 1.1], ['p', -1.3, -1.8, 1.4], ['p', 0.5, -2.1, 1.15], ['p', 2.0, -1.2, 1.3], ['p', 2.6, 0.5, 0.9], ['p', -2.4, 1.2, 0.8], ['f', 0.4, 2.2, 1.4], ['f', 1.5, 1.7, 1.4], ['g', -0.8, 1.8]]);
+    return low;
+  }
+
+  // Little waves on both sides of a hungry tummy at x, y, z. draw(t) returns how strong the grumble is.
+  function grumble(parent, x, y, z) {
+    const waves = [0, 1, 2, 3].map((i) => {
+      const m = mesh(new T.TorusGeometry(0.3, 0.022, 8, 24, Math.PI * 0.55), new T.MeshBasicMaterial({ color: '#ffe9c0', transparent: true }), 0, 0, 0, parent);
+      m.castShadow = m.receiveShadow = false;
+      m.userData.side = i % 2 ? 1 : -1;
+      m.rotation.z = (i % 2 ? 0 : Math.PI) - Math.PI * 0.275;
+      return m;
+    });
+    return (t) => {
+      const now = t % 3.6;
+      waves.forEach((m, i) => {
+        const a = clamp01((now - 0.9 - (i >> 1) * 0.4) / 1.1);
+        m.position.set(x + m.userData.side * (0.55 + a * 0.4), y, z);
+        m.scale.setScalar(0.8 + a * 0.7);
+        m.material.opacity = Math.sin(a * Math.PI);
+      });
+      return now > 0.8 && now < 2.4 ? Math.sin(((now - 0.8) / 1.6) * Math.PI) : 0;
+    };
+  }
+
+  // A small round house with a pointed roof; the door faces +z.
+  function cottage(parent, x, z, turn = 0, size = 1) {
+    const g = group(parent, x, 0, z);
+    g.rotation.y = turn;
+    g.scale.setScalar(size);
+    mesh(new T.CylinderGeometry(0.85, 0.92, 1.25, 40), '#f3e2c4', 0, 0.6, 0, g);
+    mesh(softCone(1.25, 1.25), '#c9604f', 0, 1.15, 0, g);
+    slab(g, '#a86a4a', 0.24, 0.6, 0.24, 0.55, 1.95, -0.2, 0.04);
+    slab(g, '#8a5a3c', 0.5, 0.82, 0.12, 0, 0.42, 0.88, 0.1);
+    ball(g, COL.star, 0.04, 0.14, 0.42, 0.97);
+    const light = new T.MeshBasicMaterial({ color: '#ffd98a' });
+    for (const s of [-1, 1]) {
+      const w = group(g, s * 0.58, 0.72, 0.68);
+      w.rotation.y = s * 0.7;
+      slab(w, '#fff6ea', 0.38, 0.4, 0.06, 0, 0, 0, 0.03);
+      slab(w, light, 0.29, 0.31, 0.06, 0, 0, 0.02, 0.02).castShadow = false;
+    }
+    glow(g, '#ffc46b', 2, 0.25).position.set(0, 0.7, 1.05);
+    return g;
+  }
+
   // Gives a second animal of the same kind its own tap name.
   function rename(a, name) {
     a.root.traverse((o) => { if (o.userData.tap) o.userData.tap = name; });
@@ -868,7 +925,7 @@ const Art3D = (() => {
 
   const kit = {
     T, COL, TAU, clamp01, smooth, mix, clay, mesh, group, ball, limb, curve, softCone, glow, tappable, zzz, fireflies, log, play,
-    fox, starKid, owl, bear, bunny, mouse, hedgehog, moonKid, cloudKid, slab, room, bed, honeyPot, HONEY, cheese, thought, rename, yawner, heart, water, tear, burst, digging, wateringCan, bigLeaf, puffs, island, meadow, pine, bloom, bigTree, flat, mound,
+    fox, starKid, owl, bear, bunny, mouse, hedgehog, moonKid, cloudKid, slab, room, bed, honeyPot, HONEY, cheese, thought, rename, yawner, heart, water, tear, burst, digging, wateringCan, bigLeaf, puffs, farWorld, grumble, cottage, island, meadow, pine, bloom, bigTree, flat, mound,
   };
   let zTexture = null;
   function letterZ() {
@@ -891,15 +948,17 @@ const Art3D = (() => {
   // ---------- Stage: one canvas shared by all pages ----------
   let stage = null;
 
-  // Light for each sky: air (all around), sun (from the front right), how bright the stars are.
+  // Light for each sky: air (all around), sun (from the front right, shine = how strong), how bright the stars are.
   const LIGHT = {
     night: { air: '#a9b8ff', power: 1.7, sun: '#e6e4ff', stars: 1 },
+    dark: { air: '#7f8fd8', power: 0.95, sun: '#aab4f0', shine: 1.1, stars: 0.5 }, // deep in the forest
     dusk: { air: '#ffd0c0', power: 2, sun: '#ffd9b0', stars: 0.3 },
     day: { air: '#eaf4ff', power: 2.1, sun: '#fff3dc', stars: 0 },
     gold: { air: '#ffe6b8', power: 2, sun: '#ffe9c0', stars: 0.35 },
   };
   const SKIES = {
     night: [[0, '#16204a'], [0.55, '#33407f'], [1, '#6a5c9c']],
+    dark: [[0, '#0b1230'], [0.6, '#1a2452'], [1, '#33305f']],
     dusk: [[0, '#3f3f80'], [0.45, '#a4648f'], [0.78, '#f0957a'], [1, '#f7c58d']],
     day: [[0, '#6fb6ea'], [0.6, '#b5def6'], [1, '#fbeed2']],
     gold: [[0, '#b9713f'], [0.5, '#eeb055'], [1, '#ffe3a0']],
@@ -1035,6 +1094,7 @@ const Art3D = (() => {
     s.air.color.set(light.air);
     s.air.intensity = light.power;
     s.sun.color.set(light.sun);
+    s.sun.intensity = light.shine ?? 2.3;
   }
 
   function tap(s, e) {

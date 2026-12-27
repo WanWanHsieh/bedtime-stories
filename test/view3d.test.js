@@ -109,7 +109,7 @@ test('each 3D story has one working scene per page', () => {
       g.traverse((o) => { if (![...o.position.toArray(), ...o.scale.toArray(), o.rotation.x, o.rotation.y, o.rotation.z].every(Number.isFinite)) bad.push('page ' + (i + 1)); });
       // With reduced motion the page is drawn at t = 20 again and again: nothing may creep away.
       const still = new THREE.Group(), calm = make(still);
-      const look = () => { const all = []; still.traverse((o) => all.push(...o.position.toArray(), ...o.scale.toArray())); return all.join(); };
+      const look = () => { const all = []; still.traverse((o) => all.push(...o.position.toArray(), ...o.scale.toArray(), o.rotation.x, o.rotation.y, o.rotation.z)); return all.join(); };
       for (let n = 0; n < 3; n++) calm.update(20, true);
       const before = look();
       for (let n = 0; n < 20; n++) calm.update(20, true);
