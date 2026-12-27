@@ -476,6 +476,50 @@ const Art3D = (() => {
   });
 
   // ---------- Landscape ----------
+  // A turtle on four legs, facing +z. step(t, speed, how much 0–1) makes her walk; sleep / look / face as in sitter().
+  // turtle.muzzle is the round part of the head (for a yawn), turtle.smile can be hidden meanwhile.
+  function turtle(parent, x, y, z, turn = 0, size = 1) {
+    const skin = '#9cc46f', shell = '#4f8a5b';
+    let legs, muzzle, smile;
+    const a = sitter('turtle', parent, x, y, z, turn, size, (body) => {
+      ball(body, '#e8d9a0', 0.5, 0, 0.27, -0.05, 0.98, 0.3, 1.1);
+      ball(body, '#7a5b3c', 0.56, 0, 0.32, -0.05, 1.02, 0.2, 1.12);
+      const dome = [0.55, 0.47, 0.6];
+      ball(body, shell, 1, 0, 0.34, -0.05, ...dome);
+      // Plates: one on top, two rings around it, lying on the shell.
+      const up = new T.Vector3(0, 0, 1), n = new T.Vector3();
+      const plate = (tilt, round, r) => {
+        const d = [Math.sin(tilt) * Math.sin(round), Math.cos(tilt), Math.sin(tilt) * Math.cos(round)];
+        const p = ball(body, '#79b06a', r, d[0] * dome[0], 0.34 + d[1] * dome[1], -0.05 + d[2] * dome[2], 1, 1, 0.22);
+        p.quaternion.setFromUnitVectors(up, n.set(d[0] / dome[0], d[1] / dome[1], d[2] / dome[2]).normalize());
+      };
+      plate(0, 0, 0.17);
+      for (let i = 0; i < 6; i++) plate(0.78, (i * TAU) / 6, 0.14);
+      for (let i = 0; i < 9; i++) plate(1.3, ((i + 0.5) * TAU) / 9, 0.085);
+      legs = [[-1, 1], [1, 1], [-1, -1], [1, -1]].map(([s, f]) => {
+        const l = group(body, s * 0.36, 0.26, -0.05 + f * 0.36);
+        limb(l, skin, 0.115, [0, 0, 0], [s * 0.05, -0.13, f * 0.03]);
+        ball(l, skin, 0.13, s * 0.05, -0.19, f * 0.03 + 0.04, 1, 0.55, 1.2);
+        return l;
+      });
+      const tail = mesh(softCone(0.07, 0.24, 16), skin, 0, 0.24, -0.72, body);
+      tail.rotation.x = -1.9;
+      const head = group(body, 0, 0.42, 0.48);
+      limb(head, skin, 0.13, [0, -0.04, -0.08], [0, 0.2, 0.2]);
+      muzzle = group(head, 0, 0.32, 0.28);
+      ball(muzzle, skin, 0.29, 0, 0, 0, 1.02, 0.95, 0.98);
+      smile = curve(muzzle, 0, -0.07, 0.28, 0.07, true, 0.012);
+      cheeks(muzzle, 0.2, -0.06, 0.19, 0.05);
+      for (const s of [-1, 1]) ball(muzzle, '#6f9a4c', 0.013, s * 0.03, 0.02, 0.286);
+      return { head, setLids: lids(muzzle, [[-0.13, 0.07, 0.25], [0.13, 0.07, 0.25]], 0.055), tap: [0.75, 0.45] };
+    });
+    a.step = (t, speed, k) => {
+      legs.forEach((l, i) => (l.rotation.x = Math.sin(t * speed + (i === 0 || i === 3 ? 0 : Math.PI)) * 0.42 * k));
+      a.root.rotation.z = Math.sin(t * speed) * 0.025 * k;
+    };
+    return Object.assign(a, { muzzle, smile });
+  }
+
   const R = 3.5; // island radius
   // A floating round island; height(x, z) is the shape of the grass on top.
   function island(parent, height, color = COL.grass) {
@@ -1033,7 +1077,7 @@ const Art3D = (() => {
 
   const kit = {
     T, COL, TAU, clamp01, smooth, mix, clay, mesh, group, ball, limb, curve, softCone, glow, tappable, zzz, fireflies, log, play,
-    fox, starKid, owl, bear, bunny, mouse, hedgehog, moonKid, cloudKid, slab, room, bed, honeyPot, HONEY, cheese, thought, rename, yawner, heart, water, tear, burst, digging, wateringCan, bigLeaf, puffs, farWorld, grumble, cottage, crow, stork, sweat, island, meadow, pine, bloom, bigTree, flat, mound,
+    fox, starKid, owl, bear, bunny, mouse, hedgehog, moonKid, cloudKid, slab, room, bed, honeyPot, HONEY, cheese, thought, rename, yawner, heart, water, tear, burst, digging, wateringCan, bigLeaf, puffs, farWorld, grumble, cottage, crow, stork, sweat, turtle, island, meadow, pine, bloom, bigTree, flat, mound,
   };
   let zTexture = null;
   function letterZ() {
