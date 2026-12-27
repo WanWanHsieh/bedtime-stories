@@ -91,7 +91,7 @@
       </details>
       <details>
         <summary>插圖、字型和語音有授權嗎？</summary>
-        <p>插圖是本站手繪的向量圖（SVG）。字型使用開源的 Andika、Noto Sans TC（SIL Open Font License 1.1）。朗讀使用瀏覽器內建的語音。</p>
+        <p>插圖是本站手繪的向量圖（SVG），立體插圖使用開源的 Three.js（MIT License）。字型使用開源的 Andika、Noto Sans TC（SIL Open Font License 1.1）。朗讀使用瀏覽器內建的語音。</p>
       </details>
       <details>
         <summary>網站會蒐集個人資料嗎？</summary>
@@ -198,11 +198,18 @@
           <p>電腦用 Edge 瀏覽器開，選名稱有「Natural」的聲音最自然。</p>
           <p>聲音名稱後面有 ✓ 的，會告訴網頁唸到哪個字，跟讀最準（用過一次後才會標上）。標「跟讀較不準」的聲音（例如 Chrome 的 Google 聲音）不會回報位置，跟讀只能估算。</p>
         </details>
-        <div class="version">版本 5.50（2026-12-25）</div>
+        <div class="version">版本 5.60（2026-12-27）</div>
       </details>
     </div>
 
-    <figure id="art" class="art"></figure>
+    <div class="art-box">
+      <figure id="art" class="art"></figure>
+      <div id="view3d" class="view3d" role="group" aria-label="插圖樣式" hidden>
+        <button id="view-flat" type="button" aria-pressed="true">平面</button>
+        <button id="view-solid" type="button" aria-pressed="false">立體</button>
+      </div>
+      <p id="view3d-tip" class="view3d-tip" aria-live="polite" hidden></p>
+    </div>
 
     <div class="treasure-row">
       <button id="warm-btn" class="treasure-box row-btn" aria-label="重點單字暖身"><span class="aa" aria-hidden="true">Aa</span> 單字</button>

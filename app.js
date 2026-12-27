@@ -1064,6 +1064,89 @@ function route() {
   updateStuck();
 }
 
+// ---------- 3D pictures (立體模式) ----------
+// Only these stories have 3D scenes (art3d.js). The files load when 立體 is first used.
+const STORIES_3D = ['luna-lost-star'];
+let want3d = load('view3d', '0') === '1';
+let art3d = ''; // '', 'loading', 'ready' or 'failed'
+
+function showArt(p) {
+  const story = state.story;
+  const has = STORIES_3D.includes(story.id);
+  let on = false;
+  if (has && want3d && art3d === 'ready') {
+    try {
+      Art3D.show($('art'), story.id, state.page, `立體插圖：${p.zh}`, fail3d);
+      on = true;
+    } catch {
+      art3d = 'failed';
+    }
+  }
+  if (!on) $('art').innerHTML = p.art;
+  $('art').classList.toggle('is3d', on);
+  if (has && want3d && !art3d) load3d();
+  update3dSwitch(has);
+}
+
+function update3dSwitch(has) {
+  $('view3d').hidden = !has;
+  const failed = art3d === 'failed';
+  $('view-flat').setAttribute('aria-pressed', String(!want3d || failed));
+  $('view-solid').setAttribute('aria-pressed', String(want3d && !failed));
+  const tip = !has || !want3d ? '' : failed ? '立體畫面打不開，先看平面的' : art3d === 'loading' ? '立體畫面準備中…' : '左右拖曳可以轉動，點點看角色';
+  if ($('view3d-tip').textContent !== tip) $('view3d-tip').textContent = tip; // unchanged: screen readers stay quiet
+  $('view3d-tip').hidden = !tip;
+}
+
+function addScript(src) {
+  return new Promise((ok, no) => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.onload = ok;
+    s.onerror = () => { s.remove(); no(new Error(`cannot load ${src}`)); };
+    document.head.append(s);
+  });
+}
+
+async function load3d() {
+  art3d = 'loading';
+  try {
+    if (typeof THREE === 'undefined') await addScript('vendor/three-lite.js');
+    if (typeof Art3D === 'undefined') await addScript('art3d.js');
+    art3d = 'ready';
+  } catch {
+    art3d = 'failed';
+  }
+  redrawArt();
+}
+
+// Phones often take the graphics memory back while the page is in the background.
+// Try once more when the page is looked at; a second loss within a minute means the device can't cope.
+let lost3d = -Infinity;
+function fail3d() {
+  if (document.hidden) {
+    document.addEventListener('visibilitychange', fail3d, { once: true });
+    return;
+  }
+  if (Date.now() - lost3d < 60000) art3d = 'failed';
+  lost3d = Date.now();
+  redrawArt();
+}
+
+// Changes only the picture, so reading aloud and the word card carry on.
+function redrawArt() {
+  if (state.story && !$('reader').hidden) showArt(state.story.pages[state.page]);
+}
+
+function set3d(on) {
+  want3d = on;
+  save('view3d', on ? '1' : '0');
+  if (art3d === 'failed') art3d = ''; // pressing 立體 again tries once more
+  redrawArt();
+}
+$('view-flat').onclick = () => set3d(false);
+$('view-solid').onclick = () => set3d(true);
+
 // ---------- Reader ----------
 function renderPage() {
   const { story, page } = state;
@@ -1071,7 +1154,7 @@ function renderPage() {
   // Just peeking at page 1 of another story must not wipe out the place in the one left part-way.
   if (page > 0 || lastRead()?.id === story.id) save('last', JSON.stringify({ id: story.id, page }));
   const p = story.pages[page];
-  $('art').innerHTML = p.art;
+  showArt(p);
   renderDots();
 
   // Wrap each word in a span that remembers its character range for boundary highlighting.
@@ -1778,6 +1861,8 @@ let touchX = null;
 $('art').addEventListener('touchstart', (e) => (touchX = e.touches[0].clientX), { passive: true });
 $('art').addEventListener('touchend', (e) => {
   if (touchX === null) return;
+  // In 3D a sideways drag turns the scene; pages turn with the buttons.
+  if ($('art').classList.contains('is3d')) { touchX = null; return; }
   const dx = e.changedTouches[0].clientX - touchX;
   if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1);
   touchX = null;
