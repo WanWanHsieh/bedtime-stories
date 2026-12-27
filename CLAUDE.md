@@ -134,6 +134,7 @@
 
 ## 立體插圖（使用者要求：全部故事分批改成完整 3D，不做紙雕／2.5D）
 - 閱讀頁圖片左上角「平面／立體」切換（`#view3d`），只有 `app.js` 的 `STORIES_3D` 列出的故事才出現；選擇存 localStorage `view3d`，預設平面
+- 書架「全部」旁邊的「立體故事」書脊（使用者要求，女兒想先看）：自動列出 `STORIES_3D` 裡已上架的故事，最新做好的排最前面；從這裡點進故事會直接切到立體。它不是真的分類（不在 `CATEGORIES`），故事仍留在原本的分類，「全部」不重複列出
 - 已完成：luna-lost-star、quiet-game、owl-night-job、luna-says-sorry、milo-cheese-moon、moon-blanket、bear-honey-dream、hattie-hug、mouse-new-bed、pip-night-garden、five-little-stars、shy-little-star、fox-and-grapes（以 `STORIES_3D` 為準）
 - `art3d.js`：舞台（鏡頭、天空、拖曳、點擊）和共用零件 `kit`；`scenes3d/<故事 id>.js`：每篇一檔，`Art3D.add(id, (kit) => [每頁一個函式])`，讀到那篇才下載
 - 可重用角色：fox（pose：sit／walk／sleep／lift）、starKid（`sleep`、`sad` 0–1；一頁很多顆時 `lit` 傳 false，不放燈比較省）、owl（`sleep`、`fly`、`look`）、bear、bunny、mouse、hedgehog（都有 `sleep` 0–1、`look`、`face`、`droop`、`reach` 舉手、`open` 張開手）、moonKid（圓月亮：`cold`、`warm`、`sleep`）、cloudKid（有臉的雲，要給點擊名稱）。同一頁有兩隻同種動物時用 `rename()` 分開點擊。新的坐姿動物用 `sitter()` 做
