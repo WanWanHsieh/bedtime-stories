@@ -318,17 +318,17 @@ const Art3D = (() => {
   }
 
   // Shared life of the sitting animals: breathing, blinking, hopping when tapped, dozing off.
-  // sleep 0–1, look = head tilt up, face = head turn, droop 0–1 = sad ears.
+  // sleep 0–1, look = head tilt up, face = head turn, droop 0–1 = sad ears, reach 0–1 = arms up (bear, mouse).
   function sitter(name, parent, x, y, z, turn, size, parts) {
     const root = group(parent, x, y, z);
     root.rotation.y = turn;
     root.scale.setScalar(size);
     const body = group(root);
-    const { head, ears = [], setLids, tap } = parts(body);
+    const { head, ears = [], arms = [], setLids, tap } = parts(body);
     const earRest = ears.map((e) => e.rotation.clone());
     tappable(body, name, ...tap);
     const beat = 0.6 + (Math.abs(x * 7 + z * 3) % 1) * 0.5; // so a row of animals is not in step
-    const a = { root, body, head, sleep: 0, look: 0, face: 0, droop: 0, jump: -9, poke: (t) => (a.jump = t) };
+    const a = { root, body, head, sleep: 0, look: 0, face: 0, droop: 0, reach: 0, jump: -9, poke: (t) => (a.jump = t) };
     a.update = (t) => {
       const j = t - a.jump, awake = 1 - a.sleep;
       const active = j >= 0 && j < 0.9;
@@ -345,6 +345,7 @@ const Art3D = (() => {
         e.rotation.z = earRest[i].z + out * (twitch + Math.max(a.droop, a.sleep * 0.6) * 0.75);
         e.rotation.x = earRest[i].x - Math.max(a.droop, a.sleep * 0.6) * 0.5;
       });
+      arms.forEach((m) => (m.rotation.x = -a.reach * 2.3));
       setLids(Math.max(a.sleep, (t * beat) % 3.1 > 3 ? 1 : 0));
     };
     return a;
@@ -356,10 +357,11 @@ const Art3D = (() => {
   const bear = (parent, x, y, z, turn = 0, size = 1) => sitter('bear', parent, x, y, z, turn, size, (body) => {
     ball(body, COL.bear, 0.6, 0, 0.66, 0, 1, 1.08, 0.92);
     ball(body, COL.bearLight, 0.42, 0, 0.62, 0.24, 0.95, 1.1, 0.8);
+    const arms = [-1, 1].map((s) => group(body, s * 0.5, 0.98, 0.08));
     for (const s of [-1, 1]) {
       ball(body, COL.bear, 0.21, s * 0.38, 0.19, 0.5, 1, 1.05, 0.8);
       ball(body, COL.bearLight, 0.12, s * 0.38, 0.2, 0.63, 1, 1, 0.45);
-      limb(body, COL.bear, 0.14, [s * 0.5, 0.98, 0.08], [s * 0.52, 0.58, 0.42]);
+      limb(arms[s < 0 ? 0 : 1], COL.bear, 0.14, [0, 0, 0], [s * 0.02, -0.4, 0.34]);
     }
     const head = group(body, 0, 1.56, 0.08);
     ball(head, COL.bear, 0.5, 0, 0, 0, 1.08, 0.94, 0.95);
@@ -373,7 +375,7 @@ const Art3D = (() => {
     ball(head, clay(COL.ink, { roughness: 0.3 }), 0.075, 0, -0.03, 0.58, 1.25, 0.85, 0.7);
     curve(head, 0, -0.16, 0.578, 0.06, true, 0.012);
     cheeks(head, 0.35, -0.09, 0.36, 0.075);
-    return { head, ears, setLids: lids(head, [[-0.19, 0.09, 0.44], [0.19, 0.09, 0.44]], 0.062), tap: [0.95, 0.95] };
+    return { head, ears, arms, setLids: lids(head, [[-0.19, 0.09, 0.44], [0.19, 0.09, 0.44]], 0.062), tap: [0.95, 0.95] };
   });
 
   const bunny = (parent, x, y, z, turn = 0, size = 1) => sitter('bunny', parent, x, y, z, turn, size, (body) => {
@@ -403,9 +405,10 @@ const Art3D = (() => {
   const mouse = (parent, x, y, z, turn = 0, size = 1) => sitter('mouse', parent, x, y, z, turn, size, (body) => {
     ball(body, COL.mouse, 0.29, 0, 0.31, 0, 1, 1.1, 0.95);
     ball(body, COL.cream, 0.2, 0, 0.3, 0.13, 0.9, 1.1, 0.8);
+    const arms = [-1, 1].map((s) => group(body, s * 0.18, 0.44, 0.14));
     for (const s of [-1, 1]) {
       ball(body, COL.pink, 0.07, s * 0.14, 0.05, 0.24, 1, 0.6, 1.5);
-      limb(body, COL.mouse, 0.045, [s * 0.18, 0.44, 0.14], [s * 0.07, 0.35, 0.27]);
+      limb(arms[s < 0 ? 0 : 1], COL.mouse, 0.045, [0, 0, 0], [s * -0.11, -0.09, 0.13]);
     }
     const tail = new T.CatmullRomCurve3([[0, 0.1, -0.22], [0.3, 0.06, -0.42], [0.55, 0.12, -0.2], [0.72, 0.34, -0.12]].map((p) => new T.Vector3(...p)));
     mesh(new T.TubeGeometry(tail, 28, 0.028, 10), COL.pink, 0, 0, 0, body);
@@ -420,7 +423,7 @@ const Art3D = (() => {
       return e;
     });
     cheeks(head, 0.2, -0.07, 0.2, 0.045);
-    return { head, ears, setLids: lids(head, [[-0.12, 0.05, 0.25], [0.12, 0.05, 0.25]], 0.045), tap: [0.55, 0.55] };
+    return { head, ears, arms, setLids: lids(head, [[-0.12, 0.05, 0.25], [0.12, 0.05, 0.25]], 0.045), tap: [0.55, 0.55] };
   });
 
   const hedgehog = (parent, x, y, z, turn = 0, size = 1) => sitter('hedgehog', parent, x, y, z, turn, size, (body) => {
@@ -602,6 +605,165 @@ const Art3D = (() => {
     return g;
   }
 
+  // ---------- Sky friends ----------
+  // The round moon as a character. cold 0–1 (blue and shivering), sleep 0–1, warm 0–1 (extra glow).
+  function moonKid(parent, x, y, z, size = 1) {
+    const root = group(parent, x, y, z);
+    root.scale.setScalar(size);
+    const body = group(root);
+    const skin = clay(COL.moon, { emissive: '#ffd98a', emissiveIntensity: 0.4 });
+    ball(body, skin, 1, 0, 0, 0).castShadow = false;
+    const spots = clay('#e9d48e', { emissive: '#d9b566', emissiveIntensity: 0.3 });
+    for (const [a, b, r] of [[0.62, 0.62, 0.17], [-0.66, 0.5, 0.11], [-0.5, -0.66, 0.15], [0.68, -0.5, 0.1], [0.05, 0.86, 0.09]]) {
+      const c = ball(body, spots, r, a, b, Math.sqrt(Math.max(0, 1 - a * a - b * b)), 1, 1, 0.3);
+      c.quaternion.setFromUnitVectors(new T.Vector3(0, 0, 1), c.position.clone().normalize());
+      c.castShadow = false;
+    }
+    const setLids = lids(body, [[-0.3, 0.08, 0.93], [0.3, 0.08, 0.93]], 0.1);
+    const smile = curve(body, 0, -0.12, 0.985, 0.13, true, 0.022);
+    const frown = curve(body, 0, -0.3, 0.955, 0.1, false, 0.022);
+    cheeks(body, 0.54, -0.14, 0.82, 0.13);
+    const halo = glow(body, '#ffe6a8', 5, 0.35);
+    halo.position.z = -0.5;
+    tappable(body, 'moonKid', 1.15);
+    const pale = new T.Color(COL.moon), blue = new T.Color('#b9cdf5'), tan = new T.Color('#e9d48e'), steel = new T.Color('#93a9dc');
+    const m = { root, body, smile, cold: 0, sleep: 0, warm: 0, face: 0, look: 0, jump: -9, poke: (t) => (m.jump = t) };
+    m.update = (t, calm) => {
+      const j = t - m.jump, k = j >= 0 && j < 1.2 ? Math.sin((j / 1.2) * Math.PI) : 0;
+      skin.color.copy(pale).lerp(blue, m.cold);
+      spots.color.copy(tan).lerp(steel, m.cold);
+      spots.emissiveIntensity = 0.3 * (1 - m.cold);
+      skin.emissiveIntensity = 0.4 + m.warm * 0.12 + k * 0.25 - m.cold * 0.25;
+      halo.material.opacity = 0.35 + m.warm * 0.25 + k * 0.3 - m.cold * 0.2;
+      body.position.set(calm ? 0 : Math.sin(t * 34) * 0.018 * m.cold * (Math.sin(t * 1.7) > -0.3 ? 1 : 0), Math.sin(t * 0.9) * 0.05, 0);
+      body.rotation.set(-m.look, m.face + Math.sin(t * 0.4) * 0.08, Math.sin(t * 0.7) * 0.04 + (k ? Math.sin(j * 9) * 0.12 * k : 0) + m.sleep * 0.1);
+      body.scale.setScalar(1 + k * 0.07 + Math.sin(t * 1.4) * 0.008);
+      smile.visible = m.cold < 0.5;
+      frown.visible = !smile.visible;
+      setLids(Math.max(m.sleep, t % 4.7 > 4.55 ? 1 : 0));
+    };
+    return m;
+  }
+
+  // A fluffy cloud with a face. name = its tap name, so several can share a page.
+  function cloudKid(parent, name, x, y, z, size = 1) {
+    const root = group(parent, x, y, z);
+    root.scale.setScalar(size);
+    const body = group(root);
+    const white = clay('#f3f1ff', { roughness: 1, emissive: '#8f8fd0', emissiveIntensity: 0.18 });
+    for (const [px, py, pz, r] of [[0, 0.08, 0, 0.5], [-0.5, -0.04, 0, 0.36], [0.52, -0.05, 0, 0.38], [-0.24, 0.3, -0.06, 0.34], [0.28, 0.27, -0.05, 0.31], [-0.84, -0.13, 0, 0.23], [0.87, -0.14, 0, 0.23], [0, -0.14, 0.05, 0.4]]) ball(body, white, r, px, py, pz);
+    const setLids = lids(body, [[-0.17, 0.08, 0.475], [0.17, 0.08, 0.475]], 0.055);
+    curve(body, 0, -0.02, 0.5, 0.055, true, 0.012);
+    cheeks(body, 0.3, -0.03, 0.44, 0.07);
+    tappable(body, name, 0.8);
+    const beat = 0.7 + (Math.abs(x * 5 + y * 3) % 1) * 0.5;
+    const c = { root, body, sleep: 0, face: 0, jump: -9, poke: (t) => (c.jump = t) };
+    c.update = (t) => {
+      const j = t - c.jump, k = j >= 0 && j < 1 ? Math.sin(j * Math.PI) : 0;
+      body.position.y = Math.sin(t * beat + beat * 20) * 0.07 + k * 0.3;
+      body.scale.set(1 + k * 0.14 + Math.sin(t * beat * 1.4) * 0.015, 1 - k * 0.08 + Math.sin(t * beat * 1.4 + 1) * 0.02, 1);
+      body.rotation.y = c.face + Math.sin(t * beat * 0.5) * 0.12;
+      setLids(Math.max(c.sleep, (t * beat) % 4 > 3.88 ? 1 : 0));
+    };
+    return c;
+  }
+
+  // ---------- Things and rooms ----------
+  // A box with round corners; x, y, z is its middle.
+  function slab(parent, color, w, h, d, x, y, z, r = 0.08) {
+    const e = Math.min(r, w / 2.01, h / 2.01, d / 2.01), a = w / 2 - e, b = h / 2 - e;
+    const shape = new T.Shape();
+    shape.moveTo(-a, -b); shape.lineTo(a, -b); shape.lineTo(a, b); shape.lineTo(-a, b);
+    shape.closePath();
+    const geo = new T.ExtrudeGeometry(shape, { depth: d - e * 2, bevelEnabled: true, bevelThickness: e, bevelSize: e, bevelSegments: 5, curveSegments: 4 });
+    geo.translate(0, 0, e - d / 2);
+    return mesh(geo, color, x, y, z, parent);
+  }
+
+  // A round room without a front: floor, rug, back wall and window. The wall is see-through from behind.
+  function room(parent, { wall = '#7f78b8', floor = '#a8785a', rug = '#8f7fc4', day = false } = {}) {
+    mesh(new T.CylinderGeometry(3.4, 3.2, 0.35, 72), floor, 0, -0.175, 0, parent);
+    ball(parent, rug, 1.9, 0, 0, 0.7, 1.15, 0.018, 0.85);
+    const geo = new T.CylinderGeometry(3.3, 3.3, 3.1, 64, 1, true, Math.PI * 0.56, Math.PI * 0.88);
+    geo.scale(-1, 1, 1); // turns the faces to the inside
+    const n = geo.attributes.normal;
+    for (let i = 0; i < n.count; i++) n.setXYZ(i, -n.getX(i), n.getY(i), -n.getZ(i));
+    mesh(geo, wall, 0, 1.55, 0, parent).castShadow = false;
+    const win = group(parent, -1.15, 1.95, -3.0);
+    win.rotation.y = 0.36;
+    const pane = new T.MeshBasicMaterial({ color: day ? '#bfe6ff' : '#26336b' });
+    slab(win, pane, 1.05, 1.15, 0.06, 0, 0, 0).castShadow = false;
+    for (const [w, h, px, py] of [[1.25, 0.12, 0, 0.6], [1.35, 0.14, 0, -0.62], [0.12, 1.25, -0.56, 0], [0.12, 1.25, 0.56, 0], [0.07, 1.15, 0, 0], [1.05, 0.07, 0, 0]]) slab(win, '#f4e6d0', w, h, 0.14, px, py, 0.04, 0.03);
+    if (!day) for (const [px, py] of [[-0.3, 0.33], [0.22, 0.2], [0.35, 0.42], [-0.2, -0.3]]) ball(win, new T.MeshBasicMaterial({ color: '#fff3c4' }), 0.03, px, py, 0.05);
+  }
+
+  // A bed with its foot to the front. Put a sitter at (0, 0.12, -0.55) of the returned group to tuck it in.
+  function bed(parent, x, z, turn = 0, color = '#7c8fd1') {
+    const g = group(parent, x, 0, z);
+    g.rotation.y = turn;
+    slab(g, '#8a6244', 1.9, 1.75, 0.16, 0, 0.87, -1.25, 0.08);
+    slab(g, '#8a6244', 1.9, 0.62, 0.14, 0, 0.31, 1.15, 0.06);
+    slab(g, '#fff6ea', 1.7, 0.4, 2.3, 0, 0.42, -0.05, 0.12);
+    ball(g, '#ffffff', 0.62, 0, 0.95, -0.98, 1.2, 0.72, 0.36);
+    slab(g, color, 1.82, 0.5, 1.5, 0, 0.52, 0.36, 0.2);
+    const hump = ball(g, color, 0.72, 0, 0.62, 0.12, 1.08, 0.62, 1.15);
+    slab(g, '#fff6ea', 1.7, 0.16, 0.3, 0, 0.79, -0.32, 0.07);
+    return Object.assign(g, { hump });
+  }
+
+  const HONEY = { roughness: 0.22, emissive: '#c27a12', emissiveIntensity: 0.35 };
+  function honeyPot(parent, x, y, z, size = 1) {
+    const g = group(parent, x, y, z);
+    g.scale.setScalar(size);
+    ball(g, '#c98a4b', 0.4, 0, 0.36, 0, 1, 0.92, 1);
+    mesh(new T.TorusGeometry(0.29, 0.07, 12, 36), '#a86a35', 0, 0.68, 0, g).rotation.x = Math.PI / 2;
+    ball(g, clay('#f6b32c', HONEY), 0.27, 0, 0.69, 0, 1, 0.35, 1);
+    for (const [a, len] of [[0.25, 0.26], [0.75, 0.14], [-0.35, 0.16]]) limb(g, clay('#f6b32c', HONEY), 0.055, [Math.sin(a) * 0.33, 0.7, Math.cos(a) * 0.33], [Math.sin(a) * 0.41, 0.7 - len, Math.cos(a) * 0.41]);
+    return g;
+  }
+
+  // A ball of cheese with holes.
+  function cheese(parent, x, y, z, r = 0.5) {
+    const g = group(parent, x, y, z);
+    ball(g, clay('#ffcf4d', { emissive: '#e09a1a', emissiveIntensity: 0.3 }), r, 0, 0, 0);
+    for (const [a, b, s] of [[-0.4, 0.4, 0.2], [0.35, 0.5, 0.13], [0.5, -0.1, 0.19], [-0.1, -0.05, 0.12], [-0.6, -0.25, 0.14], [0.05, -0.6, 0.18]]) {
+      const c = ball(g, '#dc9a2c', r * s, a * r, b * r, Math.sqrt(1 - a * a - b * b) * r, 1, 1, 0.25);
+      c.quaternion.setFromUnitVectors(new T.Vector3(0, 0, 1), c.position.clone().normalize());
+    }
+    return g;
+  }
+
+  // A dream bubble; put things in the returned group in front of z = 0.3. from = where the small puffs start.
+  // show(k): 0 hidden … 1 open.
+  function thought(parent, x, y, z, size, from) {
+    const g = group(parent, x, y, z);
+    const skin = new T.MeshBasicMaterial({ color: '#dcd8f7' });
+    const puffs = [0, 1, 2].map((i) => {
+      const k = 0.12 + i * 0.2;
+      return ball(parent, skin, 0.08 + i * 0.055, mix(from[0], x, k), mix(from[1], y, k), mix(from[2], z, k));
+    });
+    const lobes = [[0, 0, 1], [-0.75, -0.1, 0.72], [0.75, -0.1, 0.72], [-0.4, 0.42, 0.68], [0.42, 0.4, 0.7], [-0.4, -0.42, 0.66], [0.42, -0.42, 0.66]].map(([a, b, r]) => ball(g, skin, r, a, b, 0, 1, 1, 0.16));
+    [...puffs, ...lobes].forEach((m) => (m.castShadow = m.receiveShadow = false));
+    g.show = (t, k) => {
+      puffs.forEach((p, i) => p.scale.setScalar(Math.max(0.001, smooth(k * 3 - i * 0.6) * (1 + Math.sin(t * 2 + i) * 0.06))));
+      g.scale.setScalar(Math.max(0.001, smooth(k * 1.8 - 0.8)) * size);
+      g.position.y = y + Math.sin(t * 0.8) * 0.05;
+    };
+    return g;
+  }
+
+  // Gives a second animal of the same kind its own tap name.
+  function rename(a, name) {
+    a.root.traverse((o) => { if (o.userData.tap) o.userData.tap = name; });
+    return a;
+  }
+
+  // A yawning mouth on a sitter's head; draw(k) with k = 0 closed … 1 wide.
+  function yawner(head, y, z, r) {
+    const m = ball(head, '#a8495c', r, 0, y, z);
+    return (k) => m.scale.set(Math.max(0.001, k), Math.max(0.001, k * 1.3), Math.max(0.001, k * 0.5));
+  }
+
   // Wraps up a scene made of characters: each moves by itself and does its thing when tapped.
   // before(t, calm) sets moods and places; after(t, calm) can adjust what the characters did.
   function play(cast, before, after) {
@@ -619,7 +781,7 @@ const Art3D = (() => {
 
   const kit = {
     T, COL, TAU, clamp01, smooth, mix, clay, mesh, group, ball, limb, curve, softCone, glow, tappable, zzz, fireflies, log, play,
-    fox, starKid, owl, bear, bunny, mouse, hedgehog, island, meadow, pine, bloom, bigTree, flat, mound,
+    fox, starKid, owl, bear, bunny, mouse, hedgehog, moonKid, cloudKid, slab, room, bed, honeyPot, HONEY, cheese, thought, rename, yawner, island, meadow, pine, bloom, bigTree, flat, mound,
   };
   let zTexture = null;
   function letterZ() {
@@ -642,9 +804,18 @@ const Art3D = (() => {
   // ---------- Stage: one canvas shared by all pages ----------
   let stage = null;
 
+  // Light for each sky: air (all around), sun (from the front right), how bright the stars are.
+  const LIGHT = {
+    night: { air: '#a9b8ff', power: 1.7, sun: '#e6e4ff', stars: 1 },
+    dusk: { air: '#ffd0c0', power: 2, sun: '#ffd9b0', stars: 0.3 },
+    day: { air: '#eaf4ff', power: 2.1, sun: '#fff3dc', stars: 0 },
+    gold: { air: '#ffe6b8', power: 2, sun: '#ffe9c0', stars: 0.35 },
+  };
   const SKIES = {
     night: [[0, '#16204a'], [0.55, '#33407f'], [1, '#6a5c9c']],
     dusk: [[0, '#3f3f80'], [0.45, '#a4648f'], [0.78, '#f0957a'], [1, '#f7c58d']],
+    day: [[0, '#6fb6ea'], [0.6, '#b5def6'], [1, '#fbeed2']],
+    gold: [[0, '#b9713f'], [0.5, '#eeb055'], [1, '#ffe3a0']],
   };
   function skyTexture(stops) {
     const c = document.createElement('canvas');
@@ -756,15 +927,16 @@ const Art3D = (() => {
     return s;
   }
 
-  // A scene may ask for another sky ({ sky: 'dusk' }) or let the moon come up ({ moonRise: true }).
-  function setSky(s, name = 'night') {
-    const dusk = name === 'dusk';
+  // A scene may ask for another sky ({ sky: 'dusk' }), let the moon come up ({ moonRise: true })
+  // or hide it ({ noMoon: true }) because the moon is a character on the page.
+  function setSky(s, name = 'night', noMoon = false) {
+    const light = LIGHT[name];
     s.scene.background = s.sky.skies[name];
-    s.sky.sunset.visible = dusk;
-    s.sky.moon.visible = !dusk;
-    s.air.color.set(dusk ? '#ffd0c0' : '#a9b8ff');
-    s.air.intensity = dusk ? 2 : 1.7;
-    s.sun.color.set(dusk ? '#ffd9b0' : '#e6e4ff');
+    s.sky.sunset.visible = name === 'dusk';
+    s.sky.moon.visible = name === 'night' && !noMoon;
+    s.air.color.set(light.air);
+    s.air.intensity = light.power;
+    s.sun.color.set(light.sun);
   }
 
   function tap(s, e) {
@@ -772,7 +944,7 @@ const Art3D = (() => {
     const at = new T.Vector2(((e.clientX - box.left) / box.width) * 2 - 1, 1 - ((e.clientY - box.top) / box.height) * 2);
     const ray = new T.Raycaster();
     ray.setFromCamera(at, s.camera);
-    const hit = ray.intersectObjects([s.world, s.sky.moon], true).find((h) => h.object.userData.tap);
+    const hit = ray.intersectObjects(s.sky.moon.visible ? [s.world, s.sky.moon] : [s.world], true).find((h) => h.object.userData.tap);
     if (!hit) return;
     s.moveUntil = s.time + 10; // with reduced motion, only a tap makes things move
     if (hit.object.userData.tap === 'moon') s.moonTap = s.time;
@@ -821,7 +993,7 @@ const Art3D = (() => {
     s.world.position.y = -0.35 - (1 - rise) * 0.7;
     s.world.scale.setScalar(mix(0.9, 1, rise));
     s.page.update(t, calm);
-    s.sky.twinkles.forEach((p, i) => (p.material.opacity = (calm ? 0.7 : 0.72 + Math.sin(t * 1.3 + i * 2.1) * 0.28) * (s.page.sky === 'dusk' ? 0.3 : 1)));
+    s.sky.twinkles.forEach((p, i) => (p.material.opacity = (calm ? 0.7 : 0.72 + Math.sin(t * 1.3 + i * 2.1) * 0.28) * LIGHT[s.page.sky || 'night'].stars));
     s.sky.moon.position.y = 2.7 - (s.page.moonRise ? (1 - smooth(t / 6)) * 5 : 0);
     const j = t - s.moonTap;
     const shine = j >= 0 && j < 2.2 ? Math.sin((j / 2.2) * Math.PI) : 0;
@@ -857,7 +1029,7 @@ const Art3D = (() => {
       clearWorld(s);
       s.page = BOOKS[storyId][page](s.world);
       s.key = key;
-      setSky(s, s.page.sky);
+      setSky(s, s.page.sky, s.page.noMoon);
       s.turn = s.speed = s.moveUntil = 0;
       // Reduced motion shows the end of the page's little scene (star landed, hill climbed) as a still.
       s.time = calmMotion?.matches ? 20 : 0;
