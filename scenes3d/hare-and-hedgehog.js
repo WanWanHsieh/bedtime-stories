@@ -1,5 +1,5 @@
 // 3D scenes for 〈兔子和刺蝟賽跑〉: short legs, a clever plan and two hedgehogs who look the same.
-Art3D.add('hare-and-hedgehog', ({ T, smooth, mix, clamp01, clay, mesh, group, ball, limb, softCone, heart, thought, sweat, rename, play, bunny, hedgehog, cottage, island, meadow, flat }) => {
+Art3D.add('hare-and-hedgehog', ({ smooth, mix, clamp01, mesh, group, ball, limb, softCone, heart, thought, sweat, streaks, rename, play, bunny, hedgehog, cottage, island, meadow, flat }) => {
   const at = (t, start, takes = 2) => smooth((t - start) / takes);
   const GRASS = '#7fa850', SOIL = '#8a6248';
   const turnip = (parent, x, y, z, size = 1) => {
@@ -39,21 +39,6 @@ Art3D.add('hare-and-hedgehog', ({ T, smooth, mix, clamp01, clay, mesh, group, ba
     h.root.scale.setScalar(size * mix(0.6, 1, k));
   };
   const laugh = (a, t, k) => { a.look = 0.22 * k + Math.sin(t * 13) * 0.05 * k; };
-  // White streaks behind a fast runner.
-  const streaks = (g) => {
-    const skin = new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.7 });
-    const all = [0.35, 0.65, 0.95].map((y, i) => {
-      const m = limb(g, skin, 0.022, [-0.35 + i * 0.05, y, 0], [0.3, y, 0]);
-      m.castShadow = m.receiveShadow = false;
-      return m;
-    });
-    const home = all.map((m) => m.position.x);
-    return (x, z, way, on) => all.forEach((m, i) => {
-      m.visible = on > 0.5;
-      m.position.x = x - way * (0.95 + i * 0.12) + home[i] * 0.2;
-      m.position.z = z;
-    });
-  };
   return [
     // 1 A sunny morning in the turnip field
     (g) => {
