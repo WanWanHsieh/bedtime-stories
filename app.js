@@ -1062,6 +1062,8 @@ function route() {
     $('reader').hidden = true;
     $('shelf').hidden = false;
     renderShelf();
+    if (home3d === 'failed') home3d = ''; // back on the shelf, another try
+    showHome();
     updateStickerBtn();
     updateChestBtn();
     updateReviewBtn();
@@ -1111,23 +1113,29 @@ function update3dSwitch(has) {
   $('view3d-tip').hidden = !tip;
 }
 
+// The shelf and a story may ask for the same file at the same time: it is fetched once.
+const scripts3d = {};
 function addScript(src) {
-  return new Promise((ok, no) => {
+  return (scripts3d[src] ||= new Promise((ok, no) => {
     const s = document.createElement('script');
     s.src = src;
     s.onload = ok;
     s.onerror = () => { s.remove(); no(new Error(`cannot load ${src}`)); };
     document.head.append(s);
-  });
+  }).catch((e) => { delete scripts3d[src]; throw e; }));
+}
+
+async function get3d(id) {
+  if (typeof THREE === 'undefined') await addScript('vendor/three-lite.js');
+  if (typeof Art3D === 'undefined') await addScript('art3d.js');
+  if (!Art3D.has(id)) await addScript(`scenes3d/${id}.js`);
+  if (!Art3D.has(id)) throw new Error(`no scenes for ${id}`);
 }
 
 async function load3d(id) {
   art3d = 'loading';
   try {
-    if (typeof THREE === 'undefined') await addScript('vendor/three-lite.js');
-    if (typeof Art3D === 'undefined') await addScript('art3d.js');
-    if (!Art3D.has(id)) await addScript(`scenes3d/${id}.js`);
-    if (!Art3D.has(id)) throw new Error(`no scenes for ${id}`);
+    await get3d(id);
     art3d = 'ready';
   } catch {
     art3d = state.story?.id === id ? 'failed' : ''; // moved on to another story meanwhile: that one gets its own try
@@ -1143,9 +1151,15 @@ function fail3d() {
     document.addEventListener('visibilitychange', fail3d, { once: true });
     return;
   }
-  if (Date.now() - lost3d < 60000) art3d = 'failed';
+  const again = Date.now() - lost3d < 60000;
   lost3d = Date.now();
-  redrawArt();
+  if (!$('shelf').hidden) {
+    if (again) home3d = 'failed';
+    showHome();
+  } else {
+    if (again) art3d = 'failed';
+    redrawArt();
+  }
 }
 
 // Changes only the picture, so reading aloud and the word card carry on.
@@ -1161,6 +1175,56 @@ function set3d(on) {
 }
 $('view-flat').onclick = () => set3d(false);
 $('view-solid').onclick = () => set3d(true);
+
+// The shelf's picture: a little island to play with (scenes3d/home.js). Its choice is kept apart from
+// the stories'. The drawn picture stays underneath, so it shows while loading and when 3D can't open.
+let homeSolid = load('home3d', navigator.connection?.saveData ? '0' : '1') === '1';
+let home3d = ''; // '', 'loading' or 'failed'
+function showHome() {
+  let on = false;
+  if (homeSolid && home3d !== 'failed') {
+    if (typeof Art3D !== 'undefined' && Art3D.has('home')) {
+      try {
+        const fresh = $('hero-window').classList.contains('glow');
+        Art3D.show($('hero3d'), 'home', 0, '立體小島：小狐狸露娜和朋友們在小屋旁邊', fail3d, { fresh });
+        on = true;
+      } catch {
+        home3d = 'failed';
+      }
+    } else if (!home3d) loadHome();
+  }
+  if (!on) $('hero3d').innerHTML = '';
+  $('hero').classList.toggle('is3d', on);
+  const solid = homeSolid && home3d !== 'failed';
+  $('hero').classList.toggle('tall', solid); // room for the island, also while it loads, so nothing jumps
+  $('home-flat').setAttribute('aria-pressed', String(!solid));
+  $('home-solid').setAttribute('aria-pressed', String(solid));
+}
+async function loadHome() {
+  home3d = 'loading';
+  try {
+    await get3d('home');
+    home3d = '';
+  } catch {
+    home3d = 'failed';
+  }
+  if (!$('shelf').hidden) showHome();
+}
+function setHome3d(on) {
+  homeSolid = on;
+  save('home3d', on ? '1' : '0');
+  if (home3d === 'failed') home3d = ''; // pressing 立體 again tries once more
+  showHome();
+}
+$('home-flat').onclick = () => setHome3d(false);
+$('home-solid').onclick = () => setHome3d(true);
+// Knocking at the cottage opens the 3D stories.
+$('hero3d').addEventListener('tap3d', (e) => {
+  if (e.detail !== 'house') return;
+  save('cat', 'solid');
+  renderShelf();
+  $('cats-sentinel').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+});
 
 // ---------- Reader ----------
 function renderPage() {

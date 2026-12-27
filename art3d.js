@@ -1161,10 +1161,16 @@ const Art3D = (() => {
       renderer, canvas, scene, camera, sky: buildSky(scene), air, sun, world: group(scene), page: null, key: '',
       time: 0, last: 0, frame: 0, turn: 0, speed: 0, drag: null, moonTap: -9, width: 0, moveUntil: 0,
     };
+    // Scrolled off the screen: no drawing either.
+    s.seen = true;
+    s.sight = new IntersectionObserver((all) => {
+      s.seen = all[all.length - 1].isIntersecting;
+      if (s.seen && s.page && canvas.clientWidth) start(s);
+    });
     // Drawing stops while the picture is hidden (shelf, practice sheet); carry on once it has a size again.
     s.resize = new ResizeObserver(() => { if (canvas.clientWidth && s.page) start(s); });
     s.resize.observe(canvas);
-    canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); halt(s); s.resize.disconnect(); onLost(); });
+    canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); halt(s); s.resize.disconnect(); s.sight.disconnect(); onLost(); });
     canvas.addEventListener('pointerdown', (e) => {
       if (s.drag) return;
       s.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, moved: false };
@@ -1212,6 +1218,7 @@ const Art3D = (() => {
     ray.setFromCamera(at, s.camera);
     const hit = ray.intersectObjects(s.sky.moon.visible ? [s.world, s.sky.moon] : [s.world], true).find((h) => h.object.userData.tap);
     if (!hit) return;
+    s.canvas.dispatchEvent(new CustomEvent('tap3d', { detail: hit.object.userData.tap, bubbles: true }));
     s.moveUntil = s.time + 10; // with reduced motion, only a tap makes things move
     if (hit.object.userData.tap === 'moon') s.moonTap = s.time;
     else s.page.on[hit.object.userData.tap]?.(s.time);
@@ -1230,12 +1237,19 @@ const Art3D = (() => {
   function draw(s, now) {
     s.frame = 0;
     // Left the page, went back to the shelf or switched to 平面: stop until show() is called again.
-    if (!s.canvas.isConnected || !s.canvas.clientWidth) return;
-    const w = s.canvas.clientWidth;
-    if (w !== s.width) {
+    if (!s.seen || !s.canvas.isConnected || !s.canvas.clientWidth) return;
+    const w = s.canvas.clientWidth, h = s.canvas.clientHeight || Math.round(w * 0.75);
+    if (w !== s.width || h !== s.height) {
       s.width = w;
+      s.height = h;
+      // A page may choose its own camera for the shape of its picture (the shelf is wide, or tall on a phone).
+      s.view = { y: 4, z: 13, look: 1.05, moon: [4.7, 2.7], ...s.page.view?.(w / h) };
+      s.camera.aspect = w / h;
+      s.camera.position.set(0, s.view.y, s.view.z);
+      s.camera.lookAt(0, s.view.look, 0);
+      s.camera.updateProjectionMatrix();
       s.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      s.renderer.setSize(w, Math.round(w * 0.75), false);
+      s.renderer.setSize(w, h, false);
     }
     // Covered by the warm-up or The End card: keep the last picture and save the battery.
     if (s.time > 1 && document.querySelector('#warm:not([hidden]), #the-end:not([hidden])')) {
@@ -1260,7 +1274,8 @@ const Art3D = (() => {
     s.world.scale.setScalar(mix(0.9, 1, rise));
     s.page.update(t, calm);
     s.sky.twinkles.forEach((p, i) => (p.material.opacity = (calm ? 0.7 : 0.72 + Math.sin(t * 1.3 + i * 2.1) * 0.28) * LIGHT[s.page.sky || 'night'].stars));
-    s.sky.moon.position.y = 2.7 - (s.page.moonRise ? (1 - smooth(t / 6)) * 5 : 0);
+    s.sky.moon.position.x = s.view.moon[0];
+    s.sky.moon.position.y = s.view.moon[1] - (s.page.moonRise ? (1 - smooth(t / 6)) * 5 : 0);
     const j = t - s.moonTap;
     const shine = j >= 0 && j < 2.2 ? Math.sin((j / 2.2) * Math.PI) : 0;
     s.sky.moonSkin.emissiveIntensity = 0.65 + shine * 0.6;
@@ -1285,15 +1300,18 @@ const Art3D = (() => {
    * Puts the 3D picture of a page into box. Throws when the device cannot do WebGL.
    * onLost is called if the device drops the picture later on (graphics memory taken away).
    */
-  function show(box, storyId, page, label, onLost) {
-    stage ||= createStage(() => { stage = null; onLost(); });
+  let lost = null; // the onLost of whoever shows the picture now: the shelf and the reader share the stage
+  function show(box, storyId, page, label, onLost, options) {
+    lost = onLost;
+    stage ||= createStage(() => { stage = null; lost(); });
     const s = stage;
     const key = `${storyId}/${page}`;
     const kept = s.key === key && s.canvas.isConnected && s.frame;
     if (!kept) {
       halt(s);
       clearWorld(s);
-      s.page = BOOKS[storyId][page](s.world);
+      s.page = BOOKS[storyId][page](s.world, options);
+      s.width = 0; // the next drawing sets up the camera
       s.key = key;
       setSky(s, s.page.sky, s.page.noMoon);
       s.turn = s.speed = s.moveUntil = 0;
@@ -1304,6 +1322,9 @@ const Art3D = (() => {
     }
     s.canvas.setAttribute('aria-label', label);
     if (s.canvas.parentNode !== box || box.childNodes.length > 1) box.replaceChildren(s.canvas);
+    s.seen = true;
+    s.sight.unobserve(s.canvas); // watching anew reports at once whether it is on the screen
+    s.sight.observe(s.canvas);
     start(s);
   }
 

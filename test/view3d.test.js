@@ -84,8 +84,77 @@ test('every Three.js part used is in the bundle', () => {
   }
 });
 
+// The shelf with both 3D files already loaded.
+function shelf3d(show = '() => {}', storage = {}) {
+  const app = loadApp({ storage });
+  app.run('THREE = {}; Art3D = {}; calls = []; lost = null; Art3D.has = () => true;');
+  app.run(`Art3D.show = (box, id, page, label, onLost, options) => { calls.push(id); lost = onLost; fresh = options.fresh; (${show})(); }; home3d = ''; showHome();`);
+  return app;
+}
+const solid = (app) => app.$('hero').classList.contains('is3d');
+
+test('the shelf opens with the 3D island, and 平面 is remembered apart from the stories', () => {
+  const app = shelf3d();
+  assert.strictEqual(solid(app), true);
+  assert.deepStrictEqual(app.json('calls'), ['home']);
+  app.$('home-flat').onclick();
+  assert.strictEqual(solid(app), false);
+  assert.strictEqual(app.run("load('home3d')"), '0');
+  assert.strictEqual(app.run('want3d'), false);
+  assert.strictEqual(solid(shelf3d(undefined, { home3d: '0' })), false);
+});
+
+test('a shelf that can not show 3D keeps the drawn picture and tries again next time', () => {
+  const app = shelf3d("() => { throw new Error('no WebGL'); }");
+  assert.strictEqual(solid(app), false);
+  assert.strictEqual(app.$('hero').classList.contains('tall'), false);
+  app.run('route()');
+  assert.strictEqual(app.json('calls').length, 2);
+});
+
+test('losing the island tries once more, then the drawn picture stays; the stories are not touched', () => {
+  const app = shelf3d();
+  app.run('lost()');
+  assert.strictEqual(solid(app), true);
+  app.run('lost()');
+  assert.strictEqual(solid(app), false);
+  assert.strictEqual(app.run('art3d'), '');
+});
+
+test('a failed download can be tried again', async () => {
+  const app = loadApp();
+  app.run(`added = 0; document.createElement = () => ({ remove() {} }); document.head = { append: (s) => { added++; last3d = s; } };
+    bad = addScript('y.js').catch(() => 'failed'); last3d.onerror();`);
+  assert.strictEqual(await app.run('bad'), 'failed');
+  app.run("good = addScript('y.js'); last3d.onload();");
+  await app.run('good');
+  assert.strictEqual(app.run('added'), 2);
+});
+
+test('switching to 平面 while the island loads keeps the drawn picture', async () => {
+  const app = shelf3d();
+  app.run("Art3D.has = () => false; calls = []; home3d = ''; get3d = () => new Promise((ok) => { ready = ok; }); showHome();");
+  assert.strictEqual(app.run('home3d'), 'loading');
+  assert.strictEqual(solid(app), false);
+  app.$('home-flat').onclick();
+  app.run('Art3D.has = () => true; ready();');
+  await new Promise((r) => setImmediate(r));
+  assert.strictEqual(solid(app), false);
+  assert.deepStrictEqual(app.json('calls'), []);
+  app.$('home-solid').onclick();
+  assert.strictEqual(solid(app), true);
+});
+
+test('the shelf and a story asking for the same file share one download', async () => {
+  const app = loadApp({ hash: LUNA });
+  app.run(`added = 0; document.createElement = () => ({}); document.head = { append: (s) => { added++; last3d = s; } };`);
+  app.run("one = addScript('x.js'); two = addScript('x.js'); last3d.onload();");
+  await app.run('Promise.all([one, two])');
+  assert.strictEqual(app.run('added'), 1);
+});
+
 test('STORIES_3D and scenes3d/ list the same stories', () => {
-  const files = fs.readdirSync(path.join(root, 'scenes3d')).map((f) => f.replace(/\.js$/, ''));
+  const files = fs.readdirSync(path.join(root, 'scenes3d')).map((f) => f.replace(/\.js$/, '')).filter((f) => f !== 'home'); // home.js is the shelf's island
   assert.deepStrictEqual(loadApp().json('STORIES_3D').sort(), files.sort());
 });
 
@@ -96,9 +165,9 @@ test('each 3D story has one working scene per page', () => {
   ctx.window = ctx;
   for (const f of ['vendor/three-lite.js', 'art3d.js']) vm.runInContext(read(f), ctx, { filename: f });
   const app = loadApp();
-  for (const id of app.json('STORIES_3D')) {
+  for (const id of [...app.json('STORIES_3D'), 'home']) {
     vm.runInContext(read(`scenes3d/${id}.js`), ctx, { filename: id });
-    const pages = app.run(`STORIES.find((s) => s.id === '${id}').pages.length`);
+    const pages = id === 'home' ? 1 : app.run(`STORIES.find((s) => s.id === '${id}').pages.length`);
     assert.strictEqual(vm.runInContext(`Art3D.pages('${id}').length`, ctx), pages, id);
     const bad = vm.runInContext(`Art3D.pages('${id}').flatMap((make, i) => {
       const g = new THREE.Group(), page = make(g), bad = [];
