@@ -1,8 +1,8 @@
 // Offline cache: always try the network first so a new version shows up on the next open,
 // and fall back to the cached copy when offline.
-const CACHE = 'bedtime-stories-v98';
-// art3d.js, scenes3d/ and vendor/three-lite.js are left out on purpose: only readers who switch on 立體
-// download them, and the fetch handler below keeps a copy for offline use from then on.
+const CACHE = 'bedtime-stories-v99';
+// art3d.js, scenes3d/ and vendor/three-lite.js are left out on purpose: they are big, so they load after the page
+// (and not at all for readers who chose 平面), and the fetch handler below keeps a copy for offline use from then on.
 const ASSETS = [
   './',
   'index.html',
