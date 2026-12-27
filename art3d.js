@@ -318,17 +318,18 @@ const Art3D = (() => {
   }
 
   // Shared life of the sitting animals: breathing, blinking, hopping when tapped, dozing off.
-  // sleep 0–1, look = head tilt up, face = head turn, droop 0–1 = sad ears, reach 0–1 = arms up (bear, mouse).
+  // sleep 0–1, look = head tilt up, face = head turn, droop 0–1 = sad ears, reach 0–1 = arms up,
+  // open 0–1 = arms apart (not for a fox or an owl).
   function sitter(name, parent, x, y, z, turn, size, parts) {
     const root = group(parent, x, y, z);
     root.rotation.y = turn;
     root.scale.setScalar(size);
     const body = group(root);
-    const { head, ears = [], arms = [], setLids, tap } = parts(body);
+    const { head, ears = [], arms = [], stretch = 0, setLids, tap } = parts(body);
     const earRest = ears.map((e) => e.rotation.clone());
     tappable(body, name, ...tap);
     const beat = 0.6 + (Math.abs(x * 7 + z * 3) % 1) * 0.5; // so a row of animals is not in step
-    const a = { root, body, head, sleep: 0, look: 0, face: 0, droop: 0, reach: 0, jump: -9, poke: (t) => (a.jump = t) };
+    const a = { root, body, head, sleep: 0, look: 0, face: 0, droop: 0, reach: 0, open: 0, jump: -9, poke: (t) => (a.jump = t) };
     a.update = (t) => {
       const j = t - a.jump, awake = 1 - a.sleep;
       const active = j >= 0 && j < 0.9;
@@ -345,7 +346,7 @@ const Art3D = (() => {
         e.rotation.z = earRest[i].z + out * (twitch + Math.max(a.droop, a.sleep * 0.6) * 0.75);
         e.rotation.x = earRest[i].x - Math.max(a.droop, a.sleep * 0.6) * 0.5;
       });
-      arms.forEach((m) => (m.rotation.x = -a.reach * 2.3));
+      arms.forEach((m, i) => { m.rotation.x = -a.reach * 2.3; m.rotation.z = (i ? 1 : -1) * a.open * 1.1; m.scale.setScalar(1 + a.open * stretch); });
       setLids(Math.max(a.sleep, (t * beat) % 3.1 > 3 ? 1 : 0));
     };
     return a;
@@ -382,9 +383,10 @@ const Art3D = (() => {
     ball(body, COL.bunny, 0.4, 0, 0.44, 0, 0.98, 1.12, 0.95);
     ball(body, '#ffffff', 0.28, 0, 0.42, 0.17, 0.9, 1.1, 0.8);
     ball(body, '#ffffff', 0.15, 0, 0.27, -0.4);
+    const arms = [-1, 1].map((s) => group(body, s * 0.26, 0.62, 0.2));
     for (const s of [-1, 1]) {
       ball(body, COL.bunny, 0.14, s * 0.2, 0.1, 0.32, 0.85, 0.7, 1.6);
-      limb(body, COL.bunny, 0.075, [s * 0.26, 0.62, 0.2], [s * 0.12, 0.42, 0.4]);
+      limb(arms[s < 0 ? 0 : 1], COL.bunny, 0.075, [0, 0, 0], [s * -0.14, -0.2, 0.2]);
     }
     const head = group(body, 0, 1.08, 0.08);
     ball(head, COL.bunny, 0.39, 0, 0, 0, 1.08, 0.95, 0.95);
@@ -399,7 +401,7 @@ const Art3D = (() => {
     ball(head, COL.pink, 0.045, 0, -0.05, 0.4, 1.3, 0.85, 0.8);
     curve(head, 0, -0.15, 0.4, 0.035, true, 0.01);
     cheeks(head, 0.27, -0.08, 0.28, 0.06);
-    return { head, ears, setLids: lids(head, [[-0.16, 0.05, 0.335], [0.16, 0.05, 0.335]], 0.056), tap: [0.75, 0.85] };
+    return { head, ears, arms, setLids: lids(head, [[-0.16, 0.05, 0.335], [0.16, 0.05, 0.335]], 0.056), tap: [0.75, 0.85] };
   });
 
   const mouse = (parent, x, y, z, turn = 0, size = 1) => sitter('mouse', parent, x, y, z, turn, size, (body) => {
@@ -448,9 +450,10 @@ const Art3D = (() => {
     spikes.setAttribute('normal', new T.Float32BufferAttribute(normal, 3));
     spikes.setIndex(index);
     mesh(spikes, COL.spike, 0, 0, 0, body);
+    const arms = [-1, 1].map((s) => group(body, s * 0.22, 0.42, 0.34));
     for (const s of [-1, 1]) {
       ball(body, COL.bearLight, 0.09, s * 0.18, 0.06, 0.3, 1, 0.65, 1.4);
-      limb(body, COL.bearLight, 0.05, [s * 0.22, 0.42, 0.34], [s * 0.12, 0.3, 0.45]);
+      limb(arms[s < 0 ? 0 : 1], '#c99f76', 0.055, [0, 0, 0], [s * -0.1, -0.12, 0.11]);
     }
     const head = group(body, 0, 0.58, 0.24);
     ball(head, COL.bearLight, 0.28, 0, 0, 0, 1.1, 0.92, 0.9);
@@ -463,7 +466,7 @@ const Art3D = (() => {
       return e;
     });
     cheeks(head, 0.2, -0.05, 0.19, 0.045);
-    return { head, ears, setLids: lids(head, [[-0.12, 0.06, 0.23], [0.12, 0.06, 0.23]], 0.045), tap: [0.6, 0.5] };
+    return { head, ears, arms, stretch: 1.3, setLids: lids(head, [[-0.12, 0.06, 0.23], [0.12, 0.06, 0.23]], 0.045), tap: [0.6, 0.5] };
   });
 
   // ---------- Landscape ----------
@@ -520,7 +523,7 @@ const Art3D = (() => {
     limb(g, '#4c9670', 0.035, [0, 0, 0], [0, 0.72, 0]);
     const leaf = ball(g, '#5fae80', 0.15, 0.14, 0.3, 0, 1.2, 0.3, 0.6);
     leaf.rotation.z = 0.6;
-    const face = group(g, 0, 0.8, 0.02);
+    const face = g.face = group(g, 0, 0.8, 0.02); // scale it to open the flower
     face.rotation.x = 0.35;
     for (let i = 0; i < 6; i++) ball(face, i % 2 ? '#f58fb0' : COL.pink, 0.14, Math.cos((i * TAU) / 6) * 0.17, Math.sin((i * TAU) / 6) * 0.17, 0, 1, 1, 0.55);
     ball(face, COL.star, 0.11, 0, 0, 0.05, 1, 1, 0.7);
@@ -645,13 +648,16 @@ const Art3D = (() => {
     return m;
   }
 
+  // The fluffy body of a cloud.
+  function puffs(parent, material) {
+    for (const [px, py, pz, r] of [[0, 0.08, 0, 0.5], [-0.5, -0.04, 0, 0.36], [0.52, -0.05, 0, 0.38], [-0.24, 0.3, -0.06, 0.34], [0.28, 0.27, -0.05, 0.31], [-0.84, -0.13, 0, 0.23], [0.87, -0.14, 0, 0.23], [0, -0.14, 0.05, 0.4]]) ball(parent, material, r, px, py, pz);
+  }
   // A fluffy cloud with a face. name = its tap name, so several can share a page.
   function cloudKid(parent, name, x, y, z, size = 1) {
     const root = group(parent, x, y, z);
     root.scale.setScalar(size);
     const body = group(root);
-    const white = clay('#f3f1ff', { roughness: 1, emissive: '#8f8fd0', emissiveIntensity: 0.18 });
-    for (const [px, py, pz, r] of [[0, 0.08, 0, 0.5], [-0.5, -0.04, 0, 0.36], [0.52, -0.05, 0, 0.38], [-0.24, 0.3, -0.06, 0.34], [0.28, 0.27, -0.05, 0.31], [-0.84, -0.13, 0, 0.23], [0.87, -0.14, 0, 0.23], [0, -0.14, 0.05, 0.4]]) ball(body, white, r, px, py, pz);
+    puffs(body, clay('#f3f1ff', { roughness: 1, emissive: '#8f8fd0', emissiveIntensity: 0.18 }));
     const setLids = lids(body, [[-0.17, 0.08, 0.475], [0.17, 0.08, 0.475]], 0.055);
     curve(body, 0, -0.02, 0.5, 0.055, true, 0.012);
     cheeks(body, 0.3, -0.03, 0.44, 0.07);
@@ -752,6 +758,87 @@ const Art3D = (() => {
     return g;
   }
 
+  function heart(parent, x, y, z, size = 1) {
+    const shape = new T.Shape();
+    shape.moveTo(0, -0.3);
+    shape.bezierCurveTo(-0.5, 0.02, -0.34, 0.42, 0, 0.18);
+    shape.bezierCurveTo(0.34, 0.42, 0.5, 0.02, 0, -0.3);
+    const m = mesh(new T.ExtrudeGeometry(shape, { depth: 0.08, bevelEnabled: true, bevelThickness: 0.07, bevelSize: 0.06, bevelSegments: 6, curveSegments: 20 }),
+      clay('#ff8fa3', { emissive: '#ff5f7f', emissiveIntensity: 0.35 }), x, y, z, parent);
+    m.scale.setScalar(size);
+    return m;
+  }
+
+  const water = () => clay('#8fd3ff', { roughness: 0.2, emissive: '#3f8fd0', emissiveIntensity: 0.4 });
+  // A tear running down from x, y, z on the head, over and over. draw(t, k): k = 0 dry.
+  function tear(a, x, y, z, r = 0.045) {
+    const drop = ball(a.head, water(), r, x, y, z, 0.8, 1.3, 0.7);
+    return (t, k = 1) => {
+      const d = (t * 0.4 + 0.5) % 1;
+      drop.position.y = y - 0.02 - d * r * 4.4;
+      drop.scale.setScalar(Math.max(0.001, Math.sin(d * Math.PI) * k));
+    };
+  }
+
+  // Sparks flying apart from one spot. draw(k): 0 start … 1 gone; anything else is hidden.
+  function burst(parent, x, y, z, reach = 0.8, color = '#ffd98a') {
+    const all = Array.from({ length: 9 }, () => glow(parent, color, 0.4, 0));
+    return (k) => all.forEach((b, i) => {
+      const a = (i / 9) * TAU, r = 0.25 + clamp01(k * 1.15) * reach;
+      b.position.set(x + Math.cos(a) * r, y + Math.sin(a) * r, z);
+      b.material.opacity = k > 0 && k < 1 ? 1 - smooth(k) : 0;
+    });
+  }
+
+  // Soil flying up from a hole at x, z while dig = 1.
+  function digging(parent, x, z) {
+    const all = Array.from({ length: 8 }, () => ball(parent, '#6b4a3a', 0.055, 0, 0, 0));
+    return (t, dig) => all.forEach((b, i) => {
+      const a = (t * 1.6 + i / 8) % 1, way = i * 2.4;
+      b.position.set(x + Math.cos(way) * a * 0.7, 0.05 + Math.sin(a * Math.PI) * 0.55, z + Math.sin(way) * a * 0.4);
+      b.scale.setScalar(Math.max(0.001, dig));
+    });
+  }
+
+  // A watering can with its spout to the left; the water lands about 0.6 to the left and 0.35 behind.
+  // draw(t, pour, show): pour 0–1 tilts it, show 0–1 = how big it is.
+  function wateringCan(parent, x, y, z) {
+    const can = group(parent, x, y, z);
+    mesh(new T.CylinderGeometry(0.2, 0.23, 0.36, 24), '#7fb2d9', 0, 0, 0, can);
+    limb(can, '#7fb2d9', 0.045, [-0.18, -0.06, 0], [-0.44, 0.2, 0]);
+    ball(can, '#a9cde8', 0.09, -0.46, 0.22, 0, 0.6, 1, 1);
+    mesh(new T.TorusGeometry(0.16, 0.03, 10, 24), '#a9cde8', 0.2, 0.03, 0, can);
+    const drops = Array.from({ length: 10 }, () => {
+      const d = ball(parent, clay('#9fdcff', { roughness: 0.2, emissive: '#4f9fd8', emissiveIntensity: 0.4 }), 0.035, 0, 0, 0, 1, 1.4, 1);
+      d.castShadow = false;
+      return d;
+    });
+    return (t, pour, show = 1) => {
+      can.rotation.z = pour * 0.75;
+      can.scale.setScalar(Math.max(0.001, show));
+      can.position.y = y + Math.sin(t * 1.5) * 0.03;
+      drops.forEach((d, i) => {
+        const a = (t * 1.3 + i / 10) % 1;
+        d.position.set(x - 0.5 - a * 0.1 + Math.sin(i * 5) * 0.05, y - 0.18 - a * a, z - a * 0.3 + Math.cos(i * 7) * 0.05);
+        d.scale.setScalar(pour > 0.9 ? 1 : 0.001);
+      });
+    };
+  }
+
+  // A big soft leaf standing on its stem, facing +z, about 1.5 tall.
+  function bigLeaf(parent, x, y, z, size = 1) {
+    const g = group(parent, x, y, z);
+    g.scale.setScalar(size);
+    const shape = new T.Shape();
+    shape.moveTo(0, 0);
+    shape.bezierCurveTo(-0.72, 0.25, -0.62, 1.05, 0, 1.45);
+    shape.bezierCurveTo(0.62, 1.05, 0.72, 0.25, 0, 0);
+    mesh(new T.ExtrudeGeometry(shape, { depth: 0.03, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.05, bevelSegments: 5, curveSegments: 20 }), '#6cc081', 0, 0, -0.015, g);
+    limb(g, '#a4dfae', 0.022, [0, -0.18, 0.05], [0, 1.25, 0.05]);
+    for (const [h, w] of [[0.3, 0.32], [0.6, 0.36], [0.88, 0.26]]) for (const s of [-1, 1]) limb(g, '#a4dfae', 0.013, [0, h, 0.052], [s * w, h + 0.2, 0.052]);
+    return g;
+  }
+
   // Gives a second animal of the same kind its own tap name.
   function rename(a, name) {
     a.root.traverse((o) => { if (o.userData.tap) o.userData.tap = name; });
@@ -781,7 +868,7 @@ const Art3D = (() => {
 
   const kit = {
     T, COL, TAU, clamp01, smooth, mix, clay, mesh, group, ball, limb, curve, softCone, glow, tappable, zzz, fireflies, log, play,
-    fox, starKid, owl, bear, bunny, mouse, hedgehog, moonKid, cloudKid, slab, room, bed, honeyPot, HONEY, cheese, thought, rename, yawner, island, meadow, pine, bloom, bigTree, flat, mound,
+    fox, starKid, owl, bear, bunny, mouse, hedgehog, moonKid, cloudKid, slab, room, bed, honeyPot, HONEY, cheese, thought, rename, yawner, heart, water, tear, burst, digging, wateringCan, bigLeaf, puffs, island, meadow, pine, bloom, bigTree, flat, mound,
   };
   let zTexture = null;
   function letterZ() {
@@ -861,7 +948,17 @@ const Art3D = (() => {
     const sunset = group(scene, -4.4, -0.6, -9);
     ball(sunset, new T.MeshBasicMaterial({ color: '#ffd9a0' }), 1.1, 0, 0, 0).castShadow = false;
     glow(sunset, '#ffb26b', 8, 0.55);
-    return { skies, sunset, twinkles, moon, moonSkin: m.material, moonHalo: halo };
+    // Sun and clouds, only by day.
+    const daylight = group(scene, 0, 0, -10);
+    ball(daylight, new T.MeshBasicMaterial({ color: '#fff0b0' }), 0.8, 5.6, 4.1, 0).castShadow = false;
+    glow(daylight, '#ffe9a0', 5, 0.5).position.set(5.6, 4.1, 0.2);
+    for (const [x, y, s] of [[0.9, 3.9, 0.9], [-6.2, 2.4, 0.8], [7.2, 1.4, 0.7]]) {
+      const c = group(daylight, x, y, 0);
+      c.scale.set(s * 1.2, s, s * 0.5);
+      puffs(c, clay('#ffffff', { roughness: 1, emissive: '#dcecff', emissiveIntensity: 0.45 }));
+      c.traverse((o) => { o.castShadow = o.receiveShadow = false; });
+    }
+    return { skies, sunset, daylight, twinkles, moon, moonSkin: m.material, moonHalo: halo };
   }
 
   function createStage(onLost) {
@@ -933,6 +1030,7 @@ const Art3D = (() => {
     const light = LIGHT[name];
     s.scene.background = s.sky.skies[name];
     s.sky.sunset.visible = name === 'dusk';
+    s.sky.daylight.visible = name === 'day';
     s.sky.moon.visible = name === 'night' && !noMoon;
     s.air.color.set(light.air);
     s.air.intensity = light.power;

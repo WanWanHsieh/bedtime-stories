@@ -1067,7 +1067,7 @@ function route() {
 
 // ---------- 3D pictures (立體模式) ----------
 // Only these stories have 3D scenes (scenes3d/<id>.js). The files load when 立體 is first used.
-const STORIES_3D = ['luna-lost-star', 'quiet-game', 'owl-night-job', 'luna-says-sorry', 'milo-cheese-moon', 'moon-blanket', 'bear-honey-dream'];
+const STORIES_3D = ['luna-lost-star', 'quiet-game', 'owl-night-job', 'luna-says-sorry', 'milo-cheese-moon', 'moon-blanket', 'bear-honey-dream', 'hattie-hug', 'mouse-new-bed', 'pip-night-garden'];
 let want3d = load('view3d', '0') === '1';
 let art3d = ''; // '', 'loading', 'ready' (Three.js and art3d.js are in) or 'failed'
 
