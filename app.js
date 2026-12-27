@@ -1043,6 +1043,7 @@ function route() {
     $('shelf').hidden = true;
     $('reader').hidden = false;
     $('r-title').textContent = story.title;
+    if (art3d === 'failed') art3d = ''; // another story, another try
     renderPage();
     if (!warmed.includes(story.id)) openWarm(story);
   } else if (book || chest || games) {
@@ -1065,15 +1066,20 @@ function route() {
 }
 
 // ---------- 3D pictures (立體模式) ----------
-// Only these stories have 3D scenes (art3d.js). The files load when 立體 is first used.
-const STORIES_3D = ['luna-lost-star'];
+// Only these stories have 3D scenes (scenes3d/<id>.js). The files load when 立體 is first used.
+const STORIES_3D = ['luna-lost-star', 'quiet-game', 'owl-night-job', 'luna-says-sorry'];
 let want3d = load('view3d', '0') === '1';
-let art3d = ''; // '', 'loading', 'ready' or 'failed'
+let art3d = ''; // '', 'loading', 'ready' (Three.js and art3d.js are in) or 'failed'
 
 function showArt(p) {
   const story = state.story;
   const has = STORIES_3D.includes(story.id);
   let on = false;
+  if (has && want3d && (!art3d || art3d === 'ready')) {
+    // Files already in: show at once. Otherwise fetch them and keep the flat picture meanwhile.
+    if (typeof Art3D !== 'undefined' && Art3D.has(story.id)) art3d = 'ready';
+    else load3d(story.id);
+  }
   if (has && want3d && art3d === 'ready') {
     try {
       Art3D.show($('art'), story.id, state.page, `立體插圖：${p.zh}`, fail3d);
@@ -1084,7 +1090,6 @@ function showArt(p) {
   }
   if (!on) $('art').innerHTML = p.art;
   $('art').classList.toggle('is3d', on);
-  if (has && want3d && !art3d) load3d();
   update3dSwitch(has);
 }
 
@@ -1108,14 +1113,16 @@ function addScript(src) {
   });
 }
 
-async function load3d() {
+async function load3d(id) {
   art3d = 'loading';
   try {
     if (typeof THREE === 'undefined') await addScript('vendor/three-lite.js');
     if (typeof Art3D === 'undefined') await addScript('art3d.js');
+    if (!Art3D.has(id)) await addScript(`scenes3d/${id}.js`);
+    if (!Art3D.has(id)) throw new Error(`no scenes for ${id}`);
     art3d = 'ready';
   } catch {
-    art3d = 'failed';
+    art3d = state.story?.id === id ? 'failed' : ''; // moved on to another story meanwhile: that one gets its own try
   }
   redrawArt();
 }
