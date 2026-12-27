@@ -1,5 +1,5 @@
 // 3D scenes for 〈狐狸與葡萄〉: the grapes hang too high, so they must be sour.
-Art3D.add('fox-and-grapes', ({ T, smooth, mix, clamp01, clay, mesh, group, ball, limb, water, grumble, thought, slab, play, fox, island, meadow, flat }) => {
+Art3D.add('fox-and-grapes', ({ T, smooth, mix, clamp01, clay, mesh, group, ball, limb, sweat, grumble, thought, slab, play, fox, island, meadow, flat }) => {
   const at = (t, start, takes = 2) => smooth((t - start) / takes);
   const GRASS = '#7fa850';
   const field = [['f', -2.6, 1.3, 1.3], ['f', 2.7, 1.4, 1.3], ['f', -1.3, 2.6, 1.3], ['g', 0.4, 2.8], ['g', -3.0, 0.3], ['g', 1.9, 2.4], ['g', -0.7, 1.9]];
@@ -41,15 +41,6 @@ Art3D.add('fox-and-grapes', ({ T, smooth, mix, clamp01, clay, mesh, group, ball,
   const walking = (f, t, on, speed = 7) => {
     f.step(t, speed, 0.6 * on);
     f.root.position.y = Math.abs(Math.sin(t * speed)) * 0.05 * on;
-  };
-  // Drops of sweat flying off a tired head.
-  const sweat = (f, y, z) => {
-    const all = [0, 1, 2, 3].map(() => ball(f.head, water(), 0.05, 0, 0, 0, 0.8, 1.3, 0.8));
-    return (t, k) => all.forEach((d, i) => {
-      const a = (t * 0.6 + i / 4 + 0.1) % 1, side = i % 2 ? 1 : -1;
-      d.position.set(side * (0.5 + a * 0.3), y + 0.25 - a * a * 0.5, z);
-      d.scale.setScalar(Math.max(0.001, Math.sin(a * Math.PI) * k));
-    });
   };
   return [
     // 1 A hot day and a rumbling tummy

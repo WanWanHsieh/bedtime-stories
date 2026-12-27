@@ -896,6 +896,114 @@ const Art3D = (() => {
     return g;
   }
 
+  // A small dark crow. fly 0–1, sing 0–1 = beak open, proud 0–1 = chest out, look / face = head turn,
+  // droop 0–1 = sad. crow.hold sits at the tip of the beak: put things there to carry them.
+  function crow(parent, x, y, z, turn = 0, size = 1) {
+    const root = group(parent, x, y, z);
+    root.rotation.y = turn;
+    root.scale.setScalar(size);
+    const body = group(root);
+    const dark = '#454b70', wing = '#30355a';
+    ball(body, dark, 0.34, 0, 0.44, 0, 0.95, 1.05, 1.1);
+    ball(body, '#5a6189', 0.24, 0, 0.42, 0.18, 0.9, 1.05, 0.7);
+    for (const i of [-1, 0, 1]) limb(body, wing, 0.055, [i * 0.05, 0.36, -0.26], [i * 0.14, 0.24, -0.66]);
+    for (const s of [-1, 1]) {
+      limb(body, COL.beak, 0.026, [s * 0.12, 0.16, 0.03], [s * 0.12, 0.02, 0.05]);
+      ball(body, COL.beak, 0.055, s * 0.12, 0.02, 0.09, 1, 0.5, 1.5);
+    }
+    const head = group(body, 0, 0.9, 0.1);
+    ball(head, dark, 0.29, 0, 0, 0, 1.05, 0.96, 0.96);
+    for (const i of [-1, 0, 1]) limb(head, wing, 0.03, [i * 0.03, 0.24, -0.04], [i * 0.08, 0.38, -0.1]);
+    for (const s of [-1, 1]) {
+      ball(head, COL.cream, 0.105, s * 0.13, 0.05, 0.2, 1, 1.1, 0.6);
+      ball(head, clay(COL.blush, { transparent: true, opacity: 0.75 }), 0.05, s * 0.21, -0.07, 0.19, 1, 0.7, 0.4).castShadow = false;
+    }
+    const setLids = lids(head, [[-0.125, 0.05, 0.255], [0.125, 0.05, 0.255]], 0.055);
+    const beak = (len) => {
+      const b = group(head, 0, -0.05, 0.23);
+      const m = mesh(softCone(0.075, len), COL.beak, 0, 0, 0, b);
+      m.rotation.x = Math.PI / 2;
+      m.scale.x = 0.9;
+      return b;
+    };
+    const top = beak(0.3), jaw = beak(0.24);
+    jaw.position.y = -0.075;
+    const wings = [-1, 1].map((s) => {
+      const w = group(body, s * 0.29, 0.62, -0.02);
+      ball(w, wing, 0.27, s * 0.02, -0.21, -0.06, 0.35, 1.05, 0.85);
+      return w;
+    });
+    const hold = group(head, 0, -0.1, 0.5);
+    tappable(body, 'crow', 0.7, 0.6);
+    const c = { root, body, head, hold, flap: -9, fly: 0, sing: 0, proud: 0, look: 0, face: 0, droop: 0, poke: (t) => (c.flap = t) };
+    c.update = (t) => {
+      const j = t - c.flap, on = j >= 0 && j < 1.2 ? Math.sin((j / 1.2) * Math.PI) : 0;
+      wings.forEach((w, i) => (w.rotation.z = (i ? 1 : -1) * mix(0.1 + c.proud * 0.25 + on * (1.2 + Math.sin(j * 22) * 0.45), 1.5 + Math.sin(t * 13) * 0.65, c.fly)));
+      body.position.y = on * 0.16;
+      body.rotation.x = c.fly * 0.4 - c.proud * 0.16;
+      body.scale.set(1 + c.proud * 0.07, 1 + Math.sin(t * 2) * 0.012, 1 + c.proud * 0.09);
+      head.rotation.set(-c.look - c.fly * 0.3 + c.droop * 0.42, c.face + Math.sin(t * 0.6) * 0.14 * (1 - c.fly), Math.sin(t * 0.8) * 0.07);
+      top.rotation.x = -c.sing * 0.4;
+      jaw.rotation.x = c.sing * 0.55;
+      setLids(Math.max(c.droop * 0.45, t % 4.7 > 4.55 ? 1 : 0));
+    };
+    return c;
+  }
+
+  // A tall white stork. dip 0–1 = long neck bent down with the beak pointing at the ground,
+  // look / face = head turn, droop 0–1 = tired eyes.
+  function stork(parent, x, y, z, turn = 0, size = 1) {
+    const root = group(parent, x, y, z);
+    root.rotation.y = turn;
+    root.scale.setScalar(size);
+    const body = group(root);
+    const white = '#fbf6ee', red = '#ee7a52';
+    ball(body, white, 0.37, 0, 1.1, -0.05, 0.92, 0.95, 1.3).rotation.x = -0.2;
+    for (const s of [-1, 1]) {
+      limb(body, red, 0.036, [s * 0.14, 0.85, 0], [s * 0.14, 0.04, 0]);
+      ball(body, red, 0.045, s * 0.14, 0.45, 0);
+      for (const i of [-1, 0, 1]) limb(body, red, 0.026, [s * 0.14, 0.03, 0], [s * 0.14 + i * 0.09, 0.02, 0.17 - Math.abs(i) * 0.03]);
+    }
+    const wings = [-1, 1].map((s) => {
+      const w = group(body, s * 0.31, 1.25, 0.02);
+      ball(w, white, 0.29, s * 0.02, -0.15, -0.06, 0.3, 0.85, 1.25);
+      ball(w, '#3c3f58', 0.2, s * 0.025, -0.2, -0.38, 0.3, 0.7, 1.35);
+      return w;
+    });
+    const neck = group(body, 0, 1.28, 0.28);
+    const way = new T.CatmullRomCurve3([[0, -0.12, -0.12], [0, 0.12, 0.05], [0, 0.4, 0.04], [0, 0.75, 0]].map((p) => new T.Vector3(...p)));
+    mesh(new T.TubeGeometry(way, 24, 0.105, 18), white, 0, 0, 0, neck);
+    const head = group(neck, 0, 0.8, 0);
+    ball(head, white, 0.22, 0, 0, 0, 1, 0.95, 1.05);
+    const bill = mesh(softCone(0.072, 0.68), red, 0, -0.04, 0.17, head);
+    bill.rotation.x = Math.PI / 2;
+    cheeks(head, 0.15, -0.06, 0.13, 0.04);
+    const setLids = lids(head, [[-0.12, 0.05, 0.175], [0.12, 0.05, 0.175]], 0.045);
+    tappable(body, 'stork', 0.95, 1.25);
+    const s = { root, body, head, flap: -9, dip: 0, look: 0, face: 0, droop: 0, poke: (t) => (s.flap = t) };
+    s.update = (t) => {
+      const j = t - s.flap, on = j >= 0 && j < 1.2 ? Math.sin((j / 1.2) * Math.PI) : 0;
+      wings.forEach((w, i) => (w.rotation.z = (i ? 1 : -1) * (0.06 + on * (1.1 + Math.sin(j * 20) * 0.4))));
+      body.position.y = on * 0.18;
+      body.scale.y = 1 + Math.sin(t * 1.8) * 0.006;
+      const bent = s.dip * 1.55, down = Math.min(1, s.dip * 1.2) * (Math.PI / 2), up = 1 - s.dip;
+      neck.rotation.x = bent + Math.sin(t * 0.9) * 0.03 * up;
+      head.rotation.set(down - bent + (s.droop * 0.3 - s.look) * up, (s.face + Math.sin(t * 0.55) * 0.18) * up, Math.sin(t * 0.7) * 0.06 * up);
+      setLids(Math.max(s.droop * 0.45, t % 4.9 > 4.75 ? 1 : 0));
+    };
+    return s;
+  }
+
+  // Drops of sweat flying off a tired head (of a fox or a sitter); draw(t, k) with k = 0 none … 1 lots.
+  function sweat(a, y, z) {
+    const all = [0, 1, 2, 3].map(() => ball(a.head, water(), 0.05, 0, 0, 0, 0.8, 1.3, 0.8));
+    return (t, k) => all.forEach((d, i) => {
+      const n = (t * 0.6 + i / 4 + 0.1) % 1, side = i % 2 ? 1 : -1;
+      d.position.set(side * (0.5 + n * 0.3), y + 0.25 - n * n * 0.5, z);
+      d.scale.setScalar(Math.max(0.001, Math.sin(n * Math.PI) * k));
+    });
+  }
+
   // Gives a second animal of the same kind its own tap name.
   function rename(a, name) {
     a.root.traverse((o) => { if (o.userData.tap) o.userData.tap = name; });
@@ -925,7 +1033,7 @@ const Art3D = (() => {
 
   const kit = {
     T, COL, TAU, clamp01, smooth, mix, clay, mesh, group, ball, limb, curve, softCone, glow, tappable, zzz, fireflies, log, play,
-    fox, starKid, owl, bear, bunny, mouse, hedgehog, moonKid, cloudKid, slab, room, bed, honeyPot, HONEY, cheese, thought, rename, yawner, heart, water, tear, burst, digging, wateringCan, bigLeaf, puffs, farWorld, grumble, cottage, island, meadow, pine, bloom, bigTree, flat, mound,
+    fox, starKid, owl, bear, bunny, mouse, hedgehog, moonKid, cloudKid, slab, room, bed, honeyPot, HONEY, cheese, thought, rename, yawner, heart, water, tear, burst, digging, wateringCan, bigLeaf, puffs, farWorld, grumble, cottage, crow, stork, sweat, island, meadow, pine, bloom, bigTree, flat, mound,
   };
   let zTexture = null;
   function letterZ() {
