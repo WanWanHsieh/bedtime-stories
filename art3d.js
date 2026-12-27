@@ -6,6 +6,7 @@ const Art3D = (() => {
     fox: '#f08a3c', foxDark: '#b9561f', cream: '#fff0dc', ink: '#2a1e1a', blush: '#ff8f8f',
     owl: '#8f6b4d', owlDark: '#694a35', owlLight: '#e0c19b', beak: '#f2b33d',
     star: '#ffd24a', moon: '#ffeeb0',
+    bear: '#a9764e', bearLight: '#e2bf98', bunny: '#f1ece6', pink: '#f4a7b9', mouse: '#bdb5cc', hedgehog: '#7a5b44', spike: '#57402f',
     grass: '#3f8468', grassLight: '#59a27a', soil: '#5a4668', soilDark: '#3d3157',
     leaf: ['#22665f', '#2b7768', '#378a72'], trunk: '#6d4c3d', path: '#c9b083', stone: '#8b8cab',
   };
@@ -46,13 +47,13 @@ const Art3D = (() => {
     return m;
   }
   // A cone with a soft rounded tip.
-  function softCone(r, h) {
+  function softCone(r, h, sides = 32) {
     const pts = [new T.Vector2(0, 0), new T.Vector2(r * 0.86, 0), new T.Vector2(r, h * 0.07)];
     for (let i = 0; i <= 6; i++) {
       const a = (i / 6) * (Math.PI / 2);
       pts.push(new T.Vector2(r * 0.2 * Math.cos(a), h * 0.86 + h * 0.14 * Math.sin(a)));
     }
-    return new T.LatheGeometry(pts, 32);
+    return new T.LatheGeometry(pts, sides);
   }
   // A small curved line: smile (up = true), frown or closed eye.
   function curve(parent, x, y, z, r, up = true, thick = 0.014) {
@@ -114,7 +115,6 @@ const Art3D = (() => {
       mesh(softCone(0.21, 0.5), COL.fox, 0, 0, 0, ear).scale.z = 0.55;
       mesh(softCone(0.12, 0.33), COL.foxDark, 0, 0.05, 0.075, ear).scale.z = 0.4;
       if (asleep) curve(head, s * 0.2, 0.05, 0.46, 0.065, true, 0.016);
-      else eye(head, s * 0.2, 0.06, 0.445, 0.068).name = s < 0 ? 'eyeL' : 'eyeR';
     }
     ball(head, COL.cream, 0.19, 0, -0.14, 0.44, 1, 0.76, 1);
     ball(head, clay(COL.ink, { roughness: 0.3 }), 0.062, 0, -0.06, 0.62, 1.15, 0.85, 0.8);
@@ -188,11 +188,14 @@ const Art3D = (() => {
       f.tail = foxTail(body, [[0, 0.22, -0.32], [0.45, 0.2, -0.62], [0.88, 0.42, -0.5], [1, 0.9, -0.34]]);
     }
     f.rest = f.head.rotation.clone();
-    f.blinks = ['eyeL', 'eyeR'].map((n) => f.head.getObjectByName(n)).filter(Boolean);
+    f.sleep = pose === 'sleep' ? 1 : 0; // 0–1, for dozing off while sitting
+    const setLids = pose === 'sleep' ? null : lids(f.head, [[-0.2, 0.06, 0.445], [0.2, 0.06, 0.445]], 0.068);
     f.ears = ['earL', 'earR'].map((n) => f.head.getObjectByName(n));
     f.earRest = f.ears.map((e) => e.rotation.z);
     tappable(body, 'fox', 0.95, pose === 'sleep' ? 0.45 : 0.85);
     f.look = 0; // head tilt up, in radians
+    f.poke = (t) => (f.jump = t);
+    f.step = (t, speed, amount) => f.legs.forEach((leg, i) => (leg.rotation.x = Math.sin(t * speed + (i === 0 || i === 3 ? 0 : Math.PI)) * amount));
     f.update = (t) => {
       const breath = Math.sin(t * (pose === 'sleep' ? 1.3 : 2));
       const j = t - f.jump;
@@ -200,12 +203,12 @@ const Art3D = (() => {
       body.position.y = hop;
       body.scale.set(1 + breath * 0.008, 1 + breath * (pose === 'sleep' ? 0.03 : 0.013), 1 + breath * 0.008);
       f.tail.rotation.y = Math.sin(t * 1.5) * (pose === 'sleep' ? 0.03 : 0.16);
-      f.head.rotation.x = f.rest.x - f.look + Math.sin(t * 0.9) * 0.025;
-      f.head.rotation.z = f.rest.z + (pose === 'sleep' ? 0 : Math.sin(t * 0.6) * 0.06);
+      const doze = setLids ? f.sleep : 0;
+      f.head.rotation.x = f.rest.x - f.look * (1 - doze) + doze * 0.36 + Math.sin(t * 0.9) * 0.025;
+      f.head.rotation.z = f.rest.z + doze * 0.14 + (pose === 'sleep' ? 0 : Math.sin(t * 0.6) * 0.06 * (1 - doze));
       const twitch = Math.max(0, Math.sin(t * 0.8 + 1) - 0.94) * 3 * Math.sin(t * 26) + (j >= 0 && j < 0.7 ? Math.sin(j * 30) * 0.18 : 0);
       f.ears.forEach((e, i) => (e.rotation.z = f.earRest[i] + (i ? twitch : -twitch * 0.6)));
-      const shut = t % 4.3 > 4.15 ? 0.12 : 1;
-      f.blinks.forEach((e) => (e.scale.y = shut));
+      setLids?.(Math.max(f.sleep, t % 4.3 > 4.15 ? 1 : 0));
     };
     return f;
   }
@@ -238,7 +241,7 @@ const Art3D = (() => {
     light.position.set(0, 0, 0); // inside the star: lights the ground and friends, not its own face
     body.add(light);
     tappable(body, 'star', 0.75);
-    const s = { root, body, light, halo, tear: body.getObjectByName('tear'), spin: -9, bright: 1, bob: 0.08 };
+    const s = { poke: (t) => (s.spin = t), root, body, light, halo, tear: body.getObjectByName('tear'), spin: -9, bright: 1, bob: 0.08 };
     s.update = (t, calm) => {
       const j = t - s.spin;
       const k = j >= 0 && j < 1.1 ? smooth(j / 1.1) : 0;
@@ -273,11 +276,11 @@ const Art3D = (() => {
       const tuft = mesh(softCone(0.12, 0.32), COL.owlDark, s * 0.31, 0.22, 0, head);
       tuft.rotation.z = -s * 0.5;
       ball(head, COL.cream, 0.18, s * 0.17, 0.02, 0.32, 1, 1, 0.45);
-      eye(head, s * 0.16, 0.02, 0.405, 0.085);
       // Little round glasses: the wise friend.
       mesh(new T.TorusGeometry(0.165, 0.016, 10, 32), COL.beak, s * 0.17, 0.02, 0.41, head);
       ball(body, COL.beak, 0.07, s * 0.14, 0.02, 0.24, 1, 0.6, 1.3);
     }
+    const setLids = lids(head, [[-0.16, 0.02, 0.405], [0.16, 0.02, 0.405]], 0.085);
     const beak = mesh(softCone(0.065, 0.16), COL.beak, 0, -0.06, 0.42, head);
     beak.rotation.x = 2.7;
     const wings = [-1, 1].map((s) => {
@@ -286,18 +289,179 @@ const Art3D = (() => {
       return w;
     });
     tappable(body, 'owl', 0.85, 0.6);
-    const o = { root, flap: -9 };
+    // sleep 0–1, fly 0–1 (wings spread and beating), look = head tilt up
+    const o = { root, body, flap: -9, sleep: 0, fly: 0, look: 0, poke: (t) => (o.flap = t) };
     o.update = (t) => {
       const j = t - o.flap;
       const on = j >= 0 && j < 1.2 ? Math.sin((j / 1.2) * Math.PI) : 0;
-      wings.forEach((w, i) => (w.rotation.z = (i ? 1 : -1) * (0.12 + on * (1.2 + Math.sin(j * 22) * 0.45))));
-      body.position.y = on * 0.18;
+      wings.forEach((w, i) => (w.rotation.z = (i ? 1 : -1) * mix(0.12 + on * (1.2 + Math.sin(j * 22) * 0.45), 1.5 + Math.sin(t * 5.5) * 0.5, o.fly)));
+      body.position.y = on * 0.18 + o.fly * Math.sin(t * 5.5 + 2.6) * 0.06;
+      body.rotation.x = o.fly * 0.45;
       body.scale.y = 1 + Math.sin(t * 1.7) * 0.012;
-      head.rotation.y = Math.sin(t * 0.5) * 0.4;
-      head.rotation.z = Math.sin(t * 0.37) * 0.14;
+      head.rotation.x = -o.look + o.sleep * 0.22 - o.fly * 0.2;
+      head.rotation.y = Math.sin(t * 0.5) * 0.4 * (1 - o.sleep) * (1 - o.fly * 0.6);
+      head.rotation.z = Math.sin(t * 0.37) * 0.14 * (1 - o.sleep);
+      setLids(Math.max(o.sleep, t % 5.1 > 4.95 ? 1 : 0));
     };
     return o;
   }
+
+  // Eyes that can close. spots = [x, y, z] of each eye; set(k): 0 wide open … 1 asleep.
+  function lids(head, spots, r) {
+    const open = spots.map((p) => eye(head, ...p, r));
+    const shut = spots.map(([x, y, z]) => curve(head, x, y + r * 0.3, z + r * 0.35, r * 0.95, true, r * 0.2));
+    return (k) => {
+      const closed = k > 0.82;
+      open.forEach((e) => { e.visible = !closed; e.scale.y = 1 - k * 0.8; });
+      shut.forEach((e) => (e.visible = closed));
+    };
+  }
+
+  // Shared life of the sitting animals: breathing, blinking, hopping when tapped, dozing off.
+  // sleep 0–1, look = head tilt up, face = head turn, droop 0–1 = sad ears.
+  function sitter(name, parent, x, y, z, turn, size, parts) {
+    const root = group(parent, x, y, z);
+    root.rotation.y = turn;
+    root.scale.setScalar(size);
+    const body = group(root);
+    const { head, ears = [], setLids, tap } = parts(body);
+    const earRest = ears.map((e) => e.rotation.clone());
+    tappable(body, name, ...tap);
+    const beat = 0.6 + (Math.abs(x * 7 + z * 3) % 1) * 0.5; // so a row of animals is not in step
+    const a = { root, body, head, sleep: 0, look: 0, face: 0, droop: 0, jump: -9, poke: (t) => (a.jump = t) };
+    a.update = (t) => {
+      const j = t - a.jump, awake = 1 - a.sleep;
+      const active = j >= 0 && j < 0.9;
+      const breath = Math.sin(t * mix(2, 1.3, a.sleep) + beat * 9);
+      body.position.y = active ? Math.abs(Math.sin((j / 0.45) * Math.PI)) * (j < 0.45 ? 0.55 : 0.2) * awake : 0;
+      body.rotation.z = active ? Math.sin(j * 14) * 0.05 * a.sleep * (0.9 - j) : 0;
+      body.scale.set(1 + breath * 0.008, 1 + breath * mix(0.012, 0.024, a.sleep), 1 + breath * 0.008);
+      head.rotation.x = -a.look * awake + a.sleep * 0.38 + Math.sin(t * beat) * 0.03 * awake;
+      head.rotation.y = a.face * awake + Math.sin(t * beat * 0.6) * 0.12 * awake;
+      head.rotation.z = Math.sin(t * beat * 0.8) * 0.05 * awake + a.sleep * 0.14;
+      const twitch = (Math.max(0, Math.sin(t * beat + 2) - 0.94) * 3 * Math.sin(t * 24) + (active ? Math.sin(j * 28) * 0.16 : 0)) * awake;
+      ears.forEach((e, i) => {
+        const out = i ? -1 : 1;
+        e.rotation.z = earRest[i].z + out * (twitch + Math.max(a.droop, a.sleep * 0.6) * 0.75);
+        e.rotation.x = earRest[i].x - Math.max(a.droop, a.sleep * 0.6) * 0.5;
+      });
+      setLids(Math.max(a.sleep, (t * beat) % 3.1 > 3 ? 1 : 0));
+    };
+    return a;
+  }
+  const cheeks = (head, x, y, z, r) => [-1, 1].forEach((s) => {
+    ball(head, clay(COL.blush, { transparent: true, opacity: 0.7 }), r, s * x, y, z, 1, 0.7, 0.35).castShadow = false;
+  });
+
+  const bear = (parent, x, y, z, turn = 0, size = 1) => sitter('bear', parent, x, y, z, turn, size, (body) => {
+    ball(body, COL.bear, 0.6, 0, 0.66, 0, 1, 1.08, 0.92);
+    ball(body, COL.bearLight, 0.42, 0, 0.62, 0.24, 0.95, 1.1, 0.8);
+    for (const s of [-1, 1]) {
+      ball(body, COL.bear, 0.21, s * 0.38, 0.19, 0.5, 1, 1.05, 0.8);
+      ball(body, COL.bearLight, 0.12, s * 0.38, 0.2, 0.63, 1, 1, 0.45);
+      limb(body, COL.bear, 0.14, [s * 0.5, 0.98, 0.08], [s * 0.52, 0.58, 0.42]);
+    }
+    const head = group(body, 0, 1.56, 0.08);
+    ball(head, COL.bear, 0.5, 0, 0, 0, 1.08, 0.94, 0.95);
+    const ears = [-1, 1].map((s) => {
+      const e = group(head, s * 0.38, 0.34, 0);
+      ball(e, COL.bear, 0.17, 0, 0, 0, 1, 1, 0.6);
+      ball(e, COL.bearLight, 0.1, 0, 0, 0.07, 1, 1, 0.5);
+      return e;
+    });
+    ball(head, COL.bearLight, 0.24, 0, -0.13, 0.38, 1.05, 0.8, 0.85);
+    ball(head, clay(COL.ink, { roughness: 0.3 }), 0.075, 0, -0.03, 0.58, 1.25, 0.85, 0.7);
+    curve(head, 0, -0.16, 0.578, 0.06, true, 0.012);
+    cheeks(head, 0.35, -0.09, 0.36, 0.075);
+    return { head, ears, setLids: lids(head, [[-0.19, 0.09, 0.44], [0.19, 0.09, 0.44]], 0.062), tap: [0.95, 0.95] };
+  });
+
+  const bunny = (parent, x, y, z, turn = 0, size = 1) => sitter('bunny', parent, x, y, z, turn, size, (body) => {
+    ball(body, COL.bunny, 0.4, 0, 0.44, 0, 0.98, 1.12, 0.95);
+    ball(body, '#ffffff', 0.28, 0, 0.42, 0.17, 0.9, 1.1, 0.8);
+    ball(body, '#ffffff', 0.15, 0, 0.27, -0.4);
+    for (const s of [-1, 1]) {
+      ball(body, COL.bunny, 0.14, s * 0.2, 0.1, 0.32, 0.85, 0.7, 1.6);
+      limb(body, COL.bunny, 0.075, [s * 0.26, 0.62, 0.2], [s * 0.12, 0.42, 0.4]);
+    }
+    const head = group(body, 0, 1.08, 0.08);
+    ball(head, COL.bunny, 0.39, 0, 0, 0, 1.08, 0.95, 0.95);
+    const ears = [-1, 1].map((s) => {
+      const e = group(head, s * 0.16, 0.28, -0.02);
+      e.rotation.z = -s * 0.16;
+      ball(e, COL.bunny, 0.115, 0, 0.34, 0, 1, 3.5, 0.62);
+      ball(e, COL.pink, 0.065, 0, 0.35, 0.045, 1, 4.6, 0.6);
+      return e;
+    });
+    for (const s of [-1, 1]) ball(head, '#ffffff', 0.12, s * 0.085, -0.12, 0.31, 1, 0.8, 0.8);
+    ball(head, COL.pink, 0.045, 0, -0.05, 0.4, 1.3, 0.85, 0.8);
+    curve(head, 0, -0.15, 0.4, 0.035, true, 0.01);
+    cheeks(head, 0.27, -0.08, 0.28, 0.06);
+    return { head, ears, setLids: lids(head, [[-0.16, 0.05, 0.335], [0.16, 0.05, 0.335]], 0.056), tap: [0.75, 0.85] };
+  });
+
+  const mouse = (parent, x, y, z, turn = 0, size = 1) => sitter('mouse', parent, x, y, z, turn, size, (body) => {
+    ball(body, COL.mouse, 0.29, 0, 0.31, 0, 1, 1.1, 0.95);
+    ball(body, COL.cream, 0.2, 0, 0.3, 0.13, 0.9, 1.1, 0.8);
+    for (const s of [-1, 1]) {
+      ball(body, COL.pink, 0.07, s * 0.14, 0.05, 0.24, 1, 0.6, 1.5);
+      limb(body, COL.mouse, 0.045, [s * 0.18, 0.44, 0.14], [s * 0.07, 0.35, 0.27]);
+    }
+    const tail = new T.CatmullRomCurve3([[0, 0.1, -0.22], [0.3, 0.06, -0.42], [0.55, 0.12, -0.2], [0.72, 0.34, -0.12]].map((p) => new T.Vector3(...p)));
+    mesh(new T.TubeGeometry(tail, 28, 0.028, 10), COL.pink, 0, 0, 0, body);
+    const head = group(body, 0, 0.78, 0.06);
+    ball(head, COL.mouse, 0.29, 0, 0, 0, 1.05, 0.92, 0.95);
+    ball(head, COL.mouse, 0.14, 0, -0.07, 0.24, 0.95, 0.8, 1.1);
+    ball(head, COL.pink, 0.045, 0, -0.04, 0.395);
+    const ears = [-1, 1].map((s) => {
+      const e = group(head, s * 0.22, 0.2, -0.02);
+      ball(e, COL.mouse, 0.19, s * 0.05, 0.07, 0, 1, 1, 0.32);
+      ball(e, COL.pink, 0.125, s * 0.05, 0.07, 0.045, 1, 1, 0.3);
+      return e;
+    });
+    cheeks(head, 0.2, -0.07, 0.2, 0.045);
+    return { head, ears, setLids: lids(head, [[-0.12, 0.05, 0.25], [0.12, 0.05, 0.25]], 0.045), tap: [0.55, 0.55] };
+  });
+
+  const hedgehog = (parent, x, y, z, turn = 0, size = 1) => sitter('hedgehog', parent, x, y, z, turn, size, (body) => {
+    ball(body, COL.hedgehog, 0.43, 0, 0.43, -0.04, 1, 0.98, 0.98);
+    ball(body, COL.bearLight, 0.34, 0, 0.36, 0.17, 0.95, 0.95, 0.8);
+    // Spikes all over the back, joined into one mesh.
+    const pos = [], normal = [], index = [];
+    const up = new T.Vector3(0, 1, 0), dir = new T.Vector3(), q = new T.Quaternion();
+    for (let i = 0; i < 230; i++) {
+      const h = 1 - (2 * (i + 0.5)) / 230, a = i * 2.39996, r = Math.sqrt(1 - h * h);
+      dir.set(Math.cos(a) * r, h, Math.sin(a) * r);
+      if (dir.z > 0.32 + Math.max(0, h) * 0.12 || h < -0.72) continue;
+      const cone = softCone(0.052, 0.21, 9).applyQuaternion(q.setFromUnitVectors(up, dir)).translate(dir.x * 0.4, 0.43 + dir.y * 0.4, dir.z * 0.4 - 0.04);
+      const first = pos.length / 3;
+      for (const v of cone.attributes.position.array) pos.push(v);
+      for (const v of cone.attributes.normal.array) normal.push(v);
+      for (const v of cone.index.array) index.push(v + first);
+      cone.dispose();
+    }
+    const spikes = new T.BufferGeometry();
+    spikes.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+    spikes.setAttribute('normal', new T.Float32BufferAttribute(normal, 3));
+    spikes.setIndex(index);
+    mesh(spikes, COL.spike, 0, 0, 0, body);
+    for (const s of [-1, 1]) {
+      ball(body, COL.bearLight, 0.09, s * 0.18, 0.06, 0.3, 1, 0.65, 1.4);
+      limb(body, COL.bearLight, 0.05, [s * 0.22, 0.42, 0.34], [s * 0.12, 0.3, 0.45]);
+    }
+    const head = group(body, 0, 0.58, 0.24);
+    ball(head, COL.bearLight, 0.28, 0, 0, 0, 1.1, 0.92, 0.9);
+    ball(head, COL.bearLight, 0.12, 0, -0.05, 0.24, 0.95, 0.85, 1.3);
+    ball(head, clay(COL.ink, { roughness: 0.3 }), 0.052, 0, -0.02, 0.4);
+    curve(head, 0, -0.12, 0.345, 0.035, true, 0.009);
+    const ears = [-1, 1].map((s) => {
+      const e = group(head, s * 0.24, 0.18, 0);
+      ball(e, COL.hedgehog, 0.075, 0, 0, 0, 1, 1, 0.5);
+      return e;
+    });
+    cheeks(head, 0.2, -0.05, 0.19, 0.045);
+    return { head, ears, setLids: lids(head, [[-0.12, 0.06, 0.23], [0.12, 0.06, 0.23]], 0.045), tap: [0.6, 0.5] };
+  });
 
   // ---------- Landscape ----------
   const R = 3.5; // island radius
@@ -346,6 +510,19 @@ const Art3D = (() => {
     ball(g, COL.beak, 0.042, 0, 0.26, 0);
     return g;
   }
+  // One special big flower; the returned group can be tilted at the foot.
+  function bloom(parent, x, y, z, size = 1) {
+    const g = group(parent, x, y, z);
+    g.scale.setScalar(size);
+    limb(g, '#4c9670', 0.035, [0, 0, 0], [0, 0.72, 0]);
+    const leaf = ball(g, '#5fae80', 0.15, 0.14, 0.3, 0, 1.2, 0.3, 0.6);
+    leaf.rotation.z = 0.6;
+    const face = group(g, 0, 0.8, 0.02);
+    face.rotation.x = 0.35;
+    for (let i = 0; i < 6; i++) ball(face, i % 2 ? '#f58fb0' : COL.pink, 0.14, Math.cos((i * TAU) / 6) * 0.17, Math.sin((i * TAU) / 6) * 0.17, 0, 1, 1, 0.55);
+    ball(face, COL.star, 0.11, 0, 0, 0.05, 1, 1, 0.7);
+    return g;
+  }
   function mushroom(parent, x, y, z, s = 1) {
     const g = group(parent, x, y, z);
     g.scale.setScalar(s);
@@ -375,213 +552,75 @@ const Art3D = (() => {
     });
   }
 
-  // ---------- The seven pages of Luna and the Lost Star ----------
-  // Each returns { update(t, calm), on: { name: tap action } }; t = seconds since the page opened.
+  // ---------- Helpers for the scene files (scenes3d/<story id>.js) ----------
   const flat = (x, z) => 0.05 * Math.sin(x * 1.3) * Math.cos(z * 1.1);
   const mound = (h, w) => (x, z) => h * Math.pow(Math.cos(Math.min(1, Math.hypot(x, z) / w) * Math.PI / 2), 2);
-  const luna = [
-    // 1 Luna counts the stars at the edge of the forest
-    (g) => {
-      island(g, flat);
-      meadow(g, flat, [
-        ['p', -2.35, -0.7, 1.15], ['p', -1.45, -1.8, 1.4], ['p', -0.2, -2.5, 1.1], ['p', 1.1, -2.2, 1.3], ['p', 2.3, -1.2, 1.0], ['p', -2.7, 0.65, 0.75],
-        ['m', -1.6, 1.4], ['m', -1.3, 1.65, 0.7], ['f', 1.7, 1.3], ['f', 2.1, 0.8], ['f', 1.3, 2.1], ['g', 0.9, 1.6], ['g', -0.7, 2.3], ['g', 2.6, 0.2], ['s', 2.35, 1.5], ['s', -2.2, 1.5, 0.8],
-      ]);
-      const f = fox(g, 'sit', 0.1, 0, 0.5, 0.35, 1.25);
-      return {
-        update: (t) => { f.look = 0.32 + Math.sin(t * 0.5) * 0.1; f.update(t); f.head.rotation.y = Math.sin(t * 0.35) * 0.35; },
-        on: { fox: (t) => (f.jump = t) },
-      };
-    },
-    // 2 The star falls into the meadow
-    (g) => {
-      island(g, flat);
-      meadow(g, flat, [
-        ['p', -2.5, -1.1, 1.0], ['p', -1.7, -2.1, 1.2], ['p', 2.3, -1.7, 0.95],
-        ['f', 0.5, 1.7], ['f', 2.1, 1.5], ['f', 2.6, 0.5], ['f', 1.9, -0.7], ['f', 0.6, -0.9], ['f', -0.4, 2.2], ['f', -0.6, -1.6], ['f', 1.3, 2.2],
-        ['g', 0.2, 0.9], ['g', 2.3, 1.0], ['g', 1.2, -1.4], ['g', -1.6, 1.7], ['s', -2.4, 1.0], ['m', 0.4, -2.3],
-      ]);
-      const f = fox(g, 'sit', -1.35, 0, 0.35, 0.85, 1.1);
-      const s = starKid(g, 1.35, 0.62, 0.55, 0.95, 'sleepy');
-      const trail = Array.from({ length: 14 }, () => glow(g, '#ffd27a', 0.5, 0));
-      const at = (k) => [mix(-2.2, 1.35, k), mix(4.9, 0.62, Math.pow(k, 1.35)), mix(-2.6, 0.55, k)];
-      let start = 0.5;
-      return {
-        update: (t, calm) => {
-          const k = clamp01((t - start) / 2.2);
-          const land = t - start - 2.2;
-          s.root.position.set(...at(k));
-          if (land > 0 && land < 1) s.root.position.y += Math.abs(Math.sin(land * TAU)) * 0.4 * (1 - land);
-          s.bob = k < 1 ? 0 : 0.03;
-          s.update(t, calm);
-          if (k < 1) s.body.rotation.z = -k * TAU * 1.5;
-          trail.forEach((d, i) => {
-            d.position.set(...at(clamp01(k - (i + 1) * 0.045)));
-            d.material.opacity = k > 0 ? 0.65 * (1 - i / 14) * (1 - smooth(land / 0.8)) : 0;
-            d.scale.setScalar(0.75 * (1 - i / 18));
-          });
-          f.look = mix(0.5, -0.08, smooth(k));
-          f.update(t);
-        },
-        on: { fox: (t) => (f.jump = t), star: (t) => { if (t - start > 3.2) start = t; } },
-      };
-    },
-    // 3 "I am lost," said the little star
-    (g) => {
-      island(g, flat);
-      meadow(g, flat, [
-        ['p', -2.4, -1.4, 0.9], ['p', 2.5, -1.3, 1.05], ['p', 1.6, -2.3, 0.8],
-        ['f', -0.2, 1.9], ['f', 0.4, 2.3], ['f', 2.3, 1.2], ['f', 2.6, 0.4], ['f', -2.5, 0.9], ['f', -0.3, -1.4], ['f', -1.2, -2.2], ['m', 2.0, 1.8, 0.9],
-        ['g', 0.1, 1.2], ['g', -1.9, 1.7], ['g', 1.3, -1.0], ['g', -0.9, 2.6], ['s', -1.4, 2.3, 0.9],
-      ]);
-      const f = fox(g, 'sit', -0.95, 0, 0.3, 0.75, 1.3);
-      const s = starKid(g, 1.25, 0.95, 0.65, 1.25, 'sad');
-      s.root.rotation.y = -0.4;
-      let cheer = -9;
-      return {
-        update: (t, calm) => {
-          s.update(t, calm);
-          const j = t - cheer;
-          if (j < 0 || j > 1.1) s.body.rotation.z += 0.1;
-          f.look = -0.05;
-          f.update(t);
-          f.head.rotation.z += 0.12;
-        },
-        on: { fox: (t) => (f.jump = t), star: (t) => (cheer = s.spin = t) },
-      };
-    },
-    // 4 Owl on the branch: "Climb the tallest hill"
-    (g) => {
-      island(g, flat);
-      const bark = COL.trunk;
-      mesh(new T.CylinderGeometry(0.36, 0.55, 3.3, 24), bark, 1.75, 1.6, -0.85, g);
-      for (const [a, r] of [[0.4, 0.75], [2, 0.7], [3.6, 0.75], [5.2, 0.7]]) limb(g, bark, 0.13, [1.75, 0.3, -0.85], [1.75 + Math.cos(a) * r, 0, -0.85 + Math.sin(a) * r]);
-      limb(g, bark, 0.15, [1.6, 1.75, -0.7], [0.35, 2.02, 0.1]);
-      for (const [x, y, z, r, c] of [[1.8, 3.6, -1, 1.12, 0], [0.85, 3.5, -1.15, 0.78, 1], [2.75, 3.35, -0.85, 0.75, 1], [1.7, 3.3, -0.2, 0.72, 2], [1.9, 4.25, -1.1, 0.75, 2]]) {
-        ball(g, COL.leaf[c], r, x, y, z, 1, 0.8, 1);
-      }
-      ball(g, COL.leaf[2], 0.16, 0.22, 2.12, 0.12, 1.3, 0.5, 1);
-      meadow(g, flat, [
-        ['p', -2.5, -1.3, 1.0], ['p', -1.4, -2.3, 1.2], ['m', 2.5, 0.4, 1.1], ['m', 2.75, 0.05, 0.8], ['f', -2.6, 0.7], ['f', 1.8, 1.6], ['f', 0.9, 2.3],
-        ['g', 1.3, 1.2], ['g', -0.5, 2.3], ['g', -2.0, 1.7], ['s', 2.2, 1.4],
-      ]);
-      const o = owl(g, 0.75, 2.07, -0.05, -0.35, 0.95);
-      const f = fox(g, 'sit', -1.25, 0, 0.75, 0.75, 1.15);
-      const s = starKid(g, 0.1, 0.75, 1.35, 0.72);
-      return {
-        update: (t, calm) => { o.update(t); s.update(t, calm); f.look = 0.3; f.update(t); },
-        on: { fox: (t) => (f.jump = t), star: (t) => (s.spin = t), owl: (t) => (o.flap = t) },
-      };
-    },
-    // 5 Up the hill, step by step
-    (g) => {
-      const h = mound(2.1, 3.3);
-      island(g, h);
-      // The path winds from the front left round to the right and up to the top.
-      const spot = (k) => {
-        const a = mix(2.5, 0.35, k), r = mix(2.75, 0.55, k);
-        return [Math.cos(a) * r, Math.sin(a) * r];
-      };
-      for (let i = 0; i <= 15; i++) {
-        const [x, z] = spot(i / 15);
-        const p = mesh(new T.SphereGeometry(0.17, 20, 12), COL.path, x, h(x, z) + 0.01, z, g);
-        p.scale.set(1.25, 0.3, 1);
-      }
-      meadow(g, h, [
-        ['p', -2.6, -1.0, 0.8], ['p', -1.8, -2.1, 0.95], ['p', 2.5, -1.4, 0.85], ['p', 2.9, 0.5, 0.65], ['p', 0.4, -2.9, 0.8],
-        ['f', 1.9, 1.7], ['f', 1.3, 2.3], ['f', -1.7, 0.5], ['f', -1.0, 0.2], ['g', 0.4, 2.8], ['g', 2.2, 1.0], ['g', -2.3, 0.4], ['s', 0.9, 2.8], ['m', 1.75, 2.35, 0.8],
-      ]);
-      const f = fox(g, 'walk', 0, 0, 0, 0, 0.92);
-      const s = starKid(g, 0, 0, 0, 0.62);
-      const WALK = 17;
-      return {
-        update: (t, calm) => {
-          const k = 0.08 + 0.86 * clamp01(t / WALK);
-          const [x, z] = spot(k), [nx, nz] = spot(k + 0.03);
-          const y = h(x, z), run = Math.hypot(nx - x, nz - z);
-          const moving = t < WALK ? 1 : 0;
-          f.root.position.set(x, y, z);
-          f.root.rotation.order = 'YXZ';
-          f.root.rotation.y = mix(Math.atan2(nx - x, nz - z), 0.3, smooth((t - WALK) / 1.2));
-          f.root.rotation.x = -Math.atan2(h(nx, nz) - y, run) * 0.75 * (1 - smooth((t - WALK) / 1.2));
-          f.update(t);
-          if (moving) f.body.position.y += Math.abs(Math.sin(t * 4.2)) * 0.05;
-          f.legs.forEach((leg, i) => (leg.rotation.x = moving * Math.sin(t * 4.2 + (i === 0 || i === 3 ? 0 : Math.PI)) * 0.5));
-          const [sx, sz] = spot(Math.min(1.12, k + 0.24));
-          s.root.position.set(sx, h(sx, sz) + 1.15, sz);
-          s.update(t, calm);
-        },
-        on: { fox: (t) => (f.jump = t), star: (t) => (s.spin = t) },
-      };
-    },
-    // 6 Back up to the sky
-    (g) => {
-      const h = mound(1.0, 2.9);
-      island(g, h);
-      meadow(g, h, [
-        ['p', -2.7, -0.9, 0.75], ['p', -2.0, -2.0, 0.9], ['p', 2.4, -1.6, 0.85], ['f', -1.5, 1.6], ['f', 1.6, 1.5], ['f', 2.3, 0.6], ['f', -2.4, 0.8],
-        ['g', 0.6, 2.2], ['g', -0.7, 2.0], ['g', 1.4, 0.7], ['s', -0.2, 2.8], ['m', 2.5, 1.4, 0.8],
-      ]);
-      const f = fox(g, 'lift', 0, 0.96, 0.1, 0.15, 1.05);
-      const s = starKid(g, 0, 0, 0, 0.8);
-      const dust = Array.from({ length: 16 }, () => glow(g, '#ffe09a', 0.2, 0));
-      let start = 2;
-      return {
-        update: (t, calm) => {
-          const k = smooth((t - start) / 7);
-          const sway = Math.sin(k * 7) * 0.4 * (1 - k);
-          const x = mix(0.05, -0.5, k) + sway, y = mix(3.72, 4.6, k), z = mix(0.45, -1.8, k);
-          s.root.position.set(x, y, z);
-          s.root.scale.setScalar(mix(0.8, 0.62, k));
-          s.bright = 1 + k * 0.6;
-          s.update(t, calm);
-          dust.forEach((d, i) => {
-            const a = (t * 0.35 + i / 16) % 1;
-            d.position.set(x + Math.sin(i * 2.4) * 0.35 * (1 + a), y - 0.2 - a * 1.5, z + Math.cos(i * 2.4) * 0.3);
-            d.material.opacity = k > 0.01 && k < 0.99 ? (1 - a) * 0.8 : 0;
-          });
-          f.look = 0.38;
-          f.update(t);
-          f.arms.forEach((arm, i) => (arm.rotation.z = (i ? 1 : -1) * Math.sin(t * 3) * 0.1 * k));
-        },
-        on: { fox: (t) => (f.jump = t), star: (t) => { if (t - start > 8) start = t + 0.4; else s.spin = t; } },
-      };
-    },
-    // 7 Good night, Luna
-    (g) => {
-      island(g, flat);
-      meadow(g, flat, [
-        ['p', -2.4, -1.2, 1.1], ['p', -1.3, -2.2, 1.3], ['p', 1.5, -2.1, 1.15], ['p', 2.5, -0.9, 0.9],
-        ['f', -2.2, 1.0], ['f', -1.7, 1.8], ['f', 2.1, 1.3], ['f', 1.5, 2.1], ['f', 2.6, 0.5], ['g', 0.3, 2.4], ['g', -2.7, 0.3], ['g', 1.9, 0.6], ['m', -1.9, -0.2, 1.1], ['s', 0.9, 2.6],
-      ]);
-      const bed = ball(g, '#4f9a78', 1.35, 0.1, 0.02, 0.55, 1.1, 0.1, 0.9);
-      bed.castShadow = false;
-      const f = fox(g, 'sleep', 0, 0.1, 0.5, 0.1, 1.4);
-      const s = starKid(g, -0.5, 4.2, -1.2, 0.72);
-      s.bright = 1.5;
-      const zs = [0, 1, 2].map(() => {
-        const z = new T.Sprite(new T.SpriteMaterial({ map: letterZ(), transparent: true, depthWrite: false }));
-        g.add(z);
-        return z;
-      });
-      let dream = -9;
-      return {
-        update: (t, calm) => {
-          f.update(t);
-          s.update(t, calm);
-          const j = t - dream;
-          f.body.rotation.z = j >= 0 && j < 1.4 ? Math.sin(j * 9) * 0.03 * (1.4 - j) : 0;
-          zs.forEach((z, i) => {
-            const a = (t * 0.16 + i / 3) % 1;
-            z.position.set(1.1 + a * 0.75 + Math.sin(a * 7) * 0.1, 1.45 + a * 1.35, 0.8);
-            z.scale.setScalar(0.24 + a * 0.24);
-            z.material.opacity = Math.sin(a * Math.PI) * 0.85;
-          });
-        },
-        on: { fox: (t) => (dream = f.jump = t), star: (t) => (s.spin = t) },
-      };
-    },
-  ];
+
+  // A big old tree with a branch for Owl; the seat on the branch is at (0.75, 2.07, -0.05) of the returned group.
+  function bigTree(parent, x = 0, z = 0) {
+    const g = group(parent, x, 0, z);
+    const bark = COL.trunk;
+    mesh(new T.CylinderGeometry(0.36, 0.55, 3.3, 24), bark, 1.75, 1.6, -0.85, g);
+    for (const [a, r] of [[0.4, 0.75], [2, 0.7], [3.6, 0.75], [5.2, 0.7]]) limb(g, bark, 0.13, [1.75, 0.3, -0.85], [1.75 + Math.cos(a) * r, 0, -0.85 + Math.sin(a) * r]);
+    limb(g, bark, 0.15, [1.6, 1.75, -0.7], [0.35, 2.02, 0.1]);
+    for (const [x, y, z, r, c] of [[1.8, 3.6, -1, 1.12, 0], [0.85, 3.5, -1.15, 0.78, 1], [2.75, 3.35, -0.85, 0.75, 1], [1.7, 3.3, -0.2, 0.72, 2], [1.9, 4.25, -1.1, 0.75, 2]]) {
+      ball(g, COL.leaf[c], r, x, y, z, 1, 0.8, 1);
+    }
+    ball(g, COL.leaf[2], 0.16, 0.22, 2.12, 0.12, 1.3, 0.5, 1);
+    return g;
+  }
+
+  // Floating "z z z" over a sleeper. Returns draw(t, k): k = 0 hidden … 1 fully asleep.
+  function zzz(parent, x, y, z, size = 1) {
+    const all = [0, 1, 2].map(() => {
+      const s = new T.Sprite(new T.SpriteMaterial({ map: letterZ(), transparent: true, depthWrite: false }));
+      parent.add(s);
+      return s;
+    });
+    return (t, k) => all.forEach((s, i) => {
+      const a = (t * 0.16 + i / 3) % 1;
+      s.position.set(x + (a * 0.75 + Math.sin(a * 7) * 0.1) * size, y + a * 1.35 * size, z);
+      s.scale.setScalar((0.24 + a * 0.24) * size);
+      s.material.opacity = Math.sin(a * Math.PI) * 0.85 * k;
+    });
+  }
+
+  // Fireflies drifting over the grass.
+  function fireflies(parent, n = 9) {
+    const all = Array.from({ length: n }, () => glow(parent, '#e9ff9a', 0.22, 0));
+    return (t, calm) => all.forEach((d, i) => {
+      const a = i * 2.4 + t * 0.12;
+      d.position.set(Math.cos(a) * (1.2 + (i % 4) * 0.55), 0.6 + (i % 5) * 0.42 + Math.sin(t * 0.7 + i) * 0.2, Math.sin(a) * (1.2 + (i % 3) * 0.6));
+      d.material.opacity = calm ? 0.6 : 0.35 + 0.45 * Math.sin(t * 1.4 + i * 1.9);
+    });
+  }
+
+  // A log to sit on, lying along x.
+  function log(parent, x, y, z, length, r = 0.24) {
+    const g = group(parent, x, y, z);
+    limb(g, COL.trunk, r, [-length / 2, 0, 0], [length / 2, 0, 0]);
+    return g;
+  }
+
+  // Wraps up a scene made of characters: each moves by itself and does its thing when tapped.
+  // before(t, calm) sets moods and places; after(t, calm) can adjust what the characters did.
+  function play(cast, before, after) {
+    const on = {};
+    for (const [name, a] of Object.entries(cast)) on[name] = (t) => a.poke(t);
+    return {
+      on,
+      update(t, calm) {
+        before?.(t, calm);
+        for (const a of Object.values(cast)) a.update(t, calm);
+        after?.(t, calm);
+      },
+    };
+  }
+
+  const kit = {
+    T, COL, TAU, clamp01, smooth, mix, clay, mesh, group, ball, limb, curve, softCone, glow, tappable, zzz, fireflies, log, play,
+    fox, starKid, owl, bear, bunny, mouse, hedgehog, island, meadow, pine, bloom, bigTree, flat, mound,
+  };
   let zTexture = null;
   function letterZ() {
     if (zTexture) return zTexture;
@@ -598,23 +637,30 @@ const Art3D = (() => {
     zTexture.colorSpace = T.SRGBColorSpace;
     return zTexture;
   }
-  const BOOKS = { 'luna-lost-star': luna };
+  const BOOKS = {}; // story id → one scene function per page, filled in by scenes3d/*.js
 
   // ---------- Stage: one canvas shared by all pages ----------
   let stage = null;
 
-  function buildSky(scene) {
+  const SKIES = {
+    night: [[0, '#16204a'], [0.55, '#33407f'], [1, '#6a5c9c']],
+    dusk: [[0, '#3f3f80'], [0.45, '#a4648f'], [0.78, '#f0957a'], [1, '#f7c58d']],
+  };
+  function skyTexture(stops) {
     const c = document.createElement('canvas');
     c.width = 8; c.height = 256;
     const g = c.getContext('2d');
     const fill = g.createLinearGradient(0, 0, 0, 256);
-    fill.addColorStop(0, '#16204a');
-    fill.addColorStop(0.55, '#33407f');
-    fill.addColorStop(1, '#6a5c9c');
+    stops.forEach(([at, color]) => fill.addColorStop(at, color));
     g.fillStyle = fill;
     g.fillRect(0, 0, 8, 256);
-    scene.background = new T.CanvasTexture(c);
-    scene.background.colorSpace = T.SRGBColorSpace;
+    const tex = new T.CanvasTexture(c);
+    tex.colorSpace = T.SRGBColorSpace;
+    return tex;
+  }
+
+  function buildSky(scene) {
+    const skies = Object.fromEntries(Object.entries(SKIES).map(([name, stops]) => [name, skyTexture(stops)]));
 
     // Stars in three sets so they do not all twinkle together. The sky stays put while the island turns.
     let seed = 11;
@@ -640,7 +686,11 @@ const Art3D = (() => {
     const halo = glow(moon, '#ffe6a8', 6, 0.4);
     halo.position.z = -0.3;
     tappable(moon, 'moon', 1.4);
-    return { twinkles, moon, moonSkin: m.material, moonHalo: halo };
+    // The setting sun, only at dusk.
+    const sunset = group(scene, -4.4, -0.6, -9);
+    ball(sunset, new T.MeshBasicMaterial({ color: '#ffd9a0' }), 1.1, 0, 0, 0).castShadow = false;
+    glow(sunset, '#ffb26b', 8, 0.55);
+    return { skies, sunset, twinkles, moon, moonSkin: m.material, moonHalo: halo };
   }
 
   function createStage(onLost) {
@@ -657,7 +707,8 @@ const Art3D = (() => {
     const camera = new T.PerspectiveCamera(32, 4 / 3, 0.1, 60);
     camera.position.set(0, 4.0, 13);
     camera.lookAt(0, 1.05, 0);
-    scene.add(new T.HemisphereLight('#a9b8ff', '#4a3a6b', 1.7));
+    const air = new T.HemisphereLight('#a9b8ff', '#4a3a6b', 1.7);
+    scene.add(air);
     const sun = new T.DirectionalLight('#e6e4ff', 2.3);
     sun.position.set(4.5, 8, 5.5);
     sun.castShadow = true;
@@ -672,7 +723,7 @@ const Art3D = (() => {
     scene.add(rim);
 
     const s = {
-      renderer, canvas, scene, camera, sky: buildSky(scene), world: group(scene), page: null, key: '',
+      renderer, canvas, scene, camera, sky: buildSky(scene), air, sun, world: group(scene), page: null, key: '',
       time: 0, last: 0, frame: 0, turn: 0, speed: 0, drag: null, moonTap: -9, width: 0, moveUntil: 0,
     };
     // Drawing stops while the picture is hidden (shelf, practice sheet); carry on once it has a size again.
@@ -703,6 +754,17 @@ const Art3D = (() => {
     canvas.addEventListener('pointerup', end);
     canvas.addEventListener('pointercancel', end);
     return s;
+  }
+
+  // A scene may ask for another sky ({ sky: 'dusk' }) or let the moon come up ({ moonRise: true }).
+  function setSky(s, name = 'night') {
+    const dusk = name === 'dusk';
+    s.scene.background = s.sky.skies[name];
+    s.sky.sunset.visible = dusk;
+    s.sky.moon.visible = !dusk;
+    s.air.color.set(dusk ? '#ffd0c0' : '#a9b8ff');
+    s.air.intensity = dusk ? 2 : 1.7;
+    s.sun.color.set(dusk ? '#ffd9b0' : '#e6e4ff');
   }
 
   function tap(s, e) {
@@ -759,7 +821,8 @@ const Art3D = (() => {
     s.world.position.y = -0.35 - (1 - rise) * 0.7;
     s.world.scale.setScalar(mix(0.9, 1, rise));
     s.page.update(t, calm);
-    s.sky.twinkles.forEach((p, i) => (p.material.opacity = calm ? 0.7 : 0.72 + Math.sin(t * 1.3 + i * 2.1) * 0.28));
+    s.sky.twinkles.forEach((p, i) => (p.material.opacity = (calm ? 0.7 : 0.72 + Math.sin(t * 1.3 + i * 2.1) * 0.28) * (s.page.sky === 'dusk' ? 0.3 : 1)));
+    s.sky.moon.position.y = 2.7 - (s.page.moonRise ? (1 - smooth(t / 6)) * 5 : 0);
     const j = t - s.moonTap;
     const shine = j >= 0 && j < 2.2 ? Math.sin((j / 2.2) * Math.PI) : 0;
     s.sky.moonSkin.emissiveIntensity = 0.65 + shine * 0.6;
@@ -794,6 +857,7 @@ const Art3D = (() => {
       clearWorld(s);
       s.page = BOOKS[storyId][page](s.world);
       s.key = key;
+      setSky(s, s.page.sky);
       s.turn = s.speed = s.moveUntil = 0;
       // Reduced motion shows the end of the page's little scene (star landed, hill climbed) as a still.
       s.time = calmMotion?.matches ? 20 : 0;
@@ -805,5 +869,5 @@ const Art3D = (() => {
     start(s);
   }
 
-  return { show, books: Object.keys(BOOKS) };
+  return { show, add: (id, make) => (BOOKS[id] = make(kit)), has: (id) => id in BOOKS, pages: (id) => BOOKS[id] };
 })();

@@ -132,14 +132,20 @@
 - 徽章：集滿 5/10/20/30/50 張（`STICKER_BADGES`），以及某分類全收集
 - 貼紙畫在任何位置都可以，畫面會自動裁切置中；畫完用 `?preview=all#stickers` 檢查（可在 console 把 `heard` 設成全部聽完再 `renderStickers()`）
 
-## 立體插圖（使用者要求，2026-12-27 先試做〈luna-lost-star〉）
+## 立體插圖（使用者要求：全部故事分批改成完整 3D，不做紙雕／2.5D）
 - 閱讀頁圖片左上角「平面／立體」切換（`#view3d`），只有 `app.js` 的 `STORIES_3D` 列出的故事才出現；選擇存 localStorage `view3d`，預設平面
-- 場景在 `art3d.js`：`BOOKS` 以故事 id 對應每頁一個場景函式，角色（fox、starKid、owl）和景物（island、pine、flower…）可重用。新增故事＝寫一組場景、加進 `BOOKS` 和 `STORIES_3D`
-- `art3d.js` 用到新的 Three.js 功能時，要先加進 `vendor/three-lite.entry.mjs` 重新打包（做法見 `vendor/README.md`）
-- 這兩個檔案故意不放進 `sw.js` 的 `ASSETS`：切到立體才下載，之後由 fetch 快取
+- 已完成：luna-lost-star、quiet-game、owl-night-job、luna-says-sorry（以 `STORIES_3D` 為準）
+- `art3d.js`：舞台（鏡頭、天空、拖曳、點擊）和共用零件 `kit`；`scenes3d/<故事 id>.js`：每篇一檔，`Art3D.add(id, (kit) => [每頁一個函式])`，讀到那篇才下載
+- 可重用角色：fox（pose：sit／walk／sleep／lift）、starKid、owl（`sleep`、`fly`、`look`）、bear、bunny、mouse、hedgehog（都有 `sleep` 0–1、`look`、`face`、`droop`）。新的坐姿動物用 `sitter()` 做
+- 可重用景物：island、meadow（p 松樹、f 花、m 蘑菇、g 草、s 石頭）、bigTree（貓頭鷹樹枝）、bloom、log、fireflies、zzz；天空：預設夜晚，`sky: 'dusk'` 黃昏，`moonRise: true` 月亮升起。之後需要白天、室內、海底時加進 `SKIES`／`setSky()`
+- 新增一篇：寫 `scenes3d/<id>.js` → 加進 `STORIES_3D` → 版本號與 `CACHE` +1 → `npm test`（會真的跑每一頁場景，並檢查頁數和 Three.js 零件）→ 逐頁截圖
+- 一頁用 `play(角色們, before, after)`：`before(t)` 依秒數設定心情和位置，角色自己呼吸、眨眼、被點會跳
+- 用到新的 Three.js 功能時，要先加進 `vendor/three-lite.entry.mjs` 重新打包（做法見 `vendor/README.md`）
+- 3D 檔案故意不放進 `sw.js` 的 `ASSETS`：切到立體才下載，之後由 fetch 快取，改版時 `keep3d()` 會搬到新快取
 - 打不開（不支援 WebGL、載入失敗、中途斷掉）一律退回平面圖；`node build.js` 的單檔版也只有平面
 - 立體時左右拖曳是轉動場景，不翻頁。畫面左上角有切換鈕，重要角色不要放在那裡（手機會被擋住）
 - 本機測試要擋掉 `stats.js`，否則會算進正式的讀者人數
+- 截圖檢查動畫：瀏覽器面板被隱藏時每秒只畫 1 格，要覆寫 `requestAnimationFrame`、自己推進時間再截圖，不要乾等
 
 ## 發布
 - 正式網址：https://bedtime-stories-6qhd.onrender.com （Render Static Site，Blueprint `render.yaml`；push 到 GitHub `WanWanHsieh/bedtime-stories` main 就自動部署，push 前先問使用者）
