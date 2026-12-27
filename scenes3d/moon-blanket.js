@@ -1,13 +1,6 @@
 // 3D scenes for 〈月亮的毯子〉: the clouds keep the cold moon warm.
-Art3D.add('moon-blanket', ({ smooth, mix, group, yawner, zzz, play, moonKid, cloudKid, island, meadow, flat }) => {
+Art3D.add('moon-blanket', ({ smooth, mix, group, yawner, zzz, play, moonKid, cloudKid, farWorld, island, meadow, flat }) => {
   const at = (t, start, takes = 2) => smooth((t - start) / takes);
-  // The sleeping world far below.
-  const world = (g) => {
-    const low = group(g, 0, -1.35, -0.4);
-    low.scale.setScalar(0.42);
-    island(low, flat);
-    meadow(low, flat, [['p', -2.4, -0.6, 1.1], ['p', -1.3, -1.8, 1.4], ['p', 0.5, -2.1, 1.15], ['p', 2.0, -1.2, 1.3], ['p', 2.6, 0.5, 0.9], ['p', -2.4, 1.2, 0.8], ['f', 0.4, 2.2, 1.4], ['f', 1.5, 1.7, 1.4], ['g', -0.8, 1.8]]);
-  };
   const names = ['cloud1', 'cloud2', 'cloud3', 'cloud4', 'cloud5'];
   // Where each cloud sits as part of the blanket.
   const HUG = [[-1.12, 1.12, 0.75, 1.05], [1.12, 1.12, 0.75, 1.05], [0, 0.78, 1.25, 1.2], [-1.75, 0.5, 0.35, 0.85], [1.75, 0.5, 0.35, 0.85]];
@@ -23,7 +16,7 @@ Art3D.add('moon-blanket', ({ smooth, mix, group, yawner, zzz, play, moonKid, clo
     },
     // 2 A little cloud hears the moon
     (g) => {
-      world(g);
+      farWorld(g);
       const c = { moonKid: moonKid(g, 1.35, 2.35, -0.2, 1.15), cloud: cloudKid(g, 'cloud', -4.5, 1.1, 0.8, 1.15) };
       c.moonKid.face = -0.35;
       let said = false;
@@ -37,7 +30,7 @@ Art3D.add('moon-blanket', ({ smooth, mix, group, yawner, zzz, play, moonKid, clo
     },
     // 3 Her friends come floating, one by one
     (g) => {
-      world(g);
+      farWorld(g);
       const spots = [[-1.15, 1.2, 0.9, 1.1], [-2.7, 1.9, -0.3, 0.8], [-2.5, 0.25, 0.9, 0.85], [0.35, 0.3, 1.2, 0.95], [2.6, 0.55, 0.6, 0.95]];
       const from = [[-1.15, 1.2], [-6.5, 2.4], [-6, -0.8], [0.6, -4], [6.5, 0]];
       const c = { moonKid: moonKid(g, 1.45, 2.5, -0.4, 1.05) };
@@ -54,7 +47,7 @@ Art3D.add('moon-blanket', ({ smooth, mix, group, yawner, zzz, play, moonKid, clo
     },
     // 4 They wrap themselves around the moon
     (g) => {
-      world(g);
+      farWorld(g);
       const c = { moonKid: moonKid(g, 0, 2.15, -0.2, 1.25), ...blanket(g) };
       return { noMoon: true, ...play(c, (t) => {
         c.moonKid.cold = 0.65 * (1 - at(t, 4, 2.5));
@@ -68,7 +61,7 @@ Art3D.add('moon-blanket', ({ smooth, mix, group, yawner, zzz, play, moonKid, clo
     },
     // 5 "I am warm now. Thank you, dear clouds."
     (g) => {
-      world(g);
+      farWorld(g);
       const c = { moonKid: moonKid(g, 0, 2.15, -0.2, 1.25), ...blanket(g) };
       let thanks = false;
       return { noMoon: true, ...play(c, (t) => {
@@ -81,7 +74,7 @@ Art3D.add('moon-blanket', ({ smooth, mix, group, yawner, zzz, play, moonKid, clo
     },
     // 6 Good night, moon. Good night, clouds.
     (g) => {
-      world(g);
+      farWorld(g);
       const c = { moonKid: moonKid(g, 0, 2.15, -0.2, 1.25), ...blanket(g) };
       const yawn = yawner(c.moonKid.body, -0.2, 0.95, 0.15);
       const z = zzz(g, 1.05, 3.1, 0.6, 0.85);

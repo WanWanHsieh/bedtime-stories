@@ -1,5 +1,5 @@
 // 3D scenes for 〈小熊的蜂蜜夢〉: Bear goes to bed hungry and dreams of a river of honey.
-Art3D.add('bear-honey-dream', ({ T, COL, TAU, smooth, mix, clay, mesh, group, ball, limb, zzz, glow, play, bear, slab, room, bed, honeyPot, HONEY, thought, rename, yawner, island, meadow, flat }) => {
+Art3D.add('bear-honey-dream', ({ T, smooth, mix, clay, mesh, group, ball, limb, zzz, glow, play, bear, slab, room, bed, honeyPot, HONEY, thought, rename, yawner, grumble, island, meadow, flat }) => {
   const at = (t, start, takes = 2) => smooth((t - start) / takes);
   const lamp = (g, x, z) => {
     const l = group(g, x, 0, z);
@@ -55,27 +55,13 @@ Art3D.add('bear-honey-dream', ({ T, COL, TAU, smooth, mix, clay, mesh, group, ba
       bed(g, 1.45, -0.9, -0.35);
       lamp(g, -2.3, -1.3);
       const c = { bear: bear(g, -0.75, 0, 0.9, 0.2, 1.1) };
-      // Little waves come out of the tummy with every grumble.
-      const waves = [0, 1, 2, 3].map((i) => {
-        const m = mesh(new T.TorusGeometry(0.3, 0.022, 8, 24, Math.PI * 0.55), new T.MeshBasicMaterial({ color: '#ffe9c0', transparent: true }), 0, 0, 0, g);
-        m.castShadow = m.receiveShadow = false;
-        m.userData.side = i % 2 ? 1 : -1;
-        return m;
-      });
-      const rumble = (t) => { const a = t % 3.6; return a > 0.8 && a < 2.4 ? Math.sin(((a - 0.8) / 1.6) * Math.PI) : 0; };
+      const rumble = grumble(g, -0.6, 0.78, 1.65);
+      let k = 0;
       return play(c, (t) => {
-        c.bear.look = -0.3 * rumble(t) - 0.05;
+        k = rumble(t);
+        c.bear.look = -0.3 * k - 0.05;
         c.bear.droop = 0.4;
-        waves.forEach((m, i) => {
-          const a = Math.max(0, ((t % 3.6) - 0.9 - (i >> 1) * 0.4) / 1.1), on = a > 0 && a < 1 ? Math.sin(a * Math.PI) : 0;
-          const s = m.userData.side;
-          m.rotation.z = (s > 0 ? 0 : Math.PI) - Math.PI * 0.275;
-          m.position.set(-0.6 + s * (0.55 + a * 0.4), 0.78, 1.65);
-          m.scale.setScalar(0.8 + Math.min(1, a) * 0.7);
-          m.material.opacity = on;
-        });
       }, (t) => {
-        const k = rumble(t);
         c.bear.body.scale.x *= 1 + Math.sin(t * 24) * 0.02 * k;
         c.bear.body.scale.y *= 1 - Math.sin(t * 24) * 0.012 * k;
       });
