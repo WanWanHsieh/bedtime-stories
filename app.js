@@ -1081,7 +1081,8 @@ const STORIES_3D = ['luna-lost-star', 'quiet-game', 'owl-night-job', 'luna-says-
   'tilly-slow-walk', 'sleepy-cloud', 'crow-and-pitcher',
   'moon-boat', 'daisy-bath-time', 'tortoise-and-hare',
   'firefly-light', 'first-snow', 'duck-turtle-picnic',
-  'little-whale-song', 'benny-cant-sleep', 'good-night-forest'];
+  'little-whale-song', 'benny-cant-sleep', 'good-night-forest',
+  'kiki-missing-sock', 'frog-and-ox', 'lion-and-mouse'];
 let want3d = load('view3d', '0') === '1';
 let art3d = ''; // '', 'loading', 'ready' (Three.js and art3d.js are in) or 'failed'
 
