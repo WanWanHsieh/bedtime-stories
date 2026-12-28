@@ -335,7 +335,7 @@ const Art3D = (() => {
     const earRest = ears.map((e) => e.rotation.clone());
     tappable(body, name, ...tap);
     const beat = 0.6 + (Math.abs(x * 7 + z * 3) % 1) * 0.5; // so a row of animals is not in step
-    const a = { root, body, head, sleep: 0, look: 0, face: 0, droop: 0, reach: 0, open: 0, jump: -9, poke: (t) => (a.jump = t) };
+    const a = { root, body, head, arms, sleep: 0, look: 0, face: 0, droop: 0, reach: 0, open: 0, jump: -9, poke: (t) => (a.jump = t) };
     a.update = (t) => {
       const j = t - a.jump, awake = 1 - a.sleep;
       const active = j >= 0 && j < 0.9;
@@ -669,6 +669,82 @@ const Art3D = (() => {
     };
   }
 
+  // A flat letter, number or music note ('note') that always faces us.
+  const signs = {};
+  function sign(parent, char, size = 0.4) {
+    if (!signs[char]) {
+      const c = document.createElement('canvas');
+      c.width = c.height = 64;
+      const g = c.getContext('2d');
+      g.fillStyle = g.strokeStyle = COL.cream;
+      if (char === 'note') {
+        g.lineWidth = 6;
+        g.lineCap = g.lineJoin = 'round';
+        g.beginPath();
+        g.arc(24, 48, 10, 0, TAU);
+        g.fill();
+        g.beginPath();
+        g.moveTo(32, 48); g.lineTo(32, 10); g.lineTo(46, 24);
+        g.stroke();
+      } else {
+        g.font = 'bold 54px sans-serif';
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.fillText(char, 32, 35);
+      }
+      signs[char] = new T.CanvasTexture(c);
+      signs[char].colorSpace = T.SRGBColorSpace;
+    }
+    const s = new T.Sprite(new T.SpriteMaterial({ map: signs[char], transparent: true, depthWrite: false }));
+    s.scale.setScalar(size);
+    parent.add(s);
+    return s;
+  }
+  // A song: notes floating from a to b ([x, y, z]). draw(t, k): k = 0 silent … 1.
+  function notes(parent, a, b, n = 4) {
+    const all = Array.from({ length: n }, () => sign(parent, 'note'));
+    return (t, k) => all.forEach((s, i) => {
+      const f = (t * 0.17 + i / n) % 1;
+      s.position.set(mix(a[0], b[0], f), mix(a[1], b[1], f) + Math.sin(f * 9 + i) * 0.12, mix(a[2], b[2], f));
+      s.scale.setScalar(0.3 + f * 0.16);
+      s.material.opacity = Math.sin(f * Math.PI) * 0.9 * k;
+    });
+  }
+
+  // A white sheep on four legs, facing +z; step(t, speed, how much) walks. Give each its own tap name.
+  function sheep(parent, name, x, y, z, turn = 0, size = 1) {
+    let legs;
+    const a = sitter(name, parent, x, y, z, turn, size, (body) => {
+      const wool = '#fff8ee', skin = '#e9c9ae';
+      ball(body, wool, 0.42, 0, 0.62, -0.05, 1, 0.92, 1.2);
+      for (let i = 0; i < 20; i++) {
+        const h = 1 - (2 * (i + 0.5)) / 20, w = i * 2.4, r = Math.sqrt(1 - h * h);
+        ball(body, wool, 0.17, Math.cos(w) * r * 0.38, 0.62 + h * 0.34, -0.05 + Math.sin(w) * r * 0.46);
+      }
+      legs = [[-1, 1], [1, 1], [-1, -1], [1, -1]].map(([s, f]) => {
+        const l = group(body, s * 0.2, 0.34, -0.05 + f * 0.27);
+        limb(l, skin, 0.065, [0, 0, 0], [0, -0.24, 0]);
+        ball(l, '#8a6a62', 0.075, 0, -0.29, 0.015, 1, 0.6, 1.15);
+        return l;
+      });
+      const head = group(body, 0, 0.9, 0.5);
+      ball(head, skin, 0.24, 0, 0, 0, 0.98, 1, 0.95);
+      ball(head, '#f6dcc6', 0.14, 0, -0.09, 0.14, 1.1, 0.8, 0.9);
+      for (const [px, py, r] of [[0, 0.21, 0.13], [-0.13, 0.17, 0.11], [0.13, 0.17, 0.11]]) ball(head, wool, r, px, py, 0.02);
+      ball(head, '#d98f8f', 0.03, 0, -0.045, 0.265, 1.4, 0.8, 0.7);
+      curve(head, 0, -0.09, 0.262, 0.035, true, 0.009);
+      const ears = [-1, 1].map((s) => {
+        const e = group(head, s * 0.21, 0.06, -0.02);
+        ball(e, skin, 0.09, s * 0.08, -0.03, 0, 1.3, 0.6, 0.6);
+        return e;
+      });
+      cheeks(head, 0.16, -0.05, 0.175, 0.04);
+      return { head, ears, setLids: lids(head, [[-0.1, 0.04, 0.205], [0.1, 0.04, 0.205]], 0.04), tap: [0.65, 0.65] };
+    });
+    a.step = (t, speed, k) => legs.forEach((l, i) => (l.rotation.x = Math.sin(t * speed + (i === 0 || i === 3 ? 0 : Math.PI)) * 0.5 * k));
+    return a;
+  }
+
   // ---------- Landscape ----------
   const R = 3.5; // island radius
   // A floating round island; height(x, z) is the shape of the grass on top.
@@ -756,6 +832,122 @@ const Art3D = (() => {
       else if (kind === 'p') pine(parent, x, y, z, s);
       else tuft(parent, x, y, z);
     });
+  }
+
+  // ---------- The sea ----------
+  const wave = (x, z, t, high) => high * (0.05 * Math.sin(x * 1.5 - t * 1.1) + 0.035 * Math.sin(z * 2.1 + x * 0.7 - t * 0.8));
+  // A floating round piece of sea. draw(t) moves the water; level(x, z, t) is how high it stands.
+  function sea(g, high = 1) {
+    const rings = 24, sides = 72, pos = [], normal = [], index = [];
+    for (let i = 0; i <= rings; i++) {
+      for (let j = 0; j <= sides; j++) {
+        const r = (R * i) / rings, a = (TAU * j) / sides;
+        pos.push(Math.cos(a) * r, 0, Math.sin(a) * r);
+        normal.push(0, 1, 0);
+        if (i < rings && j < sides) {
+          const n = i * (sides + 1) + j, m = n + sides + 1;
+          index.push(n, n + 1, m, m, n + 1, m + 1);
+        }
+      }
+    }
+    const geo = new T.BufferGeometry();
+    geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+    geo.setAttribute('normal', new T.Float32BufferAttribute(normal, 3));
+    geo.setIndex(index);
+    const top = mesh(geo, clay('#3a74aa', { roughness: 0.55, emissive: '#173f7a', emissiveIntensity: 0.35 }), 0, 0, 0, g);
+    top.castShadow = false;
+    top.frustumCulled = false; // its shape changes all the time
+    const lathe = (pts, color) => mesh(new T.LatheGeometry(pts.map((p) => new T.Vector2(...p)), 72), clay(color, { side: T.DoubleSide }), 0, 0, 0, g);
+    lathe([[2.9, -0.7], [R - 0.1, -0.55], [R + 0.03, -0.4], [R, -0.28]], '#356fa8');
+    lathe([[0, -1.75], [0.9, -1.68], [1.9, -1.35], [2.7, -0.95], [R - 0.2, -0.5]], '#24508a');
+    const p = geo.attributes.position, n = geo.attributes.normal, v = new T.Vector3();
+    const level = (x, z, t) => wave(x, z, t, high) * (1 - smooth((Math.hypot(x, z) - R + 0.6) / 0.5));
+    const draw = (t) => {
+      for (let i = 0; i < p.count; i++) {
+        const x = p.getX(i), z = p.getZ(i), r = Math.hypot(x, z), k = r / R;
+        const y = level(x, z, t), rim = (3.4 * Math.pow(k, 11)) / R; // the edge bends down
+        p.setY(i, y - 0.28 * Math.pow(k, 12));
+        v.set((y - level(x + 0.05, z, t)) / 0.05 + (rim * x) / (r || 1), 1, (y - level(x, z + 0.05, t)) / 0.05 + (rim * z) / (r || 1)).normalize();
+        n.setXYZ(i, v.x, v.y, v.z);
+      }
+      p.needsUpdate = n.needsUpdate = true;
+    };
+    return { draw, level };
+  }
+
+  // A little sailing boat, its bow to the right.
+  function sailboat(g, size = 1.25) {
+    const b = group(g);
+    b.scale.setScalar(size);
+    const wood = clay('#b9744a', { side: T.DoubleSide });
+    const hull = mesh(new T.SphereGeometry(1, 40, 16, 0, TAU, Math.PI / 2, Math.PI / 2), wood, 0, 0.3, 0, b);
+    hull.scale.set(1.2, 0.5, 0.6);
+    const rim = mesh(new T.TorusGeometry(1, 0.055, 12, 56), '#e2a878', 0, 0.3, 0, b);
+    rim.rotation.x = Math.PI / 2;
+    rim.scale.set(1.2, 0.6, 1);
+    ball(b, '#94593a', 1, 0, 0.17, 0, 1.12, 0.05, 0.55);
+    limb(b, '#8a6244', 0.04, [0, 0.1, -0.2], [0, 2.1, -0.2]);
+    ball(b, COL.star, 0.06, 0, 2.15, -0.2);
+    const cloth = new T.Shape();
+    cloth.moveTo(0.06, 1.98);
+    cloth.bezierCurveTo(0.55, 1.75, 0.85, 1.4, 0.95, 1.05);
+    cloth.lineTo(0.06, 1.05);
+    cloth.closePath();
+    mesh(new T.ExtrudeGeometry(cloth, { depth: 0.03, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 3, curveSegments: 16 }), COL.cream, 0, 0, -0.2, b);
+    return b;
+  }
+  // Lets the boat ride on the waves at x, z.
+  const ride = (b, water, t, x, z) => {
+    b.position.set(x, water.level(x, z, t) - 0.05, z);
+    b.rotation.z = ((water.level(x + 0.6, z, t) - water.level(x - 0.6, z, t)) / 1.2) * 0.9 + Math.sin(t * 0.9) * 0.02;
+    b.rotation.x = Math.sin(t * 0.7 + 1) * 0.03;
+  };
+
+  // A blue whale at the water line, facing +z. sing 0–1 = mouth open, look = head up, sleep 0–1, spout 0–1 = fountain, swim 0–1.
+  function whale(parent, x, y, z, turn = 0, size = 1) {
+    const root = group(parent, x, y, z);
+    root.rotation.y = turn;
+    root.scale.setScalar(size);
+    const body = group(root);
+    const blue = '#8fb9ee', light = '#f1f6fd';
+    ball(body, blue, 0.8, 0, 0, 0, 1, 0.82, 1.35);
+    ball(body, light, 0.72, 0, -0.14, 0.12, 1, 0.8, 1.31);
+    ball(body, blue, 0.45, 0, 0.08, -0.95, 0.9, 0.75, 1.4);
+    const tail = group(body, 0, 0.12, -1.35);
+    ball(tail, blue, 0.24, 0, 0.06, -0.12, 0.85, 0.7, 1.7);
+    for (const s of [-1, 1]) ball(tail, blue, 0.32, s * 0.3, 0.16, -0.5, 1.15, 0.24, 0.65).rotation.y = s * 0.55;
+    const fins = [-1, 1].map((s) => {
+      const f = group(body, s * 0.68, -0.18, 0.3);
+      ball(f, blue, 0.3, s * 0.2, -0.04, -0.08, 1.1, 0.25, 0.6).rotation.y = s * 0.5;
+      return f;
+    });
+    const setLids = lids(body, [[-0.36, 0.14, 0.93], [0.36, 0.14, 0.93]], 0.075);
+    const smile = curve(body, 0, -0.03, 1.07, 0.13, true, 0.02);
+    const mouth = ball(body, '#a8495c', 0.13, 0, -0.12, 1.02);
+    cheeks(body, 0.5, -0.05, 0.83, 0.1);
+    const drops = Array.from({ length: 12 }, () => ball(body, water(), 0.055, 0, 0, 0));
+    tappable(body, 'whale', 1.05);
+    const w = { root, body, sing: 0, sleep: 0, look: 0, face: 0, spout: 0, swim: 0, jump: -9, poke: (t) => (w.jump = t) };
+    w.update = (t) => {
+      const j = t - w.jump, k = j >= 0 && j < 1.6 ? Math.sin((j / 1.6) * Math.PI) : 0;
+      const breath = Math.sin(t * mix(1.6, 1, w.sleep));
+      body.position.y = breath * 0.035 + k * 0.3 * (1 - w.sleep * 0.7);
+      body.rotation.set(-w.look - k * 0.15, w.face, Math.sin(t * 0.8) * 0.03);
+      body.scale.setScalar(1 + breath * mix(0.006, 0.014, w.sleep));
+      tail.rotation.x = -w.look * 0.6 + Math.sin(t * mix(1.4, 3.2, w.swim)) * mix(0.1, 0.3, w.swim);
+      fins.forEach((f, i) => (f.rotation.z = (i ? -1 : 1) * (0.25 + Math.sin(t * 1.5) * 0.18 * (1 - w.sleep * 0.6))));
+      const open = w.sing * (0.8 + Math.sin(t * 3) * 0.2);
+      mouth.scale.set(Math.max(0.001, open * 1.1), Math.max(0.001, open), Math.max(0.001, open * 0.6));
+      smile.visible = open < 0.12;
+      const jet = Math.max(w.spout, k * (1 - w.sleep));
+      drops.forEach((d, i) => {
+        const a = (t * 0.75 + i / 12) % 1, way = i * 2.4;
+        d.position.set(Math.cos(way) * a * 0.34, 0.62 + Math.sin(a * Math.PI * 0.86) * 0.75, 0.05 + Math.sin(way) * a * 0.34);
+        d.scale.setScalar(Math.max(0.001, Math.sin(a * Math.PI) * jet));
+      });
+      setLids(Math.max(w.sleep, t % 4.7 > 4.55 ? 1 : 0));
+    };
+    return w;
   }
 
   // ---------- Helpers for the scene files (scenes3d/<story id>.js) ----------
@@ -1242,7 +1434,7 @@ const Art3D = (() => {
 
   const kit = {
     T, COL, TAU, clamp01, smooth, mix, clay, mesh, group, ball, limb, curve, softCone, glow, tappable, zzz, fireflies, log, play,
-    fox, starKid, owl, bear, bunny, mouse, hedgehog, moonKid, cloudKid, slab, room, bed, honeyPot, HONEY, cheese, thought, rename, yawner, heart, water, tear, burst, digging, wateringCan, bigLeaf, puffs, farWorld, grumble, cottage, crow, stork, sweat, turtle, duck, frog, fireflyKid, snowfall, streaks, island, meadow, pine, bloom, bigTree, flat, mound,
+    fox, starKid, owl, bear, bunny, mouse, hedgehog, moonKid, cloudKid, slab, room, bed, honeyPot, HONEY, cheese, thought, rename, yawner, heart, water, tear, burst, digging, wateringCan, bigLeaf, puffs, farWorld, grumble, cottage, crow, stork, sweat, turtle, duck, frog, fireflyKid, sheep, whale, sign, notes, snowfall, sea, sailboat, ride, streaks, island, meadow, pine, bloom, bigTree, flat, mound,
   };
   let zTexture = null;
   function letterZ() {
