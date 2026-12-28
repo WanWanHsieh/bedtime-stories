@@ -592,13 +592,90 @@ const Art3D = (() => {
     return Object.assign(a, { muzzle, smile });
   }
 
+  // A firefly with a face, about 1 high, its middle at x, y, z. name = its tap name. lit 0–1 = the lamp in the tail,
+  // sad 0–1, sleep 0–1, fly 0–1 = wings beating, look / face = head turn. lamp = true adds a real light.
+  function fireflyKid(parent, name, x, y, z, size = 1, lamp = false) {
+    const root = group(parent, x, y, z);
+    root.scale.setScalar(size);
+    const body = group(root);
+    const dark = '#8a76a3', off = new T.Color('#8f8a78'), on = new T.Color('#f4ff9a');
+    const skin = clay('#8f8a78', { emissive: '#d3ee4e', emissiveIntensity: 0, roughness: 0.5 });
+    ball(body, skin, 0.27, 0, -0.27, 0, 1, 1.12, 1).castShadow = false;
+    for (const h of [-0.2, -0.36]) {
+      const ring = mesh(new T.TorusGeometry(h < -0.3 ? 0.258 : 0.262, 0.012, 8, 36), '#a9a15c', 0, h, 0, body);
+      ring.rotation.x = Math.PI / 2;
+    }
+    ball(body, dark, 0.2, 0, 0, 0, 1, 0.8, 0.95);
+    for (const s of [-1, 1]) limb(body, dark, 0.03, [s * 0.16, -0.02, 0.1], [s * 0.22, -0.13, 0.2]);
+    const head = group(body, 0, 0.25, 0.03);
+    ball(head, dark, 0.27, 0, 0, 0, 1.05, 0.95, 0.95);
+    ball(head, clay('#f6e2c6', { emissive: '#f6e2c6', emissiveIntensity: 0.28 }), 0.215, 0, -0.02, 0.085, 1.05, 0.92, 0.9);
+    const feelers = [-1, 1].map((s) => {
+      const f = group(head, s * 0.1, 0.22, 0);
+      limb(f, dark, 0.016, [0, 0, 0], [s * 0.07, 0.2, 0.03]);
+      ball(f, '#ffd98a', 0.04, s * 0.075, 0.22, 0.035);
+      return f;
+    });
+    const setLids = lids(head, [[-0.095, 0.02, 0.255], [0.095, 0.02, 0.255]], 0.04);
+    const smile = curve(head, 0, -0.065, 0.28, 0.045, true, 0.01), frown = curve(head, 0, -0.12, 0.262, 0.04, false, 0.01);
+    cheeks(head, 0.155, -0.06, 0.215, 0.04);
+    const glass = clay('#e4f2ff', { transparent: true, opacity: 0.55, roughness: 0.3, side: T.DoubleSide });
+    const wings = [-1, 1].map((s) => {
+      const w = group(body, s * 0.1, 0.08, -0.14);
+      ball(w, glass, 0.26, s * 0.24, 0.08, 0, 1, 0.55, 0.1).castShadow = false;
+      return w;
+    });
+    const halo = glow(body, '#e6ff8a', 2, 0);
+    halo.position.set(0, -0.27, -0.1);
+    const light = lamp ? new T.PointLight('#e6ff8a', 0, 6, 1.7) : null;
+    if (light) { light.position.y = -0.27; body.add(light); }
+    tappable(body, name, 0.6);
+    const beat = 0.8 + (Math.abs(x * 5 + y * 3) % 1) * 0.5;
+    const f = { root, body, head, lit: 1, sad: 0, sleep: 0, fly: 1, look: 0, face: 0, jump: -9, poke: (t) => (f.jump = t) };
+    f.update = (t, calm) => {
+      const j = t - f.jump, k = j >= 0 && j < 1 ? Math.sin(j * Math.PI) : 0;
+      const shine = f.lit * (calm ? 1 : 1 + Math.sin(t * beat * 1.8) * 0.08) * (1 + k * 0.4);
+      skin.color.copy(off).lerp(on, clamp01(f.lit));
+      skin.emissiveIntensity = 0.75 * shine;
+      halo.material.opacity = Math.min(1, 0.6 * shine);
+      if (light) light.intensity = 6 * shine;
+      body.position.y = Math.sin(t * beat * 1.7) * 0.06 * f.fly + k * 0.25;
+      body.rotation.z = Math.sin(t * beat) * 0.06 * f.fly + (j >= 0 && j < 1 ? Math.sin(j * TAU) * 0.2 : 0);
+      head.rotation.set(-f.look + f.sad * 0.25 + f.sleep * 0.35, f.face + Math.sin(t * beat * 0.6) * 0.1 * (1 - f.sleep), f.sleep * 0.14);
+      feelers.forEach((e, i) => (e.rotation.z = (i ? -1 : 1) * (Math.max(f.sad, f.sleep * 0.7) * 0.9 + Math.sin(t * beat * 2) * 0.04)));
+      wings.forEach((w, i) => (w.rotation.z = (i ? 1 : -1) * mix(-0.5, 0.35 + Math.sin(t * 24) * 0.4, f.fly)));
+      smile.visible = f.sad < 0.5;
+      frown.visible = !smile.visible;
+      setLids(Math.max(f.sleep, f.sad * 0.35, (t * beat) % 4 > 3.88 ? 1 : 0));
+    };
+    return f;
+  }
+
+  // Snow falling all over the island. draw(t)
+  function snowfall(parent, n = 130) {
+    const any = (i) => Math.abs((Math.sin(i * 12.9898 + 4) * 43758.5453) % 1);
+    const geo = new T.BufferGeometry();
+    geo.setAttribute('position', new T.Float32BufferAttribute(new Float32Array(n * 3), 3));
+    const flakes = new T.Points(geo, new T.PointsMaterial({ map: softDot(), color: '#ffffff', size: 0.17, transparent: true, depthWrite: false }));
+    flakes.frustumCulled = false; // they move all the time
+    parent.add(flakes);
+    const p = geo.attributes.position;
+    return (t) => {
+      for (let i = 0; i < n; i++) {
+        const a = (any(i) + t * (0.075 + any(i + 50) * 0.05)) % 1, r = Math.sqrt(any(i + 100)) * 3.35, way = i * 2.4;
+        p.setXYZ(i, Math.cos(way) * r + Math.sin(t * 0.8 + i) * 0.12, 5 - a * 5, Math.sin(way) * r + Math.cos(t * 0.7 + i) * 0.1);
+      }
+      p.needsUpdate = true;
+    };
+  }
+
   // ---------- Landscape ----------
   const R = 3.5; // island radius
   // A floating round island; height(x, z) is the shape of the grass on top.
-  function island(parent, height, color = COL.grass) {
+  function island(parent, height, color = COL.grass, light = COL.grassLight) {
     const rings = 44, sides = 96;
     const pos = [], col = [], index = [];
-    const low = new T.Color(color), high = new T.Color(COL.grassLight), c = new T.Color();
+    const low = new T.Color(color), high = new T.Color(light), c = new T.Color();
     for (let i = 0; i <= rings; i++) {
       for (let j = 0; j <= sides; j++) {
         const r = (R * i) / rings, a = (TAU * j) / sides;
@@ -1165,7 +1242,7 @@ const Art3D = (() => {
 
   const kit = {
     T, COL, TAU, clamp01, smooth, mix, clay, mesh, group, ball, limb, curve, softCone, glow, tappable, zzz, fireflies, log, play,
-    fox, starKid, owl, bear, bunny, mouse, hedgehog, moonKid, cloudKid, slab, room, bed, honeyPot, HONEY, cheese, thought, rename, yawner, heart, water, tear, burst, digging, wateringCan, bigLeaf, puffs, farWorld, grumble, cottage, crow, stork, sweat, turtle, duck, frog, streaks, island, meadow, pine, bloom, bigTree, flat, mound,
+    fox, starKid, owl, bear, bunny, mouse, hedgehog, moonKid, cloudKid, slab, room, bed, honeyPot, HONEY, cheese, thought, rename, yawner, heart, water, tear, burst, digging, wateringCan, bigLeaf, puffs, farWorld, grumble, cottage, crow, stork, sweat, turtle, duck, frog, fireflyKid, snowfall, streaks, island, meadow, pine, bloom, bigTree, flat, mound,
   };
   let zTexture = null;
   function letterZ() {
@@ -1194,6 +1271,7 @@ const Art3D = (() => {
     dark: { air: '#7f8fd8', power: 0.95, sun: '#aab4f0', shine: 1.1, stars: 0.5 }, // deep in the forest
     dusk: { air: '#ffd0c0', power: 2, sun: '#ffd9b0', stars: 0.3 },
     day: { air: '#eaf4ff', power: 2.1, sun: '#fff3dc', stars: 0 },
+    snow: { air: '#dfe9ff', power: 1.9, sun: '#fff4e4', shine: 1.7, stars: 0 }, // a grey-blue day full of snow
     gold: { air: '#ffe6b8', power: 2, sun: '#ffe9c0', stars: 0.35 },
   };
   const SKIES = {
@@ -1201,6 +1279,7 @@ const Art3D = (() => {
     dark: [[0, '#0b1230'], [0.6, '#1a2452'], [1, '#33305f']],
     dusk: [[0, '#3f3f80'], [0.45, '#a4648f'], [0.78, '#f0957a'], [1, '#f7c58d']],
     day: [[0, '#6fb6ea'], [0.6, '#b5def6'], [1, '#fbeed2']],
+    snow: [[0, '#7f97c4'], [0.55, '#aebfdf'], [1, '#dfe4f2']],
     gold: [[0, '#b9713f'], [0.5, '#eeb055'], [1, '#ffe3a0']],
   };
   function skyTexture(stops) {
