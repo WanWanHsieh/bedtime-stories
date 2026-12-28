@@ -856,6 +856,79 @@ const Art3D = (() => {
     return a;
   }
 
+  // A person standing on y, facing +z, about 1.8 high (children: size 0.8). sit 0–1 = down on the ground, legs in front;
+  // step(t, speed, how much) walks; hold = [left, right]: where each hand is, in the body's own measure (null = free).
+  function person(name, parent, x, y, z, turn = 0, size = 1, { skin = '#f6cfae', hair = '#6b4632', style = 'short', beard = null, hat = null, top = '#5a7a9a', legs: cloth = '#3a4a5a', shoes = '#5c4038', dress = false } = {}) {
+    const HIP = 0.5, HAND = [0.11, -0.42, 0.12];
+    const legs = [], from = new T.Vector3(), to = new T.Vector3();
+    const a = sitter(name, parent, x, y, z, turn, size, (body) => {
+      if (dress) {
+        mesh(new T.CylinderGeometry(0.17, 0.36, 0.72, 36), top, 0, HIP + 0.18, 0, body);
+        ball(body, top, 0.2, 0, HIP + 0.5, 0, 1.05, 0.6, 0.9);
+        mesh(new T.TorusGeometry(0.355, 0.03, 10, 40), COL.cream, 0, HIP - 0.17, 0, body).rotation.x = Math.PI / 2;
+      } else {
+        mesh(new T.CapsuleGeometry(0.235, 0.24, 12, 28), top, 0, HIP + 0.27, 0, body).scale.z = 0.88;
+        ball(body, cloth, 0.235, 0, HIP + 0.04, 0, 1, 0.75, 0.9);
+      }
+      for (const s of [-1, 1]) {
+        const leg = group(body, s * 0.13, HIP, 0);
+        limb(leg, dress ? skin : cloth, dress ? 0.08 : 0.105, [0, 0, 0], [0, -0.34, 0]);
+        ball(leg, shoes, 0.115, 0, -0.42, 0.05, 0.95, 0.65, 1.4);
+        legs.push(leg);
+      }
+      const arms = [-1, 1].map((s) => {
+        const arm = group(body, s * 0.23, HIP + 0.48, 0.02);
+        limb(arm, top, 0.08, [0, 0, 0], [s * 0.09, -0.32, 0.09]);
+        ball(arm, skin, 0.088, s * HAND[0], HAND[1], HAND[2]);
+        return arm;
+      });
+      const head = group(body, 0, HIP + 0.93, 0.02);
+      ball(head, skin, 0.36, 0, 0, 0, 1.04, 0.98, 0.96);
+      for (const s of [-1, 1]) ball(head, skin, 0.075, s * 0.37, -0.03, 0, 0.6, 1, 0.9);
+      ball(head, '#eeb591', 0.045, 0, -0.045, 0.35);
+      if (hair) {
+        ball(head, hair, 0.385, 0, 0.06, -0.075, 1.04, 1, 0.98);
+        for (const [hx, hy, r] of [[-0.2, 0.235, 0.12], [0.02, 0.275, 0.13], [0.21, 0.225, 0.11]]) ball(head, hair, r, hx, hy, 0.2, 1.25, 0.7, 0.8);
+      }
+      if (style === 'braids') for (const s of [-1, 1]) {
+        [[0.37, -0.14, 0.105], [0.41, -0.28, 0.095], [0.42, -0.41, 0.085]].forEach(([hx, hy, r]) => ball(head, hair, r, s * hx, hy, 0));
+        ball(head, COL.blush, 0.06, s * 0.42, -0.49, 0);
+        ball(head, hair, 0.065, s * 0.42, -0.56, 0, 1, 1.3, 1);
+      }
+      if (beard) for (const [hx, hy, r] of [[0, -0.27, 0.17], [-0.16, -0.21, 0.13], [0.16, -0.21, 0.13], [-0.28, -0.1, 0.1], [0.28, -0.1, 0.1]]) ball(head, beard, r, hx, hy, 0.24 - Math.abs(hx) * 0.45, 1, 1, 0.75);
+      if (hat) {
+        mesh(new T.CylinderGeometry(0.6, 0.62, 0.05, 40), hat, 0, 0.24, -0.03, head).rotation.x = -0.12;
+        ball(head, hat, 0.36, 0, 0.28, -0.05, 1, 0.75, 1);
+        mesh(new T.TorusGeometry(0.352, 0.035, 10, 40), '#a8503c', 0, 0.29, -0.05, head).rotation.x = Math.PI / 2 - 0.12;
+      }
+      const smile = curve(head, 0, -0.11, 0.345, 0.075, true, 0.014);
+      if (beard) smile.position.z = 0.385;
+      cheeks(head, 0.23, -0.1, 0.27, 0.06);
+      return { head, arms, setLids: lids(head, [[-0.14, 0.035, 0.325], [0.14, 0.035, 0.325]], 0.047), tap: [0.8, HIP + 0.45] };
+    });
+    a.sit = 0;
+    a.hold = null;
+    let walk = [0, 0, 0];
+    a.step = (...how) => (walk = how);
+    const live = a.update;
+    a.update = (t) => {
+      a.arms.forEach((m) => (m.rotation.y = 0));
+      live(t);
+      a.body.position.y -= (HIP - 0.13) * a.sit;
+      const [time, speed, k] = walk;
+      legs.forEach((l, i) => (l.rotation.x = mix(Math.sin(time * speed + i * Math.PI) * 0.6 * k, -1.5, a.sit)));
+      a.arms.forEach((m, i) => {
+        const s = i ? 1 : -1;
+        if (!a.hold?.[i]) { m.rotation.x += Math.sin(time * speed + (i ? 0 : Math.PI)) * 0.5 * k * (1 - a.sit); return; }
+        from.set(s * HAND[0], HAND[1], HAND[2]);
+        to.set(...a.hold[i]).sub(m.position);
+        m.scale.setScalar(to.length() / from.length());
+        m.quaternion.setFromUnitVectors(from.normalize(), to.normalize());
+      });
+    };
+    return a;
+  }
+
   // A white sheep on four legs, facing +z; step(t, speed, how much) walks. Give each its own tap name.
   function sheep(parent, name, x, y, z, turn = 0, size = 1) {
     let legs;
@@ -1268,7 +1341,7 @@ const Art3D = (() => {
   }
 
   // A round room without a front: floor, rug, back wall and window. The wall is see-through from behind.
-  function room(parent, { wall = '#7f78b8', floor = '#a8785a', rug = '#8f7fc4', day = false } = {}) {
+  function room(parent, { wall = '#7f78b8', floor = '#a8785a', rug = '#8f7fc4', day = false, stars = !day } = {}) {
     mesh(new T.CylinderGeometry(3.4, 3.2, 0.35, 72), floor, 0, -0.175, 0, parent);
     ball(parent, rug, 1.9, 0, 0, 0.7, 1.15, 0.018, 0.85);
     const geo = new T.CylinderGeometry(3.3, 3.3, 3.1, 64, 1, true, Math.PI * 0.56, Math.PI * 0.88);
@@ -1281,7 +1354,7 @@ const Art3D = (() => {
     const pane = new T.MeshBasicMaterial({ color: day ? '#bfe6ff' : '#26336b' });
     slab(win, pane, 1.05, 1.15, 0.06, 0, 0, 0).castShadow = false;
     for (const [w, h, px, py] of [[1.25, 0.12, 0, 0.6], [1.35, 0.14, 0, -0.62], [0.12, 1.25, -0.56, 0], [0.12, 1.25, 0.56, 0], [0.07, 1.15, 0, 0], [1.05, 0.07, 0, 0]]) slab(win, '#f4e6d0', w, h, 0.14, px, py, 0.04, 0.03);
-    if (!day) for (const [px, py] of [[-0.3, 0.33], [0.22, 0.2], [0.35, 0.42], [-0.2, -0.3]]) ball(win, new T.MeshBasicMaterial({ color: '#fff3c4' }), 0.03, px, py, 0.05);
+    if (stars) for (const [px, py] of [[-0.3, 0.33], [0.22, 0.2], [0.35, 0.42], [-0.2, -0.3]]) ball(win, new T.MeshBasicMaterial({ color: '#fff3c4' }), 0.03, px, py, 0.05);
   }
 
   // A bed with its foot to the front. Put a sitter at (0, 0.12, -0.55) of the returned group to tuck it in.
@@ -1623,7 +1696,7 @@ const Art3D = (() => {
 
   const kit = {
     T, COL, TAU, clamp01, smooth, mix, clay, mesh, group, ball, limb, curve, softCone, glow, tappable, zzz, fireflies, log, play,
-    fox, starKid, owl, bear, bunny, mouse, hedgehog, moonKid, cloudKid, slab, room, bed, honeyPot, HONEY, cheese, thought, rename, yawner, heart, water, tear, burst, digging, wateringCan, bigLeaf, puffs, farWorld, grumble, cottage, crow, stork, sweat, turtle, duck, frog, fireflyKid, cat, lion, ox, sheep, whale, sign, notes, snowfall, pond, ripples, oak, sea, sailboat, ride, streaks, island, meadow, pine, bloom, bigTree, flat, mound,
+    fox, starKid, owl, bear, bunny, mouse, hedgehog, moonKid, cloudKid, slab, room, bed, honeyPot, HONEY, cheese, thought, rename, yawner, heart, water, tear, burst, digging, wateringCan, bigLeaf, puffs, farWorld, grumble, cottage, crow, stork, sweat, turtle, duck, frog, fireflyKid, person, cat, lion, ox, sheep, whale, sign, notes, snowfall, pond, ripples, oak, sea, sailboat, ride, streaks, island, meadow, pine, bloom, bigTree, flat, mound,
   };
   let zTexture = null;
   function letterZ() {
@@ -1650,6 +1723,7 @@ const Art3D = (() => {
   const LIGHT = {
     night: { air: '#a9b8ff', power: 1.7, sun: '#e6e4ff', stars: 1 },
     dark: { air: '#7f8fd8', power: 0.95, sun: '#aab4f0', shine: 1.1, stars: 0.5 }, // deep in the forest
+    rain: { air: '#b9c4f5', power: 1.75, sun: '#e9e6ff', stars: 0 }, // a rainy night, seen from a warm room
     dusk: { air: '#ffd0c0', power: 2, sun: '#ffd9b0', stars: 0.3 },
     day: { air: '#eaf4ff', power: 2.1, sun: '#fff3dc', stars: 0 },
     snow: { air: '#dfe9ff', power: 1.9, sun: '#fff4e4', shine: 1.7, stars: 0 }, // a grey-blue day full of snow
@@ -1658,6 +1732,7 @@ const Art3D = (() => {
   const SKIES = {
     night: [[0, '#16204a'], [0.55, '#33407f'], [1, '#6a5c9c']],
     dark: [[0, '#0b1230'], [0.6, '#1a2452'], [1, '#33305f']],
+    rain: [[0, '#1c2750'], [0.55, '#37457a'], [1, '#5c6494']],
     dusk: [[0, '#3f3f80'], [0.45, '#a4648f'], [0.78, '#f0957a'], [1, '#f7c58d']],
     day: [[0, '#6fb6ea'], [0.6, '#b5def6'], [1, '#fbeed2']],
     snow: [[0, '#7f97c4'], [0.55, '#aebfdf'], [1, '#dfe4f2']],
@@ -1709,15 +1784,16 @@ const Art3D = (() => {
     glow(sunset, '#ffb26b', 8, 0.55);
     // Sun and clouds, only by day.
     const daylight = group(scene, 0, 0, -10);
-    ball(daylight, new T.MeshBasicMaterial({ color: '#fff0b0' }), 0.8, 5.6, 4.1, 0).castShadow = false;
-    glow(daylight, '#ffe9a0', 5, 0.5).position.set(5.6, 4.1, 0.2);
+    const daySun = group(daylight, 5.6, 4.1, 0);
+    ball(daySun, new T.MeshBasicMaterial({ color: '#fff0b0' }), 0.8, 0, 0, 0).castShadow = false;
+    glow(daySun, '#ffe9a0', 5, 0.5).position.z = 0.2;
     for (const [x, y, s] of [[0.9, 3.9, 0.9], [-6.2, 2.4, 0.8], [7.2, 1.4, 0.7]]) {
       const c = group(daylight, x, y, 0);
       c.scale.set(s * 1.2, s, s * 0.5);
       puffs(c, clay('#ffffff', { roughness: 1, emissive: '#dcecff', emissiveIntensity: 0.45 }));
       c.traverse((o) => { o.castShadow = o.receiveShadow = false; });
     }
-    return { skies, sunset, daylight, twinkles, moon, moonSkin: m.material, moonHalo: halo };
+    return { skies, sunset, daylight, daySun, twinkles, moon, moonSkin: m.material, moonHalo: halo };
   }
 
   function createStage(onLost) {
@@ -1790,12 +1866,13 @@ const Art3D = (() => {
   }
 
   // A scene may ask for another sky ({ sky: 'dusk' }), let the moon come up ({ moonRise: true })
-  // or hide it ({ noMoon: true }) because the moon is a character on the page.
-  function setSky(s, name = 'night', noMoon = false) {
+  // or hide it ({ noMoon: true }) because the moon is a character on the page; noSun: the same by day.
+  function setSky(s, name = 'night', noMoon = false, noSun = false) {
     const light = LIGHT[name];
     s.scene.background = s.sky.skies[name];
     s.sky.sunset.visible = name === 'dusk';
     s.sky.daylight.visible = name === 'day';
+    s.sky.daySun.visible = !noSun;
     s.sky.moon.visible = name === 'night' && !noMoon;
     s.air.color.set(light.air);
     s.air.intensity = light.power;
@@ -1905,7 +1982,7 @@ const Art3D = (() => {
       s.page = BOOKS[storyId][page](s.world, options);
       s.width = 0; // the next drawing sets up the camera
       s.key = key;
-      setSky(s, s.page.sky, s.page.noMoon);
+      setSky(s, s.page.sky, s.page.noMoon, s.page.noSun);
       s.turn = s.speed = s.moveUntil = 0;
       // Reduced motion shows the end of the page's little scene (star landed, hill climbed) as a still.
       s.time = calmMotion?.matches ? 20 : 0;
