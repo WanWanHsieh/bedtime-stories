@@ -711,6 +711,151 @@ const Art3D = (() => {
     });
   }
 
+  // A grey cat, sitting, facing +z. sock = colour of the sock on one hind foot.
+  const cat = (parent, x, y, z, turn = 0, size = 1, sock = null) => sitter('cat', parent, x, y, z, turn, size, (body) => {
+    const fur = '#a9b2c8', dark = '#8791aa', light = '#f1f3f8';
+    ball(body, fur, 0.4, 0, 0.46, 0, 0.95, 1.2, 0.92);
+    ball(body, light, 0.28, 0, 0.48, 0.17, 0.85, 1.2, 0.8);
+    const arms = [-1, 1].map((s) => group(body, s * 0.2, 0.64, 0.22));
+    for (const s of [-1, 1]) {
+      const worn = sock && s > 0;
+      ball(body, worn ? sock : dark, 0.13, s * 0.26, 0.1, 0.3, 0.95, 0.8, 1.5);
+      if (worn) mesh(new T.TorusGeometry(0.105, 0.035, 10, 28), '#fff6ea', s * 0.26, 0.14, 0.15, body);
+      limb(arms[s < 0 ? 0 : 1], fur, 0.08, [0, 0, 0], [s * -0.04, -0.34, 0.2]);
+    }
+    const tail = new T.CatmullRomCurve3([[0, 0.14, -0.3], [0.4, 0.1, -0.55], [0.72, 0.26, -0.4], [0.76, 0.62, -0.32]].map((p) => new T.Vector3(...p)));
+    mesh(new T.TubeGeometry(tail, 30, 0.07, 14), dark, 0, 0, 0, body);
+    ball(body, dark, 0.07, 0.76, 0.62, -0.32);
+    const head = group(body, 0, 1.14, 0.08);
+    ball(head, fur, 0.38, 0, 0, 0, 1.12, 0.94, 0.94);
+    for (const a of [-1, 0, 1]) limb(head, dark, 0.02, [a * 0.09, 0.3, 0.2], [a * 0.07, 0.2, 0.3]);
+    const ears = [-1, 1].map((s) => {
+      const e = group(head, s * 0.24, 0.24, -0.02);
+      e.rotation.z = -s * 0.22;
+      mesh(softCone(0.16, 0.32), fur, 0, 0, 0, e).scale.z = 0.55;
+      mesh(softCone(0.09, 0.21), COL.pink, 0, 0.03, 0.06, e).scale.z = 0.4;
+      return e;
+    });
+    for (const s of [-1, 1]) {
+      ball(head, light, 0.11, s * 0.08, -0.11, 0.3, 1, 0.8, 0.8);
+      for (const k of [-1, 1]) limb(head, '#ffffff', 0.007, [s * 0.17, -0.1, 0.32], [s * 0.42, -0.1 + k * 0.045, 0.27]);
+    }
+    ball(head, COL.pink, 0.04, 0, -0.045, 0.385, 1.3, 0.85, 0.8);
+    curve(head, 0, -0.13, 0.385, 0.035, true, 0.01);
+    cheeks(head, 0.27, -0.07, 0.27, 0.055);
+    return { head, ears, arms, setLids: lids(head, [[-0.15, 0.06, 0.32], [0.15, 0.06, 0.32]], 0.056), tap: [0.75, 0.8] };
+  });
+
+  // A lion facing +z. pose 'lie' (front paws stretched out: arms) or 'walk' (step()). roar 0–1 = mouth open.
+  function lion(parent, pose, x, y, z, turn = 0, size = 1) {
+    const fur = '#eebb62', dark = '#d99f48', mane = '#b8703a';
+    let legs = [], tail, setRoar, smile;
+    const a = sitter('lion', parent, x, y, z, turn, size, (body) => {
+      const lie = pose === 'lie', arms = [];
+      if (lie) {
+        ball(body, fur, 0.56, 0, 0.42, -0.3, 1, 0.76, 1.45);
+        for (const s of [-1, 1]) {
+          ball(body, dark, 0.3, s * 0.44, 0.28, -0.62, 0.7, 0.9, 1.15);
+          ball(body, dark, 0.14, s * 0.55, 0.11, -0.28, 1, 0.75, 1.5);
+          const p = group(body, s * 0.32, 0.26, 0.3);
+          limb(p, fur, 0.14, [0, 0, 0], [0, -0.1, 0.55]);
+          ball(p, dark, 0.17, 0, -0.11, 0.66, 1.05, 0.78, 1.15);
+          arms.push(p);
+        }
+      } else {
+        const b = mesh(new T.CapsuleGeometry(0.38, 0.75, 12, 28), fur, 0, 0.85, -0.1, body);
+        b.rotation.x = Math.PI / 2;
+        legs = [[-0.22, 0.32], [0.22, 0.32], [-0.22, -0.52], [0.22, -0.52]].map(([lx, lz]) => {
+          const l = group(body, lx, 0.65, lz);
+          limb(l, fur, 0.12, [0, 0, 0], [0, -0.46, 0]);
+          ball(l, dark, 0.145, 0, -0.55, 0.05, 1, 0.65, 1.25);
+          return l;
+        });
+      }
+      tail = group(body, 0, lie ? 0.42 : 1.0, lie ? -1.08 : -0.85);
+      const way = lie ? [[0, 0, 0], [0.4, -0.2, -0.2], [0.8, -0.26, 0.1], [1.0, -0.1, 0.3]] : [[0, 0, 0], [0, 0.05, -0.3], [0, 0.35, -0.5], [0, 0.65, -0.42]];
+      mesh(new T.TubeGeometry(new T.CatmullRomCurve3(way.map((p) => new T.Vector3(...p))), 28, 0.055, 12), fur, 0, 0, 0, tail);
+      ball(tail, mane, 0.13, ...way[3], 0.9, 1.2, 0.9);
+      const head = group(body, 0, lie ? 1.02 : 1.42, lie ? 0.4 : 0.52);
+      ball(head, mane, 0.52, 0, 0, -0.14, 1.12, 1.08, 0.72);
+      for (let i = 0; i < 13; i++) ball(head, mane, 0.19, Math.sin((i * TAU) / 13) * 0.5, Math.cos((i * TAU) / 13) * 0.48, -0.03);
+      ball(head, fur, 0.42, 0, 0, 0.08, 1.08, 0.98, 0.92);
+      const ears = [-1, 1].map((s) => {
+        const e = group(head, s * 0.33, 0.35, 0.12);
+        ball(e, fur, 0.13, 0, 0, 0, 1, 1, 0.55);
+        ball(e, '#f7d9a8', 0.075, 0, 0, 0.05, 1, 1, 0.5);
+        return e;
+      });
+      for (const s of [-1, 1]) ball(head, '#fff0d6', 0.15, s * 0.1, -0.13, 0.42, 1, 0.8, 0.85);
+      ball(head, clay('#7a4636', { roughness: 0.4 }), 0.07, 0, -0.035, 0.53, 1.3, 0.85, 0.7);
+      smile = curve(head, 0, -0.19, 0.54, 0.06, true, 0.013);
+      setRoar = yawner(head, -0.25, 0.44, 0.11);
+      setRoar(0);
+      cheeks(head, 0.3, -0.09, 0.37, 0.065);
+      return { head, ears, arms, setLids: lids(head, [[-0.17, 0.08, 0.43], [0.17, 0.08, 0.43]], 0.062), tap: lie ? [1, 0.7] : [1.05, 1] };
+    });
+    a.roar = 0;
+    a.step = (t, speed, k) => legs.forEach((l, i) => (l.rotation.x = Math.sin(t * speed + (i === 0 || i === 3 ? 0 : Math.PI)) * 0.42 * k));
+    const live = a.update;
+    a.update = (t) => {
+      live(t);
+      tail.rotation.y = Math.sin(t * 1.2) * 0.16 * (1 - a.sleep * 0.8);
+      setRoar(a.roar);
+      smile.visible = a.roar < 0.1;
+    };
+    return a;
+  }
+
+  // A big friendly ox on four legs, facing +z. dip 0–1 = head down to the water; step(t, speed, how much).
+  function ox(parent, x, y, z, turn = 0, size = 1) {
+    const fur = '#a9714d', dark = '#80523a', light = '#fff3e2';
+    let legs, neck, tail;
+    const a = sitter('ox', parent, x, y, z, turn, size, (body) => {
+      const b = mesh(new T.CapsuleGeometry(0.58, 0.85, 14, 32), fur, 0, 1.12, -0.15, body);
+      b.rotation.x = Math.PI / 2;
+      for (const [px, py, pz, r] of [[0.42, 1.3, -0.35, 0.27], [-0.44, 1.2, 0.02, 0.24], [-0.3, 1.45, -0.6, 0.22]]) ball(body, light, r, px, py, pz, 0.75, 1, 1.15);
+      legs = [[-0.32, 0.38], [0.32, 0.38], [-0.32, -0.68], [0.32, -0.68]].map(([lx, lz]) => {
+        const l = group(body, lx, 0.72, lz);
+        limb(l, fur, 0.16, [0, 0, 0], [0, -0.42, 0]);
+        mesh(new T.CylinderGeometry(0.165, 0.19, 0.2, 24), '#5c4038', 0, -0.62, 0, l);
+        return l;
+      });
+      tail = group(body, 0, 1.4, -1.05);
+      limb(tail, fur, 0.04, [0, 0, 0], [0, -0.6, -0.2]);
+      ball(tail, dark, 0.1, 0, -0.68, -0.22, 0.8, 1.4, 0.8);
+      neck = group(body, 0, 1.35, 0.55);
+      limb(neck, fur, 0.32, [0, -0.05, 0], [0, 0.12, 0.5]);
+      const head = group(neck, 0, 0.25, 0.75);
+      ball(head, fur, 0.4, 0, 0, 0, 1, 0.95, 1);
+      ball(head, light, 0.2, 0, 0.14, 0.27, 0.75, 1.3, 0.7);
+      ball(head, '#f4c3b4', 0.27, 0, -0.17, 0.32, 1.15, 0.78, 0.85);
+      for (const s of [-1, 1]) {
+        ball(head, '#a8685e', 0.035, s * 0.11, -0.12, 0.54, 1, 1.2, 0.5);
+        const horn = new T.CatmullRomCurve3([[s * 0.26, 0.27, -0.02], [s * 0.48, 0.34, 0], [s * 0.56, 0.56, 0.05]].map((p) => new T.Vector3(...p)));
+        mesh(new T.TubeGeometry(horn, 16, 0.055, 12), '#f7e6c4', 0, 0, 0, head);
+        ball(head, '#f7e6c4', 0.055, s * 0.56, 0.56, 0.05);
+      }
+      curve(head, 0, -0.22, 0.545, 0.08, true, 0.014);
+      const ears = [-1, 1].map((s) => {
+        const e = group(head, s * 0.36, 0.12, -0.04);
+        ball(e, dark, 0.14, s * 0.12, -0.02, 0, 1.3, 0.65, 0.5);
+        return e;
+      });
+      cheeks(head, 0.31, -0.08, 0.27, 0.065);
+      return { head, ears, setLids: lids(head, [[-0.2, 0.08, 0.325], [0.2, 0.08, 0.325]], 0.062), tap: [1.2, 1.15] };
+    });
+    a.dip = 0;
+    a.step = (t, speed, k) => legs.forEach((l, i) => (l.rotation.x = Math.sin(t * speed + (i === 0 || i === 3 ? 0 : Math.PI)) * 0.4 * k));
+    const live = a.update;
+    a.update = (t) => {
+      live(t);
+      neck.rotation.x = a.dip * 1.35;
+      a.head.rotation.x -= a.dip * 0.35;
+      tail.rotation.z = Math.sin(t * 1.6) * 0.25;
+    };
+    return a;
+  }
+
   // A white sheep on four legs, facing +z; step(t, speed, how much) walks. Give each its own tap name.
   function sheep(parent, name, x, y, z, turn = 0, size = 1) {
     let legs;
@@ -833,6 +978,50 @@ const Art3D = (() => {
       else tuft(parent, x, y, z);
     });
   }
+
+  // ---------- Pond and oak ----------
+  const POND = 0.07; // how high the water of a pond stands
+  // A round pond at px, pz, half as wide as rx and rz.
+  const pond = (g, px, pz, rx, rz, reeds = [3.6, 3.85, 4.1, 5.5, 5.75]) => { // reeds: where they stand, as angles
+    const p = group(g, px, 0, pz);
+    const edge = mesh(new T.TorusGeometry(1, 0.05, 12, 64), '#b79a6a', 0, 0.03, 0, p);
+    edge.rotation.x = Math.PI / 2;
+    edge.scale.set(rx, rz, 1.2);
+    const top = mesh(new T.CylinderGeometry(1, 1, 0.1, 64), clay('#4f9fcf', { roughness: 0.25, emissive: '#1f5f96', emissiveIntensity: 0.35 }), 0, POND - 0.05, 0, p);
+    top.scale.set(rx, 1, rz);
+    top.castShadow = false;
+    // Reeds and round stones at the back.
+    for (const a of reeds) {
+      const x = Math.cos(a) * rx * 1.08, z = Math.sin(a) * rz * 1.08, h = 0.75 + (a % 0.4);
+      limb(p, '#5f9a56', 0.025, [x, 0, z], [x + 0.04, h, z]);
+      limb(p, '#8a5a3c', 0.055, [x + 0.04, h, z], [x + 0.05, h + 0.2, z]);
+    }
+    for (const a of [2.7, 0.35, 4.7]) ball(p, COL.stone, 0.17, Math.cos(a) * rx * 1.07, 0.06, Math.sin(a) * rz * 1.07, 1.2, 0.7, 1);
+    return p;
+  };
+  // Rings running outwards on the water around x, z. draw(t, k): k = 0 still water.
+  const ripples = (g, x, z, size = 1) => {
+    const all = [0, 1, 2].map(() => {
+      const m = mesh(new T.TorusGeometry(1, 0.018, 8, 48), new T.MeshBasicMaterial({ color: '#e8f6ff', transparent: true }), x, POND + 0.012, z, g);
+      m.rotation.x = Math.PI / 2;
+      m.castShadow = m.receiveShadow = false;
+      return m;
+    });
+    return (t, k) => all.forEach((m, i) => {
+      const a = (t * 0.32 + i / 3) % 1;
+      m.scale.set((0.45 + a * 0.75) * size, (0.38 + a * 0.55) * size, 1);
+      m.material.opacity = Math.sin(a * Math.PI) * 0.7 * k;
+    });
+  };
+  // A round leafy tree with a thick trunk to lean on.
+  const oak = (g, x, z, size = 1, y = 0) => {
+    const o = group(g, x, y, z);
+    o.scale.setScalar(size);
+    mesh(new T.CylinderGeometry(0.24, 0.36, 1.9, 24), COL.trunk, 0, 0.9, 0, o);
+    for (const a of [0.5, 2.1, 3.7, 5.3]) limb(o, COL.trunk, 0.09, [0, 0.18, 0], [Math.cos(a) * 0.5, 0, Math.sin(a) * 0.5]);
+    for (const [px, py, pz, r, c] of [[0, 2.45, 0, 0.95, '#5c9c4a'], [-0.72, 2.15, 0.1, 0.62, '#6bab54'], [0.74, 2.2, 0, 0.64, '#6bab54'], [0.15, 2.2, 0.55, 0.58, '#7ab95f'], [-0.1, 3.0, -0.1, 0.62, '#7ab95f']]) ball(o, c, r, px, py, pz, 1, 0.82, 1);
+    return o;
+  };
 
   // ---------- The sea ----------
   const wave = (x, z, t, high) => high * (0.05 * Math.sin(x * 1.5 - t * 1.1) + 0.035 * Math.sin(z * 2.1 + x * 0.7 - t * 0.8));
@@ -1434,7 +1623,7 @@ const Art3D = (() => {
 
   const kit = {
     T, COL, TAU, clamp01, smooth, mix, clay, mesh, group, ball, limb, curve, softCone, glow, tappable, zzz, fireflies, log, play,
-    fox, starKid, owl, bear, bunny, mouse, hedgehog, moonKid, cloudKid, slab, room, bed, honeyPot, HONEY, cheese, thought, rename, yawner, heart, water, tear, burst, digging, wateringCan, bigLeaf, puffs, farWorld, grumble, cottage, crow, stork, sweat, turtle, duck, frog, fireflyKid, sheep, whale, sign, notes, snowfall, sea, sailboat, ride, streaks, island, meadow, pine, bloom, bigTree, flat, mound,
+    fox, starKid, owl, bear, bunny, mouse, hedgehog, moonKid, cloudKid, slab, room, bed, honeyPot, HONEY, cheese, thought, rename, yawner, heart, water, tear, burst, digging, wateringCan, bigLeaf, puffs, farWorld, grumble, cottage, crow, stork, sweat, turtle, duck, frog, fireflyKid, cat, lion, ox, sheep, whale, sign, notes, snowfall, pond, ripples, oak, sea, sailboat, ride, streaks, island, meadow, pine, bloom, bigTree, flat, mound,
   };
   let zTexture = null;
   function letterZ() {

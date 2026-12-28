@@ -1,41 +1,10 @@
 // 3D scenes for 〈黛西鴨的洗澡時間〉: from the mud into the pond, and to bed clean and warm.
-Art3D.add('daisy-bath-time', ({ T, COL, TAU, smooth, mix, clamp01, clay, mesh, group, ball, limb, slab, glow, zzz, water, rename, play, duck, frog, moonKid, fireflies, island, meadow, flat }) => {
+Art3D.add('daisy-bath-time', ({ T, COL, TAU, smooth, mix, clamp01, clay, mesh, group, ball, limb, slab, glow, zzz, water, rename, play, duck, frog, moonKid, fireflies, pond, ripples, island, meadow, flat }) => {
   const at = (t, start, takes = 2) => smooth((t - start) / takes);
   const NEAR = () => ({ y: 3.6, z: 10.8, look: 1.15 });
   const MUD = '#684a38', LEVEL = 0.07; // how high the water stands
   // Grass that is flat around a pond at px, pz, half as wide as rx and rz.
   const shore = (px, pz, rx, rz) => (x, z) => flat(x, z) * smooth((Math.hypot((x - px) / rx, (z - pz) / rz) - 1) / 0.4);
-  const pond = (g, px, pz, rx, rz) => {
-    const p = group(g, px, 0, pz);
-    const edge = mesh(new T.TorusGeometry(1, 0.05, 12, 64), '#b79a6a', 0, 0.03, 0, p);
-    edge.rotation.x = Math.PI / 2;
-    edge.scale.set(rx, rz, 1.2);
-    const top = mesh(new T.CylinderGeometry(1, 1, 0.1, 64), clay('#4f9fcf', { roughness: 0.25, emissive: '#1f5f96', emissiveIntensity: 0.35 }), 0, LEVEL - 0.05, 0, p);
-    top.scale.set(rx, 1, rz);
-    top.castShadow = false;
-    // Reeds and round stones at the back.
-    for (const a of [3.6, 3.85, 4.1, 5.5, 5.75]) {
-      const x = Math.cos(a) * rx * 1.08, z = Math.sin(a) * rz * 1.08, h = 0.75 + (a % 0.4);
-      limb(p, '#5f9a56', 0.025, [x, 0, z], [x + 0.04, h, z]);
-      limb(p, '#8a5a3c', 0.055, [x + 0.04, h, z], [x + 0.05, h + 0.2, z]);
-    }
-    for (const a of [2.7, 0.35, 4.7]) ball(p, COL.stone, 0.17, Math.cos(a) * rx * 1.07, 0.06, Math.sin(a) * rz * 1.07, 1.2, 0.7, 1);
-    return p;
-  };
-  // Rings running outwards on the water around x, z. draw(t, k): k = 0 still water.
-  const ripples = (g, x, z, size = 1) => {
-    const all = [0, 1, 2].map(() => {
-      const m = mesh(new T.TorusGeometry(1, 0.018, 8, 48), new T.MeshBasicMaterial({ color: '#e8f6ff', transparent: true }), x, LEVEL + 0.012, z, g);
-      m.rotation.x = Math.PI / 2;
-      m.castShadow = m.receiveShadow = false;
-      return m;
-    });
-    return (t, k) => all.forEach((m, i) => {
-      const a = (t * 0.32 + i / 3) % 1;
-      m.scale.set((0.45 + a * 0.75) * size, (0.38 + a * 0.55) * size, 1);
-      m.material.opacity = Math.sin(a * Math.PI) * 0.7 * k;
-    });
-  };
   // Drops thrown up from x, y, z. draw(k): 0 start … 1 fallen; hidden otherwise.
   const splash = (g, x, y, z, n, material, reach = 1, high = 1.1) => {
     const all = Array.from({ length: n }, (_, i) => ball(g, material, 0.045 + (i % 3) * 0.012, 0, 0, 0, 1, 1.25, 1));

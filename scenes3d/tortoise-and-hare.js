@@ -1,5 +1,5 @@
 // 3D scenes for 〈龜兔賽跑〉: one race from the big tree to the red flag, and a nap in the middle.
-Art3D.add('tortoise-and-hare', ({ T, COL, smooth, mix, clamp01, clay, mesh, group, ball, limb, slab, zzz, heart, sweat, streaks, yawner, fireflies, play, turtle, bunny, duck, mouse, hedgehog, bear, island, meadow, flat, mound }) => {
+Art3D.add('tortoise-and-hare', ({ T, COL, smooth, mix, clamp01, clay, mesh, group, ball, limb, slab, zzz, heart, sweat, streaks, yawner, fireflies, play, turtle, bunny, duck, mouse, hedgehog, bear, island, meadow, flat, mound, oak }) => {
   const at = (t, start, takes = 2) => smooth((t - start) / takes);
   const GRASS = '#7fa850', FUR = '#c9a27e';
   const NEAR = () => ({ y: 3.6, z: 10.8, look: 1.15 });
@@ -11,15 +11,6 @@ Art3D.add('tortoise-and-hare', ({ T, COL, smooth, mix, clamp01, clay, mesh, grou
   // n whole hops while k goes from 0 to 1, so a run starts and ends on the ground.
   const hops = (k, n, height = 0.38) => Math.abs(Math.sin(k * Math.PI * n)) * height;
   const blown = (k) => Math.min(1, k * 8, (1 - k) * 8); // ears laid back during a run
-  // A round leafy tree with a thick trunk to lean on.
-  const oak = (g, x, z, size = 1, y = 0) => {
-    const o = group(g, x, y, z);
-    o.scale.setScalar(size);
-    mesh(new T.CylinderGeometry(0.24, 0.36, 1.9, 24), COL.trunk, 0, 0.9, 0, o);
-    for (const a of [0.5, 2.1, 3.7, 5.3]) limb(o, COL.trunk, 0.09, [0, 0.18, 0], [Math.cos(a) * 0.5, 0, Math.sin(a) * 0.5]);
-    for (const [px, py, pz, r, c] of [[0, 2.45, 0, 0.95, '#5c9c4a'], [-0.72, 2.15, 0.1, 0.62, '#6bab54'], [0.74, 2.2, 0, 0.64, '#6bab54'], [0.15, 2.2, 0.55, 0.58, '#7ab95f'], [-0.1, 3.0, -0.1, 0.62, '#7ab95f']]) ball(o, c, r, px, py, pz, 1, 0.82, 1);
-    return o;
-  };
   // The red flag; draw(t) lets it wave.
   const redFlag = (g, x, y, z, size = 1) => {
     const f = group(g, x, y, z);
