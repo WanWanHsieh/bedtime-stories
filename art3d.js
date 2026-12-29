@@ -477,16 +477,18 @@ const Art3D = (() => {
 
   // A yellow duck. arms = wings (reach / open), step() waddles, duck.jaw.rotation.x opens the beak.
   // duck.tuck 0–1 lays the head on the back with the beak under the wing on her +x side.
-  function duck(parent, x, y, z, turn = 0, size = 1) {
-    const skin = '#ffd866', wing = '#f0b93a', orange = '#f08a3c';
+  // The goose is a white duck with a longer neck (tall).
+  const goose = (...where) => rename(duck(...where, ['#fffdf8', '#e6e6f0', '#ffffff'], 0.3), 'goose'); // needs x, y, z, turn and size
+  function duck(parent, x, y, z, turn = 0, size = 1, [skin, wing, front] = ['#ffd866', '#f0b93a', '#ffe79a'], tall = 0) {
+    const orange = '#f08a3c';
     let legs, jaw, neck, wings;
     const a = sitter('duck', parent, x, y, z, turn, size, (body) => {
       ball(body, skin, 0.42, 0, 0.5, -0.02, 0.95, 0.86, 1.2);
-      ball(body, '#ffe79a', 0.3, 0, 0.47, 0.2, 0.92, 0.95, 0.9);
+      ball(body, front, 0.3, 0, 0.47, 0.2, 0.92, 0.95, 0.9);
       const tail = mesh(softCone(0.15, 0.36), skin, 0, 0.56, -0.38, body);
       tail.rotation.x = -0.95;
       tail.scale.x = 1.25;
-      neck = limb(body, skin, 0.17, [0, 0.66, 0.2], [0, 0.95, 0.24]);
+      neck = limb(body, skin, 0.17, [0, 0.66, 0.2], [0, 0.95 + tall, 0.24]);
       legs = [-1, 1].map((s) => {
         const l = group(body, s * 0.17, 0.2, 0.04);
         limb(l, orange, 0.035, [0, 0, 0], [0, -0.15, 0]);
@@ -498,7 +500,7 @@ const Art3D = (() => {
         ball(w, wing, 0.27, s * 0.03, -0.13, -0.12, 0.34, 0.72, 1.2);
         return w;
       });
-      const head = group(body, 0, 1.08, 0.26);
+      const head = group(body, 0, 1.08 + tall, 0.26);
       ball(head, skin, 0.3, 0, 0, 0, 1.02, 0.96, 0.98);
       for (const i of [-1, 0, 1]) limb(head, skin, 0.028, [i * 0.03, 0.26, -0.02], [i * 0.08, 0.37, -0.09]);
       ball(head, orange, 0.12, 0, -0.045, 0.31, 1.1, 0.4, 1.15);
@@ -520,7 +522,7 @@ const Art3D = (() => {
       a.head.rotation.y += a.tuck * 2.6;
       a.head.rotation.x -= a.tuck * 0.75; // beak down into the feathers
       neck.rotation.x = mix(0.137, -0.75, a.tuck);
-      neck.position.set(a.tuck * 0.06, 0.805 - a.tuck * 0.04, mix(0.22, 0.14, a.tuck));
+      neck.position.set(a.tuck * 0.06, 0.805 + tall / 2 - a.tuck * 0.04, mix(0.22, 0.14, a.tuck));
       wings[1].position.copy(wing1).lerp(over, a.tuck);
     };
     return Object.assign(a, { jaw });
@@ -886,6 +888,7 @@ const Art3D = (() => {
       return { head, ears, arms, setLids: lids(head, [[-0.17, 0.08, 0.43], [0.17, 0.08, 0.43]], 0.062), tap: lie ? [1, 0.7] : [1.05, 1] };
     });
     a.roar = 0;
+    a.legs = legs; // front left, front right, back left, back right (only 'walk')
     a.step = (t, speed, k) => legs.forEach((l, i) => (l.rotation.x = Math.sin(t * speed + (i === 0 || i === 3 ? 0 : Math.PI)) * 0.42 * k));
     const live = a.update;
     a.update = (t) => {
@@ -1805,7 +1808,7 @@ const Art3D = (() => {
 
   const kit = {
     T, COL, TAU, clamp01, smooth, mix, clay, mesh, group, ball, limb, curve, softCone, glow, tappable, zzz, fireflies, log, play,
-    fox, starKid, owl, bear, bunny, mouse, hedgehog, moonKid, cloudKid, slab, room, bed, honeyPot, HONEY, cheese, thought, rename, yawner, heart, water, tear, burst, digging, wateringCan, bigLeaf, puffs, farWorld, grumble, cottage, barn, crow, stork, sweat, turtle, duck, frog, fireflyKid, person, ant, dove, catHead, prowler, cat, lion, ox, sheep, whale, sign, notes, snowfall, pond, ripples, oak, sea, sailboat, ride, streaks, island, meadow, pine, bloom, bigTree, flat, mound,
+    fox, starKid, owl, bear, bunny, mouse, hedgehog, moonKid, cloudKid, slab, room, bed, honeyPot, HONEY, cheese, thought, rename, yawner, heart, water, tear, burst, digging, wateringCan, bigLeaf, puffs, farWorld, grumble, cottage, barn, crow, stork, sweat, turtle, duck, goose, frog, fireflyKid, person, ant, dove, catHead, prowler, cat, lion, ox, sheep, whale, sign, notes, snowfall, pond, ripples, oak, sea, sailboat, ride, streaks, island, meadow, pine, bloom, bigTree, flat, mound,
   };
   let zTexture = null;
   function letterZ() {
