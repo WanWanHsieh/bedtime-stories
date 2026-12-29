@@ -799,7 +799,7 @@ const Art3D = (() => {
       const [time, speed, k] = walk;
       legs.forEach((l, i) => { l.rotation.x = Math.sin(time * speed + (i === 0 || i === 3 ? 0 : Math.PI)) * 0.5 * k; l.scale.y = 1 - a.low * 0.3; });
       a.body.position.y -= a.low * 0.16;
-      tail.rotation.z = Math.sin(t * (isCat ? 1.4 : 9)) * (isCat ? 0.25 : 0.4);
+      tail.rotation.z = Math.sin(t * (isCat ? 1.4 : 9)) * (isCat ? 0.25 : 0.4) * (1 - a.sleep) * (1 - a.droop);
       setBark(a.bark);
       if (tongue) tongue.visible = a.bark > 0.3;
     };
@@ -898,8 +898,7 @@ const Art3D = (() => {
   }
 
   // A big friendly ox on four legs, facing +z. dip 0–1 = head down to the water; step(t, speed, how much).
-  function ox(parent, x, y, z, turn = 0, size = 1) {
-    const fur = '#a9714d', dark = '#80523a', light = '#fff3e2';
+  function ox(parent, x, y, z, turn = 0, size = 1, [fur, dark, light] = ['#a9714d', '#80523a', '#fff3e2']) {
     let legs, neck, tail;
     const a = sitter('ox', parent, x, y, z, turn, size, (body) => {
       const b = mesh(new T.CapsuleGeometry(0.58, 0.85, 14, 32), fur, 0, 1.12, -0.15, body);
@@ -1635,6 +1634,24 @@ const Art3D = (() => {
     return g;
   }
 
+  // A red barn with a big white-edged door facing +z.
+  function barn(parent, x, z, turn = 0, size = 1) {
+    const g = group(parent, x, 0, z);
+    g.rotation.y = turn;
+    g.scale.setScalar(size);
+    slab(g, '#b9493f', 2.0, 1.4, 1.5, 0, 0.7, 0, 0.05);
+    const gable = new T.Shape();
+    gable.moveTo(-1, 0); gable.lineTo(1, 0); gable.lineTo(0, 0.8); gable.lineTo(-1, 0);
+    mesh(new T.ExtrudeGeometry(gable, { depth: 1.46, bevelEnabled: false }), '#b9493f', 0, 1.36, -0.73, g);
+    for (const s of [-1, 1]) slab(g, '#6a4a52', 1.5, 0.1, 1.8, s * 0.55, 1.8, 0, 0.04).rotation.z = -s * 0.675;
+    slab(g, '#fff0dc', 0.95, 1.05, 0.06, 0, 0.53, 0.75, 0.03);
+    slab(g, '#8f3a34', 0.82, 0.95, 0.06, 0, 0.49, 0.78, 0.02);
+    for (const s of [-1, 1]) limb(g, '#fff0dc', 0.03, [s * 0.36, 0.08, 0.82], [-s * 0.36, 0.92, 0.82]);
+    slab(g, '#fff0dc', 0.42, 0.42, 0.06, 0, 1.62, 0.74, 0.03);
+    slab(g, '#5a3a44', 0.3, 0.3, 0.06, 0, 1.62, 0.77, 0.02);
+    return g;
+  }
+
   // A small dark crow. fly 0–1, sing 0–1 = beak open, proud 0–1 = chest out, look / face = head turn,
   // droop 0–1 = sad. crow.hold sits at the tip of the beak: put things there to carry them.
   function crow(parent, x, y, z, turn = 0, size = 1, [dark, front, wing] = ['#454b70', '#5a6189', '#30355a']) {
@@ -1788,7 +1805,7 @@ const Art3D = (() => {
 
   const kit = {
     T, COL, TAU, clamp01, smooth, mix, clay, mesh, group, ball, limb, curve, softCone, glow, tappable, zzz, fireflies, log, play,
-    fox, starKid, owl, bear, bunny, mouse, hedgehog, moonKid, cloudKid, slab, room, bed, honeyPot, HONEY, cheese, thought, rename, yawner, heart, water, tear, burst, digging, wateringCan, bigLeaf, puffs, farWorld, grumble, cottage, crow, stork, sweat, turtle, duck, frog, fireflyKid, person, ant, dove, catHead, prowler, cat, lion, ox, sheep, whale, sign, notes, snowfall, pond, ripples, oak, sea, sailboat, ride, streaks, island, meadow, pine, bloom, bigTree, flat, mound,
+    fox, starKid, owl, bear, bunny, mouse, hedgehog, moonKid, cloudKid, slab, room, bed, honeyPot, HONEY, cheese, thought, rename, yawner, heart, water, tear, burst, digging, wateringCan, bigLeaf, puffs, farWorld, grumble, cottage, barn, crow, stork, sweat, turtle, duck, frog, fireflyKid, person, ant, dove, catHead, prowler, cat, lion, ox, sheep, whale, sign, notes, snowfall, pond, ripples, oak, sea, sailboat, ride, streaks, island, meadow, pine, bloom, bigTree, flat, mound,
   };
   let zTexture = null;
   function letterZ() {
