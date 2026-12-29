@@ -1,5 +1,5 @@
 // 3D scenes for 〈鴨子和烏龜的野餐〉: a blanket that flies away, a kind rabbit, hungry ants and a bright star.
-Art3D.add('duck-turtle-picnic', ({ T, COL, smooth, mix, clamp01, clay, mesh, group, ball, limb, slab, tappable, zzz, thought, rename, play, duck, turtle, bunny, starKid, cottage, room, bed, island, meadow, flat }) => {
+Art3D.add('duck-turtle-picnic', ({ T, COL, smooth, mix, clamp01, clay, mesh, group, ball, limb, slab, zzz, thought, rename, ant, play, duck, turtle, bunny, starKid, cottage, room, bed, island, meadow, flat }) => {
   const at = (t, start, takes = 2) => smooth((t - start) / takes);
   const NEAR = () => ({ y: 3.6, z: 10.8, look: 1.15 });
   const GRASS = '#7fa850', RED = '#d9473f';
@@ -66,36 +66,6 @@ Art3D.add('duck-turtle-picnic', ({ T, COL, smooth, mix, clamp01, clay, mesh, gro
     for (const [h, r] of [[0.06, 0.3], [0.18, 0.33], [0.33, 0.37]]) mesh(new T.TorusGeometry(r, 0.028, 8, 36), '#d9a463', 0, h, 0, b).rotation.x = Math.PI / 2;
     mesh(new T.TorusGeometry(0.34, 0.03, 10, 32, Math.PI), '#d9a463', 0, 0.33, 0, b);
     return b;
-  };
-  // An ant, facing +z. ant.walk 0–1, ant.crumb = what it carries.
-  const ant = (g, name, size = 1) => {
-    const root = group(g), body = group(root), dark = '#5b3f4d';
-    root.scale.setScalar(size);
-    ball(body, dark, 0.13, 0, 0.17, -0.2, 0.9, 0.85, 1.2);
-    ball(body, dark, 0.08, 0, 0.16, 0);
-    const head = group(body, 0, 0.22, 0.15);
-    ball(head, dark, 0.12, 0, 0, 0);
-    for (const s of [-1, 1]) {
-      ball(head, '#ffffff', 0.04, s * 0.055, 0.035, 0.09);
-      ball(head, COL.ink, 0.02, s * 0.055, 0.035, 0.125);
-      limb(head, dark, 0.012, [s * 0.04, 0.1, 0.02], [s * 0.09, 0.21, 0.07]);
-    }
-    const legs = [-1, 1].flatMap((s) => [-0.09, 0, 0.09].map((z, i) => {
-      const l = group(body, s * 0.05, 0.15, z);
-      limb(l, dark, 0.014, [0, 0, 0], [s * 0.12, -0.14, z * 0.6]);
-      l.beat = i % 2 ? s : -s;
-      return l;
-    }));
-    const crumb = ball(body, '#e3b06c', 0.1, 0, 0.42, 0.02, 1.2, 0.8, 1);
-    tappable(body, name, 0.32, 0.2);
-    const a = { root, crumb, walk: 1, jump: -9, poke: (t) => (a.jump = t) };
-    a.update = (t) => {
-      const j = t - a.jump;
-      body.position.y = j >= 0 && j < 0.5 ? Math.sin((j / 0.5) * Math.PI) * 0.35 : 0;
-      legs.forEach((l) => (l.rotation.y = Math.sin(t * 13) * 0.4 * l.beat * a.walk));
-      head.rotation.z = Math.sin(t * 2 + root.position.x * 3) * 0.08;
-    };
-    return a;
   };
   const ANTS = ['ant1', 'ant2', 'ant3', 'ant4', 'ant5'];
   const antLine = (g, size) => ANTS.map((name) => ant(g, name, size));

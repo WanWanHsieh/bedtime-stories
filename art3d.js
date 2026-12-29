@@ -711,22 +711,10 @@ const Art3D = (() => {
     });
   }
 
-  // A grey cat, sitting, facing +z. sock = colour of the sock on one hind foot.
-  const cat = (parent, x, y, z, turn = 0, size = 1, sock = null) => sitter('cat', parent, x, y, z, turn, size, (body) => {
+  // The head of the grey cat at x, y, z of parent: { head, ears, setLids }.
+  const catHead = (parent, x, y, z) => {
     const fur = '#a9b2c8', dark = '#8791aa', light = '#f1f3f8';
-    ball(body, fur, 0.4, 0, 0.46, 0, 0.95, 1.2, 0.92);
-    ball(body, light, 0.28, 0, 0.48, 0.17, 0.85, 1.2, 0.8);
-    const arms = [-1, 1].map((s) => group(body, s * 0.2, 0.64, 0.22));
-    for (const s of [-1, 1]) {
-      const worn = sock && s > 0;
-      ball(body, worn ? sock : dark, 0.13, s * 0.26, 0.1, 0.3, 0.95, 0.8, 1.5);
-      if (worn) mesh(new T.TorusGeometry(0.105, 0.035, 10, 28), '#fff6ea', s * 0.26, 0.14, 0.15, body);
-      limb(arms[s < 0 ? 0 : 1], fur, 0.08, [0, 0, 0], [s * -0.04, -0.34, 0.2]);
-    }
-    const tail = new T.CatmullRomCurve3([[0, 0.14, -0.3], [0.4, 0.1, -0.55], [0.72, 0.26, -0.4], [0.76, 0.62, -0.32]].map((p) => new T.Vector3(...p)));
-    mesh(new T.TubeGeometry(tail, 30, 0.07, 14), dark, 0, 0, 0, body);
-    ball(body, dark, 0.07, 0.76, 0.62, -0.32);
-    const head = group(body, 0, 1.14, 0.08);
+    const head = group(parent, x, y, z);
     ball(head, fur, 0.38, 0, 0, 0, 1.12, 0.94, 0.94);
     for (const a of [-1, 0, 1]) limb(head, dark, 0.02, [a * 0.09, 0.3, 0.2], [a * 0.07, 0.2, 0.3]);
     const ears = [-1, 1].map((s) => {
@@ -743,8 +731,111 @@ const Art3D = (() => {
     ball(head, COL.pink, 0.04, 0, -0.045, 0.385, 1.3, 0.85, 0.8);
     curve(head, 0, -0.13, 0.385, 0.035, true, 0.01);
     cheeks(head, 0.27, -0.07, 0.27, 0.055);
-    return { head, ears, arms, setLids: lids(head, [[-0.15, 0.06, 0.32], [0.15, 0.06, 0.32]], 0.056), tap: [0.75, 0.8] };
+    return { head, ears, setLids: lids(head, [[-0.15, 0.06, 0.32], [0.15, 0.06, 0.32]], 0.056) };
+  };
+
+  // A grey cat, sitting, facing +z. sock = colour of the sock on one hind foot.
+  const cat = (parent, x, y, z, turn = 0, size = 1, sock = null) => sitter('cat', parent, x, y, z, turn, size, (body) => {
+    const fur = '#a9b2c8', dark = '#8791aa', light = '#f1f3f8';
+    ball(body, fur, 0.4, 0, 0.46, 0, 0.95, 1.2, 0.92);
+    ball(body, light, 0.28, 0, 0.48, 0.17, 0.85, 1.2, 0.8);
+    const arms = [-1, 1].map((s) => group(body, s * 0.2, 0.64, 0.22));
+    for (const s of [-1, 1]) {
+      const worn = sock && s > 0;
+      ball(body, worn ? sock : dark, 0.13, s * 0.26, 0.1, 0.3, 0.95, 0.8, 1.5);
+      if (worn) mesh(new T.TorusGeometry(0.105, 0.035, 10, 28), '#fff6ea', s * 0.26, 0.14, 0.15, body);
+      limb(arms[s < 0 ? 0 : 1], fur, 0.08, [0, 0, 0], [s * -0.04, -0.34, 0.2]);
+    }
+    const tail = new T.CatmullRomCurve3([[0, 0.14, -0.3], [0.4, 0.1, -0.55], [0.72, 0.26, -0.4], [0.76, 0.62, -0.32]].map((p) => new T.Vector3(...p)));
+    mesh(new T.TubeGeometry(tail, 30, 0.07, 14), dark, 0, 0, 0, body);
+    ball(body, dark, 0.07, 0.76, 0.62, -0.32);
+    return { ...catHead(body, 0, 1.14, 0.08), arms, tap: [0.75, 0.8] };
   });
+
+  // A cat or a dog on four legs, facing +z; step(t, speed, how much) walks. bark 0–1 = the dog's mouth open,
+  // low 0–1 = creeping close to the ground.
+  function prowler(kind, parent, x, y, z, turn = 0, size = 1) {
+    const isCat = kind === 'cat';
+    const [fur, dark, light] = isCat ? ['#a9b2c8', '#8791aa', '#f1f3f8'] : ['#cf9560', '#8f5f3c', '#fff0dc'];
+    let legs, tail, setBark = () => {}, tongue;
+    const a = sitter(kind, parent, x, y, z, turn, size, (body) => {
+      const b = mesh(new T.CapsuleGeometry(isCat ? 0.29 : 0.33, 0.62, 12, 28), fur, 0, 0.7, -0.08, body);
+      b.rotation.x = Math.PI / 2;
+      ball(body, light, 0.24, 0, 0.64, 0.24, 0.95, 1, 0.95);
+      if (!isCat) ball(body, dark, 0.24, 0.16, 0.86, -0.3, 0.9, 0.7, 1.1);
+      legs = [[-0.17, 0.27], [0.17, 0.27], [-0.17, -0.42], [0.17, -0.42]].map(([lx, lz]) => {
+        const l = group(body, lx, 0.55, lz);
+        limb(l, fur, 0.09, [0, 0, 0], [0, -0.4, 0]);
+        ball(l, isCat ? dark : light, 0.11, 0, -0.475, 0.04, 1, 0.65, 1.3);
+        return l;
+      });
+      tail = group(body, 0, 0.82, -0.62);
+      const way = (isCat ? [[0, 0, 0], [0, 0.12, -0.25], [0, 0.45, -0.32], [0, 0.75, -0.2]] : [[0, 0, 0], [0, 0.14, -0.14], [0, 0.32, -0.2], [0, 0.48, -0.16]]).map((p) => new T.Vector3(...p));
+      mesh(new T.TubeGeometry(new T.CatmullRomCurve3(way), 24, isCat ? 0.065 : 0.075, 14), isCat ? dark : fur, 0, 0, 0, tail);
+      ball(tail, isCat ? dark : light, isCat ? 0.065 : 0.085, way[3].x, way[3].y, way[3].z);
+      if (isCat) return { ...catHead(body, 0, 1.13, 0.46), tap: [0.9, 0.8] };
+      const head = group(body, 0, 1.17, 0.48);
+      ball(head, fur, 0.38, 0, 0, 0, 1.05, 0.98, 0.95);
+      ball(head, light, 0.12, 0, 0.17, 0.27, 0.6, 1.3, 0.7);
+      ball(head, light, 0.21, 0, -0.12, 0.31, 1.1, 0.82, 1);
+      ball(head, clay(COL.ink, { roughness: 0.3 }), 0.068, 0, -0.03, 0.51, 1.3, 0.9, 0.8);
+      const ears = [-1, 1].map((s) => {
+        const e = group(head, s * 0.33, 0.22, 0);
+        e.rotation.z = s * 0.25;
+        ball(e, dark, 0.15, s * 0.04, -0.2, 0, 0.55, 1.7, 0.95);
+        return e;
+      });
+      setBark = yawner(head, -0.21, 0.42, 0.11);
+      tongue = ball(head, '#f08a96', 0.055, 0, -0.25, 0.5, 1, 0.45, 1.2);
+      cheeks(head, 0.27, -0.08, 0.27, 0.06);
+      return { head, ears, setLids: lids(head, [[-0.15, 0.07, 0.325], [0.15, 0.07, 0.325]], 0.058), tap: [0.95, 0.85] };
+    });
+    a.bark = 0; a.low = 0;
+    let walk = [0, 0, 0];
+    a.step = (...how) => (walk = how);
+    const live = a.update;
+    a.update = (t) => {
+      live(t);
+      const [time, speed, k] = walk;
+      legs.forEach((l, i) => { l.rotation.x = Math.sin(time * speed + (i === 0 || i === 3 ? 0 : Math.PI)) * 0.5 * k; l.scale.y = 1 - a.low * 0.3; });
+      a.body.position.y -= a.low * 0.16;
+      tail.rotation.z = Math.sin(t * (isCat ? 1.4 : 9)) * (isCat ? 0.25 : 0.4);
+      setBark(a.bark);
+      if (tongue) tongue.visible = a.bark > 0.3;
+    };
+    return a;
+  }
+
+  // An ant, facing +z. ant.walk 0–1, ant.crumb = what it carries.
+  const ant = (g, name, size = 1) => {
+    const root = group(g), body = group(root), dark = '#5b3f4d';
+    root.scale.setScalar(size);
+    ball(body, dark, 0.13, 0, 0.17, -0.2, 0.9, 0.85, 1.2);
+    ball(body, dark, 0.08, 0, 0.16, 0);
+    const head = group(body, 0, 0.22, 0.15);
+    ball(head, dark, 0.12, 0, 0, 0);
+    for (const s of [-1, 1]) {
+      ball(head, '#ffffff', 0.04, s * 0.055, 0.035, 0.09);
+      ball(head, COL.ink, 0.02, s * 0.055, 0.035, 0.125);
+      limb(head, dark, 0.012, [s * 0.04, 0.1, 0.02], [s * 0.09, 0.21, 0.07]);
+    }
+    const legs = [-1, 1].flatMap((s) => [-0.09, 0, 0.09].map((z, i) => {
+      const l = group(body, s * 0.05, 0.15, z);
+      limb(l, dark, 0.014, [0, 0, 0], [s * 0.12, -0.14, z * 0.6]);
+      l.beat = i % 2 ? s : -s;
+      return l;
+    }));
+    const crumb = ball(body, '#e3b06c', 0.1, 0, 0.42, 0.02, 1.2, 0.8, 1);
+    tappable(body, name, 0.32, 0.2);
+    const a = { root, crumb, walk: 1, jump: -9, poke: (t) => (a.jump = t) };
+    a.update = (t) => {
+      const j = t - a.jump;
+      body.position.y = j >= 0 && j < 0.5 ? Math.sin((j / 0.5) * Math.PI) * 0.35 : 0;
+      legs.forEach((l) => (l.rotation.y = Math.sin(t * 13) * 0.4 * l.beat * a.walk));
+      head.rotation.z = Math.sin(t * 2 + root.position.x * 3) * 0.08;
+    };
+    return a;
+  };
 
   // A lion facing +z. pose 'lie' (front paws stretched out: arms) or 'walk' (step()). roar 0–1 = mouth open.
   function lion(parent, pose, x, y, z, turn = 0, size = 1) {
@@ -1546,14 +1637,13 @@ const Art3D = (() => {
 
   // A small dark crow. fly 0–1, sing 0–1 = beak open, proud 0–1 = chest out, look / face = head turn,
   // droop 0–1 = sad. crow.hold sits at the tip of the beak: put things there to carry them.
-  function crow(parent, x, y, z, turn = 0, size = 1) {
+  function crow(parent, x, y, z, turn = 0, size = 1, [dark, front, wing] = ['#454b70', '#5a6189', '#30355a']) {
     const root = group(parent, x, y, z);
     root.rotation.y = turn;
     root.scale.setScalar(size);
     const body = group(root);
-    const dark = '#454b70', wing = '#30355a';
     ball(body, dark, 0.34, 0, 0.44, 0, 0.95, 1.05, 1.1);
-    ball(body, '#5a6189', 0.24, 0, 0.42, 0.18, 0.9, 1.05, 0.7);
+    ball(body, front, 0.24, 0, 0.42, 0.18, 0.9, 1.05, 0.7);
     for (const i of [-1, 0, 1]) limb(body, wing, 0.055, [i * 0.05, 0.36, -0.26], [i * 0.14, 0.24, -0.66]);
     for (const s of [-1, 1]) {
       limb(body, COL.beak, 0.026, [s * 0.12, 0.16, 0.03], [s * 0.12, 0.02, 0.05]);
@@ -1597,6 +1687,8 @@ const Art3D = (() => {
     };
     return c;
   }
+
+  const dove = (...where) => rename(crow(...where, ['#f4f2fb', '#ffffff', '#d5d6ec']), 'dove'); // needs x, y, z, turn and size
 
   // A tall white stork. dip 0–1 = long neck bent down with the beak pointing at the ground,
   // look / face = head turn, droop 0–1 = tired eyes.
@@ -1696,7 +1788,7 @@ const Art3D = (() => {
 
   const kit = {
     T, COL, TAU, clamp01, smooth, mix, clay, mesh, group, ball, limb, curve, softCone, glow, tappable, zzz, fireflies, log, play,
-    fox, starKid, owl, bear, bunny, mouse, hedgehog, moonKid, cloudKid, slab, room, bed, honeyPot, HONEY, cheese, thought, rename, yawner, heart, water, tear, burst, digging, wateringCan, bigLeaf, puffs, farWorld, grumble, cottage, crow, stork, sweat, turtle, duck, frog, fireflyKid, person, cat, lion, ox, sheep, whale, sign, notes, snowfall, pond, ripples, oak, sea, sailboat, ride, streaks, island, meadow, pine, bloom, bigTree, flat, mound,
+    fox, starKid, owl, bear, bunny, mouse, hedgehog, moonKid, cloudKid, slab, room, bed, honeyPot, HONEY, cheese, thought, rename, yawner, heart, water, tear, burst, digging, wateringCan, bigLeaf, puffs, farWorld, grumble, cottage, crow, stork, sweat, turtle, duck, frog, fireflyKid, person, ant, dove, catHead, prowler, cat, lion, ox, sheep, whale, sign, notes, snowfall, pond, ripples, oak, sea, sailboat, ride, streaks, island, meadow, pine, bloom, bigTree, flat, mound,
   };
   let zTexture = null;
   function letterZ() {
