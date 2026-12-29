@@ -754,17 +754,41 @@ const Art3D = (() => {
     return { ...catHead(body, 0, 1.14, 0.08), arms, tap: [0.75, 0.8] };
   });
 
-  // A cat or a dog on four legs, facing +z; step(t, speed, how much) walks. bark 0–1 = the dog's mouth open,
+  // A wolf's head: pointed ears, a long nose and two sharp teeth; sly, but not scary.
+  function wolfHead(body, fur, dark, light) {
+    const head = group(body, 0, 1.17, 0.48);
+    ball(head, fur, 0.36, 0, 0, 0, 1.04, 0.96, 0.95);
+    for (const s of [-1, 1]) {
+      ball(head, light, 0.13, s * 0.27, -0.14, 0.08, 1, 0.9, 1);
+      limb(head, dark, 0.026, [s * 0.07, 0.165, 0.335], [s * 0.21, 0.23, 0.285]);
+      for (const [tx, tz, r] of [[0.055, 0.565, 0.034], [0.125, 0.5, 0.026], [0.155, 0.41, 0.024]]) mesh(softCone(r, r * 3), '#ffffff', s * tx, -0.185, tz, head).rotation.x = Math.PI;
+    }
+    ball(head, light, 0.19, 0, -0.1, 0.36, 0.98, 0.76, 1.35);
+    ball(head, fur, 0.13, 0, 0.0, 0.4, 0.8, 0.6, 1.5);
+    ball(head, clay(COL.ink, { roughness: 0.3 }), 0.07, 0, -0.03, 0.615, 1.2, 0.9, 0.8);
+    const ears = [-1, 1].map((s) => {
+      const e = group(head, s * 0.2, 0.27, -0.02);
+      e.rotation.z = s * -0.22;
+      mesh(softCone(0.14, 0.36), dark, 0, 0.12, 0, e).scale.z = 0.6;
+      mesh(softCone(0.08, 0.24), '#d9a9b4', 0, 0.1, 0.05, e).scale.z = 0.5;
+      return e;
+    });
+    head.userData.open = yawner(head, -0.21, 0.5, 0.095);
+    cheeks(head, 0.26, -0.03, 0.26, 0.05);
+    return { head, ears, setLids: lids(head, [[-0.14, 0.09, 0.315], [0.14, 0.09, 0.315]], 0.054) };
+  }
+
+  // A cat, a dog or a wolf on four legs, facing +z; step(t, speed, how much) walks. bark 0–1 = the mouth open (dog, wolf),
   // low 0–1 = creeping close to the ground.
   function prowler(kind, parent, x, y, z, turn = 0, size = 1) {
-    const isCat = kind === 'cat';
-    const [fur, dark, light] = isCat ? ['#a9b2c8', '#8791aa', '#f1f3f8'] : ['#cf9560', '#8f5f3c', '#fff0dc'];
+    const isCat = kind === 'cat', isWolf = kind === 'wolf';
+    const [fur, dark, light] = isCat ? ['#a9b2c8', '#8791aa', '#f1f3f8'] : isWolf ? ['#7f859b', '#565b72', '#dddfe8'] : ['#cf9560', '#8f5f3c', '#fff0dc'];
     let legs, tail, setBark = () => {}, tongue;
     const a = sitter(kind, parent, x, y, z, turn, size, (body) => {
       const b = mesh(new T.CapsuleGeometry(isCat ? 0.29 : 0.33, 0.62, 12, 28), fur, 0, 0.7, -0.08, body);
       b.rotation.x = Math.PI / 2;
       ball(body, light, 0.24, 0, 0.64, 0.24, 0.95, 1, 0.95);
-      if (!isCat) ball(body, dark, 0.24, 0.16, 0.86, -0.3, 0.9, 0.7, 1.1);
+      if (!isCat && !isWolf) ball(body, dark, 0.24, 0.16, 0.86, -0.3, 0.9, 0.7, 1.1);
       legs = [[-0.17, 0.27], [0.17, 0.27], [-0.17, -0.42], [0.17, -0.42]].map(([lx, lz]) => {
         const l = group(body, lx, 0.55, lz);
         limb(l, fur, 0.09, [0, 0, 0], [0, -0.4, 0]);
@@ -772,6 +796,13 @@ const Art3D = (() => {
         return l;
       });
       tail = group(body, 0, 0.82, -0.62);
+      if (isWolf) {
+        const brush = group(tail, 0, -0.2, -0.24); // a bushy tail that hangs down
+        brush.rotation.x = 0.85;
+        ball(brush, fur, 0.15, 0, 0, 0, 0.9, 2.1, 0.9);
+        ball(brush, dark, 0.12, 0, -0.24, 0, 0.9, 1.3, 0.9);
+        return { ...wolfHead(body, fur, dark, light), tap: [0.95, 0.85] };
+      }
       const way = (isCat ? [[0, 0, 0], [0, 0.12, -0.25], [0, 0.45, -0.32], [0, 0.75, -0.2]] : [[0, 0, 0], [0, 0.14, -0.14], [0, 0.32, -0.2], [0, 0.48, -0.16]]).map((p) => new T.Vector3(...p));
       mesh(new T.TubeGeometry(new T.CatmullRomCurve3(way), 24, isCat ? 0.065 : 0.075, 14), isCat ? dark : fur, 0, 0, 0, tail);
       ball(tail, isCat ? dark : light, isCat ? 0.065 : 0.085, way[3].x, way[3].y, way[3].z);
@@ -793,6 +824,7 @@ const Art3D = (() => {
       return { head, ears, setLids: lids(head, [[-0.15, 0.07, 0.325], [0.15, 0.07, 0.325]], 0.058), tap: [0.95, 0.85] };
     });
     a.bark = 0; a.low = 0;
+    if (isWolf) setBark = a.head.userData.open;
     let walk = [0, 0, 0];
     a.step = (...how) => (walk = how);
     const live = a.update;
@@ -801,7 +833,7 @@ const Art3D = (() => {
       const [time, speed, k] = walk;
       legs.forEach((l, i) => { l.rotation.x = Math.sin(time * speed + (i === 0 || i === 3 ? 0 : Math.PI)) * 0.5 * k; l.scale.y = 1 - a.low * 0.3; });
       a.body.position.y -= a.low * 0.16;
-      tail.rotation.z = Math.sin(t * (isCat ? 1.4 : 9)) * (isCat ? 0.25 : 0.4) * (1 - a.sleep) * (1 - a.droop);
+      tail.rotation.z = Math.sin(t * (isCat ? 1.4 : isWolf ? 2.2 : 9)) * (isCat || isWolf ? 0.25 : 0.4) * (1 - a.sleep) * (1 - a.droop);
       setBark(a.bark);
       if (tongue) tongue.visible = a.bark > 0.3;
     };
@@ -954,6 +986,7 @@ const Art3D = (() => {
   function person(name, parent, x, y, z, turn = 0, size = 1, { skin = '#f6cfae', hair = '#6b4632', style = 'short', beard = null, hat = null, top = '#5a7a9a', legs: cloth = '#3a4a5a', shoes = '#5c4038', dress = false } = {}) {
     const HIP = 0.5, HAND = [0.11, -0.42, 0.12];
     const legs = [], from = new T.Vector3(), to = new T.Vector3();
+    let mouth; // person.cross(true) turns the smile over
     const a = sitter(name, parent, x, y, z, turn, size, (body) => {
       if (dress) {
         mesh(new T.CylinderGeometry(0.17, 0.36, 0.72, 36), top, 0, HIP + 0.18, 0, body);
@@ -996,9 +1029,15 @@ const Art3D = (() => {
       }
       const smile = curve(head, 0, -0.11, 0.345, 0.075, true, 0.014);
       if (beard) smile.position.z = 0.385;
+      mouth = smile;
       cheeks(head, 0.23, -0.1, 0.27, 0.06);
       return { head, arms, setLids: lids(head, [[-0.14, 0.035, 0.325], [0.14, 0.035, 0.325]], 0.047), tap: [0.8, HIP + 0.45] };
     });
+    const happy = mouth.rotation.z, spot = mouth.position.clone();
+    a.cross = (on) => { // lower down, or the nose would hide it
+      mouth.rotation.z = happy + (on ? Math.PI : 0);
+      mouth.position.set(spot.x, spot.y - (on ? 0.085 : 0), spot.z - (on && !beard ? 0.025 : 0));
+    };
     a.sit = 0;
     a.hold = null;
     let walk = [0, 0, 0];
