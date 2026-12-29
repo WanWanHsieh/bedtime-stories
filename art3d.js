@@ -335,7 +335,7 @@ const Art3D = (() => {
     const earRest = ears.map((e) => e.rotation.clone());
     tappable(body, name, ...tap);
     const beat = 0.6 + (Math.abs(x * 7 + z * 3) % 1) * 0.5; // so a row of animals is not in step
-    const a = { root, body, head, arms, sleep: 0, look: 0, face: 0, droop: 0, reach: 0, open: 0, jump: -9, poke: (t) => (a.jump = t) };
+    const a = { root, body, head, ears, arms, sleep: 0, look: 0, face: 0, droop: 0, reach: 0, open: 0, jump: -9, poke: (t) => (a.jump = t) };
     a.update = (t) => {
       const j = t - a.jump, awake = 1 - a.sleep;
       const active = j >= 0 && j < 0.9;
