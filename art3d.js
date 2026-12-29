@@ -981,11 +981,97 @@ const Art3D = (() => {
     return a;
   }
 
+  // A donkey on four legs: step, dip (neck down), bray 0–1; legs and neck can be bent by hand.
+  function donkey(parent, x, y, z, turn = 0, size = 1) {
+    const fur = '#a3a1b4', dark = '#5f5a70', light = '#f1ecf2';
+    let legs, neck, tail, setBray;
+    const a = sitter('donkey', parent, x, y, z, turn, size, (body) => {
+      mesh(new T.CapsuleGeometry(0.36, 0.72, 14, 32), fur, 0, 0.98, -0.1, body).rotation.x = Math.PI / 2;
+      ball(body, light, 0.33, 0, 0.9, -0.1, 0.95, 0.95, 1.6);
+      legs = [[-0.19, 0.3], [0.19, 0.3], [-0.19, -0.5], [0.19, -0.5]].map(([lx, lz]) => {
+        const l = group(body, lx, 0.72, lz);
+        limb(l, fur, 0.095, [0, 0, 0], [0, -0.48, 0]);
+        mesh(new T.CylinderGeometry(0.1, 0.12, 0.15, 24), dark, 0, -0.635, 0, l);
+        return l;
+      });
+      tail = group(body, 0, 1.12, -0.78);
+      limb(tail, fur, 0.035, [0, 0, 0], [0, -0.42, -0.14]);
+      ball(tail, dark, 0.085, 0, -0.5, -0.16, 0.8, 1.5, 0.8);
+      neck = group(body, 0, 1.12, 0.42);
+      limb(neck, fur, 0.2, [0, -0.08, -0.04], [0, 0.45, 0.28]);
+      [[0.02, -0.17], [0.18, -0.09], [0.34, 0.0], [0.5, 0.08], [0.66, 0.15]].forEach(([my, mz]) => ball(neck, dark, 0.105, 0, my, mz, 0.65, 1, 1));
+      const head = group(neck, 0, 0.56, 0.4);
+      ball(head, fur, 0.31, 0, 0, 0, 1, 1, 1);
+      ball(head, fur, 0.23, 0, -0.08, 0.2, 1, 0.95, 1);
+      ball(head, light, 0.225, 0, -0.15, 0.36, 1.05, 0.88, 1);
+      ball(head, dark, 0.12, 0, 0.3, 0.06, 0.8, 1, 1.1);
+      for (const s of [-1, 1]) {
+        ball(head, '#8d8397', 0.03, s * 0.09, -0.08, 0.565, 1, 1.2, 0.5);
+        ball(head, light, 0.095, s * 0.17, 0.08, 0.215, 0.95, 1.15, 0.6);
+      }
+      curve(head, 0, -0.17, 0.585, 0.08, true, 0.013);
+      setBray = yawner(head, -0.24, 0.53, 0.085);
+      const ears = [-1, 1].map((s) => {
+        const e = group(head, s * 0.15, 0.23, -0.05);
+        e.rotation.z = -s * 0.28;
+        ball(e, fur, 0.13, 0, 0.27, 0, 0.62, 2.3, 0.45);
+        ball(e, COL.pink, 0.08, 0, 0.26, 0.036, 0.6, 2.5, 0.4);
+        return e;
+      });
+      cheeks(head, 0.23, -0.05, 0.24, 0.055);
+      return { head, ears, setLids: lids(head, [[-0.165, 0.085, 0.275], [0.165, 0.085, 0.275]], 0.052), tap: [1.05, 1.05] };
+    });
+    Object.assign(a, { legs, neck, dip: 0, bray: 0 });
+    a.step = (t, speed, k) => legs.forEach((l, i) => (l.rotation.x = Math.sin(t * speed + (i === 0 || i === 3 ? 0 : Math.PI)) * 0.5 * k));
+    const live = a.update;
+    a.update = (t) => {
+      live(t);
+      neck.rotation.x = a.dip;
+      tail.rotation.z = Math.sin(t * 2.2) * 0.35 * (1 - a.sleep);
+      setBray(a.bray);
+    };
+    return a;
+  }
+
+  // A place in the picture as a place on somebody's body, for a.hold.
+  const grip = (a, x, y, z, lean = 0) => { // lean: how far the body bends sideways (body.rotation.z)
+    const p = a.root.position, r = a.root.rotation.y, s = a.root.scale.x, dx = (x - p.x) / s, h = (y - p.y) / s, dz = (z - p.z) / s;
+    const side = dx * Math.cos(r) - dz * Math.sin(r);
+    return [side * Math.cos(lean) + h * Math.sin(lean), h * Math.cos(lean) - side * Math.sin(lean), dx * Math.sin(r) + dz * Math.cos(r)];
+  };
+
+  // Gives a sitter two walking legs and hands that go where they are told: step(t, speed, 0–1), sit 0–1,
+  // ride 0–1 (legs apart, on somebody's back), hold = [left, right], each a place on the body or null.
+  function walker(a, legs, HIP, HAND) {
+    const from = new T.Vector3(), to = new T.Vector3();
+    a.sit = a.ride = 0;
+    a.hold = null;
+    let walk = [0, 0, 0];
+    a.step = (...how) => (walk = how);
+    const live = a.update;
+    a.update = (t) => {
+      a.arms.forEach((m) => (m.rotation.y = 0));
+      live(t);
+      a.body.position.y -= (HIP - 0.13) * a.sit;
+      const [time, speed, k] = walk;
+      legs.forEach((l, i) => { l.rotation.x = mix(Math.sin(time * speed + i * Math.PI) * 0.6 * k, -1.5, a.sit); l.rotation.z = (i ? 1 : -1) * a.ride; });
+      a.arms.forEach((m, i) => {
+        const s = i ? 1 : -1;
+        if (!a.hold?.[i]) { m.rotation.x += Math.sin(time * speed + (i ? 0 : Math.PI)) * 0.5 * k * (1 - a.sit); return; }
+        from.set(s * HAND[0], HAND[1], HAND[2]);
+        to.set(...a.hold[i]).sub(m.position);
+        m.scale.setScalar(to.length() / from.length());
+        m.quaternion.setFromUnitVectors(from.normalize(), to.normalize());
+      });
+    };
+    return a;
+  }
+
   // A person standing on y, facing +z, about 1.8 high (children: size 0.8). sit 0–1 = down on the ground, legs in front;
   // step(t, speed, how much) walks; hold = [left, right]: where each hand is, in the body's own measure (null = free).
   function person(name, parent, x, y, z, turn = 0, size = 1, { skin = '#f6cfae', hair = '#6b4632', style = 'short', beard = null, hat = null, top = '#5a7a9a', legs: cloth = '#3a4a5a', shoes = '#5c4038', dress = false } = {}) {
     const HIP = 0.5, HAND = [0.11, -0.42, 0.12];
-    const legs = [], from = new T.Vector3(), to = new T.Vector3();
+    const legs = [];
     let mouth; // person.cross(true) turns the smile over
     const a = sitter(name, parent, x, y, z, turn, size, (body) => {
       if (dress) {
@@ -1038,27 +1124,7 @@ const Art3D = (() => {
       mouth.rotation.z = happy + (on ? Math.PI : 0);
       mouth.position.set(spot.x, spot.y - (on ? 0.085 : 0), spot.z - (on && !beard ? 0.025 : 0));
     };
-    a.sit = 0;
-    a.hold = null;
-    let walk = [0, 0, 0];
-    a.step = (...how) => (walk = how);
-    const live = a.update;
-    a.update = (t) => {
-      a.arms.forEach((m) => (m.rotation.y = 0));
-      live(t);
-      a.body.position.y -= (HIP - 0.13) * a.sit;
-      const [time, speed, k] = walk;
-      legs.forEach((l, i) => (l.rotation.x = mix(Math.sin(time * speed + i * Math.PI) * 0.6 * k, -1.5, a.sit)));
-      a.arms.forEach((m, i) => {
-        const s = i ? 1 : -1;
-        if (!a.hold?.[i]) { m.rotation.x += Math.sin(time * speed + (i ? 0 : Math.PI)) * 0.5 * k * (1 - a.sit); return; }
-        from.set(s * HAND[0], HAND[1], HAND[2]);
-        to.set(...a.hold[i]).sub(m.position);
-        m.scale.setScalar(to.length() / from.length());
-        m.quaternion.setFromUnitVectors(from.normalize(), to.normalize());
-      });
-    };
-    return a;
+    return walker(a, legs, HIP, HAND);
   }
 
   // A white sheep on four legs, facing +z; step(t, speed, how much) walks. Give each its own tap name.
@@ -1847,7 +1913,7 @@ const Art3D = (() => {
 
   const kit = {
     T, COL, TAU, clamp01, smooth, mix, clay, mesh, group, ball, limb, curve, softCone, glow, tappable, zzz, fireflies, log, play,
-    fox, starKid, owl, bear, bunny, mouse, hedgehog, moonKid, cloudKid, slab, room, bed, honeyPot, HONEY, cheese, thought, rename, yawner, heart, water, tear, burst, digging, wateringCan, bigLeaf, puffs, farWorld, grumble, cottage, barn, crow, stork, sweat, turtle, duck, goose, frog, fireflyKid, person, ant, dove, catHead, prowler, cat, lion, ox, sheep, whale, sign, notes, snowfall, pond, ripples, oak, sea, sailboat, ride, streaks, island, meadow, pine, bloom, bigTree, flat, mound,
+    fox, starKid, owl, bear, bunny, mouse, hedgehog, moonKid, cloudKid, slab, room, bed, honeyPot, HONEY, cheese, thought, rename, yawner, heart, water, tear, burst, digging, wateringCan, bigLeaf, puffs, farWorld, grumble, cottage, barn, crow, stork, sweat, turtle, duck, goose, frog, fireflyKid, person, sitter, walker, lids, cheeks, donkey, grip, ant, dove, catHead, prowler, cat, lion, ox, sheep, whale, sign, notes, snowfall, pond, ripples, oak, sea, sailboat, ride, streaks, island, meadow, pine, bloom, bigTree, flat, mound,
   };
   let zTexture = null;
   function letterZ() {
