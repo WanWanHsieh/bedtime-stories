@@ -1085,7 +1085,8 @@ const STORIES_3D = ['luna-lost-star', 'quiet-game', 'owl-night-job', 'luna-says-
   'kiki-missing-sock', 'frog-and-ox', 'lion-and-mouse',
   'rainy-night-fort', 'peter-rabbit', 'north-wind-and-sun',
   'town-and-country-mouse', 'belling-the-cat', 'ant-and-dove', 'dog-and-reflection', 'dog-in-manger', 'milkmaid-and-pail',
-  'bundle-of-sticks', 'androcles-and-lion', 'goose-golden-eggs', 'boy-who-cried-wolf', 'wolf-in-sheeps-clothing'];
+  'bundle-of-sticks', 'androcles-and-lion', 'goose-golden-eggs', 'boy-who-cried-wolf', 'wolf-in-sheeps-clothing',
+  'miller-son-donkey', 'ant-and-grasshopper'];
 let want3d = load('view3d', '0') === '1';
 let art3d = ''; // '', 'loading', 'ready' (Three.js and art3d.js are in) or 'failed'
 
